@@ -1,8 +1,9 @@
 import { keccak256, stringToHex, toHex, zeroHash } from "viem";
 import { describe, expect, it } from "vitest";
+import pendingFixture from "../../../contracts/test/fixtures/pending-workflow-v1.json";
 import fixture from "../../../contracts/test/fixtures/workflow-v1.json";
 import { encodeCallback, executionId } from "./callback";
-import { decodeWorkflow, encodeWorkflow, policyHash } from "./codec";
+import { decodeWorkflow, encodeWorkflow, encodeWorkflowForDeployment, policyHash } from "./codec";
 import { Opcode, ValueKind, type Operand, type Step, type Trigger, type Workflow } from "./schema";
 import { validateWorkflow } from "./validate";
 
@@ -34,6 +35,13 @@ const golden: Workflow = {
 };
 
 describe("Workflow V1 wire format", () => {
+  it("matches the config stored by the pending factory child", () => {
+    const config = encodeWorkflow(pendingFixture.workflow);
+    expect(config).toBe(pendingFixture.config);
+    expect(keccak256(config)).toBe(pendingFixture.configHash);
+    expect(policyHash(pendingFixture.workflow)).toBe(pendingFixture.policyHash);
+  });
+
   it("matches the shared config, identity and callback vectors", () => {
     const config = encodeWorkflow(golden);
     expect(config).toBe(fixture.config);
@@ -84,6 +92,33 @@ describe("Workflow V1 wire format", () => {
       policies: [{ ...golden.policies[0], kind: "transfer", funding: "prefunded" }],
     };
     expect(decodeWorkflow(encodeWorkflow(config))).toEqual(config);
+  });
+
+  it("checks verified routes before returning bytes for deployment", () => {
+    const origin: Trigger = { id: 9, kind: "tokenReceived", ...asset, chainId: 1301, account: wallet };
+    const scheduled: Trigger = { id: 9, kind: "scheduled", start: 1_795_905_028, interval: 60, cron: 10 };
+    const config: Workflow = { ...golden, steps: [alert], policies: [] };
+    const unichainOrigin = { ...config, trigger: origin };
+    const unichainSchedule = { ...config, trigger: scheduled, destinationChainId: 1301 };
+    expect(() => encodeWorkflowForDeployment(unichainOrigin, wallet)).toThrow(/unsupported/);
+    expect(() => encodeWorkflowForDeployment(unichainSchedule, wallet)).toThrow(/unsupported/);
+    expect(decodeWorkflow(encodeWorkflow(unichainOrigin))).toEqual(unichainOrigin);
+    expect(encodeWorkflowForDeployment({ ...config, trigger: scheduled }, wallet))
+      .toBe(encodeWorkflow({ ...config, trigger: scheduled }));
+    const localOnly = { ...config, trigger: scheduled, destinationChainId: null, steps: [{ id: 2, kind: "pause" }] };
+    expect(encodeWorkflowForDeployment(localOnly, wallet)).toBe(encodeWorkflow(localOnly));
+    expect(encodeWorkflowForDeployment(golden, wallet)).toBe(fixture.config);
+  });
+
+  it("rejects owner-funded self-transfers during deployment preflight", () => {
+    const config: Workflow = {
+      ...golden,
+      steps: [{ id: 4, kind: "transfer", policy: 0, amount: reference(9, 2) }],
+      policies: [{ ...golden.policies[0], kind: "transfer", target: wallet }],
+    };
+    expect(() => encodeWorkflowForDeployment(config, wallet)).toThrow(/cannot pay its owner/);
+    const prefunded: Workflow = { ...config, policies: [{ ...config.policies[0], funding: "prefunded" }] };
+    expect(encodeWorkflowForDeployment(prefunded, wallet)).toBe(encodeWorkflow(prefunded));
   });
 
   it("rejects a branch reference from outside that branch", () => {

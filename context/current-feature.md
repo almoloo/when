@@ -2,9 +2,11 @@
 
 ## Status
 
-Implementation started on November 29. The disposable P0 probe and the independent F1 foundation are in the working tree. The first live run is approved and the faucet credited 0.6 lREACT. Two Base Sepolia loops, one Cron10 loop, and one Unichain Sepolia loop completed. All probe children are shut down. The 15 MVP blocks are agreed. F1 local gates passed. The owner approved dedicated destination executors and Workflow V1 is frozen in this working tree. Plan provisionally for December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation. The six-day sprint remains November 29–December 4, with December 5 reserved for submission.
+No active spec. Use `$feature` to start a feature or `$fix` for a fix or rollback.
 
-## Active — P0. Reactive Omni feasibility spike
+P0, F1, F2 and C1 are on local `main`. Both step 10 live outcomes and cleanup are verified. See `technical-decisions.md` and `handoff.md` for evidence. U1 and I1 are next in the task board. The provisional submission deadline remains December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
+
+## Verified — P0. Reactive Omni feasibility spike
 
 - **Type** Technical spike
 - **Branch** `feature/omni-spike`
@@ -53,7 +55,7 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | P0 | Real Omni loop + protocol feasibility | — | Nov 29 | Verified. Four live callbacks and cleanup confirmed. Owner approved fee isolation. Browser wallet switching remains for I1. |
 | F1 | Single Next app + Foundry foundation | — | Nov 29 | Verified locally. Default Turbopack production build passed on owner’s Mac. |
 | F2 | Freeze schema/opcodes/ABI/golden vectors | P0, F1 | Nov 29 | Verified. Workflow V1 schema, Solidity ABI and shared golden vectors pass local checks. |
-| C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Not started |
+| C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Complete on local main. Both live runs, cleanup and audit fixes verified. |
 | U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Not started |
 | I1 | Wallet, RPC proxy, deployment + discovery | F2 | Nov 30–Dec 2 | Not started |
 | I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Not started |
@@ -147,3 +149,5 @@ Copy this section into the active task, preserving roadmap and history.
 - 2026-11-29 — Owner ran the default Turbopack production build on macOS. Next.js 16.4.6 compiled, typechecked, prerendered the starter routes and finalized successfully. F1 local gates verified.
 
 - 2026-11-29 — Owner approved P09. F2 froze Workflow V1. Vitest and Foundry verified canonical config, config hash, policy hash, execution ID and callback calldata from the same fixture. P0–F2 passed the default Turbopack production build on the owner’s Mac at `19f006b` and were squash-merged into local `main` with owner approval. C1 is next.
+
+- **C1 — Workflow contract runtime** - Production factory, autonomous execution, dedicated executor and bounded actions behind Workflow V1 (Completed).

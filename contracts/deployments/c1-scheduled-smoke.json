@@ -1,0 +1,43 @@
+{
+  "workflowVersion": 1,
+  "purpose": "C1 production Cron10 one-shot alert smoke test",
+  "owner": "0x4263F62504C5d70248f98dC2F6007839A2F6aaB3",
+  "lasna": {
+    "chainId": 5318007,
+    "factory": "0xA65BbB8a2C8fdb4a1cFe50A59Ae8f552E7e70c1f",
+    "factoryDeploymentTx": "0x24f682fb670afc174c63b88a7d713e5df80c9acef3f1bd10cf7ed0a932a76c77",
+    "workflow": "0x069E4CDE5f52e18fE0B71B131a80b79041aba876",
+    "workflowCreationTx": "0xdfff6b7de07f652b50ec8a0769ffa621ceb3a90ddd9b1d4b9d864a6dc0edac3f",
+    "reserveDepositTx": "0x7fe6c86eb383d629dfc9ec11c0989675292274a0ada3ac63a9b39ee7ce499a7f",
+    "activationTx": "0xcfdfeb691d46d1ed20ae5bbad8c9f92242cc0b6836317f97b2ffc72cb186f925",
+    "status": "ended",
+    "subscriptionActive": false,
+    "requestedCount": 1,
+    "remainingReservesWei": "35099900000000000"
+  },
+  "baseSepolia": {
+    "chainId": 84532,
+    "faucetTx": "0xb4c6f1e75e5203a18a3c253dcc4a6dd2ad459cc6e1a6ad042a251a2c21b5bb4d",
+    "executor": "0x2c07ae8332886C624678d9a20cc6a39fD7CCDD20",
+    "executorDeploymentTx": "0xd55a2be6aea93322cd94894441eaefe75c03ef900dfff44847eea65e0f1fc768",
+    "disableTx": "0x169b8f466e2d475e2e4727cf13de22ecd00feac9457833df1ca636716360438b",
+    "executorEnabled": false,
+    "executorNativeBalanceWei": "99177732400000"
+  },
+  "run": {
+    "configHash": "0x62427efc03d70e751cd9a0fa093ab8466bfd77ce2685c4026e3c68f0e8ed2ff8",
+    "executionId": "0xd2423339f8c2f267f14c4e37e9c53b5cc265f0d69319699bf6cbc6c7aa859712",
+    "originTx": "0x07134bf46df1a7c46dd0b5691b4254d9b41a4ebfdfb7ccec5cbf83bc58665084",
+    "originLogIndex": 1,
+    "reactionTx": "0x262a41200abb0e9c7d62c5d91c58843b4eecd17a23ec8cef2f8db906831dc5b3",
+    "callbackTx": "0x0616029c956758deaf9422a72606633c785ca40bcf336017e835aefa1860b625",
+    "reactionGasUsed": 198225,
+    "callbackGasUsed": 109959,
+    "reactionChargeWei": "24900100000000000",
+    "callbackChargeWei": "822267600000",
+    "actionCount": 1,
+    "alertCode": 7,
+    "alertTimestamp": 1795949486,
+    "processed": true
+  }
+}

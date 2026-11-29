@@ -1,5 +1,6 @@
-import { decodeAbiParameters, encodeAbiParameters, isHex, keccak256, parseAbiParameters, size, toHex, type Hex } from "viem";
-import { MAX_CONFIG_BYTES, Opcode, VERSION, type Operand, type Step, type Trigger, type Workflow } from "./schema";
+import { decodeAbiParameters, encodeAbiParameters, isAddress, isHex, keccak256, parseAbiParameters, size, toHex, zeroAddress, type Hex } from "viem";
+import { verifiedCallbackRoutes } from "../../config/chains";
+import { LASNA_CHAIN_ID, MAX_CONFIG_BYTES, Opcode, VERSION, type Operand, type Step, type Trigger, type Workflow } from "./schema";
 import { validateWorkflow, WorkflowValidationError } from "./validate";
 
 const policyTuple = "(uint8 kind, uint8 funding, address token, uint8 decimals, address target, uint256 maxPerRun, uint256 maxTotal)";
@@ -90,7 +91,30 @@ export function policyHash(input: unknown): Hex {
 }
 
 export function encodeWorkflow(input: unknown): Hex {
+  return encodeConfig(validateWorkflow(input));
+}
+
+// Use this entry point before a wallet signs a factory creation.
+export function encodeWorkflowForDeployment(input: unknown, owner: Hex): Hex {
+  const ownerAddress = owner.toLowerCase();
+  if (!isAddress(ownerAddress) || ownerAddress === zeroAddress) {
+    throw new WorkflowValidationError("Invalid workflow owner");
+  }
   const config = validateWorkflow(input);
+  const origin = config.trigger.kind === "scheduled" ? LASNA_CHAIN_ID : config.trigger.chainId;
+  const supported = verifiedCallbackRoutes.some(({ originChainId, destinationChainId }) =>
+    origin === originChainId && (config.destinationChainId === null || config.destinationChainId === destinationChainId),
+  );
+  if (!supported) throw new WorkflowValidationError("Workflow route is unsupported for deployment");
+  if (config.policies.some((policy) =>
+    policy.kind === "transfer" && policy.funding === "allowance" && policy.target === ownerAddress,
+  )) {
+    throw new WorkflowValidationError("An allowance-backed transfer cannot pay its owner");
+  }
+  return encodeConfig(config);
+}
+
+function encodeConfig(config: Workflow): Hex {
   const bytes = encodeAbiParameters(configAbi, [{
     version: VERSION,
     destinationChainId: BigInt(config.destinationChainId ?? 0),

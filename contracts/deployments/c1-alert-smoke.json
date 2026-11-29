@@ -1,0 +1,38 @@
+{
+  "workflowVersion": 1,
+  "purpose": "C1 production alert smoke test",
+  "owner": "0x4263F62504C5d70248f98dC2F6007839A2F6aaB3",
+  "lasna": {
+    "chainId": 5318007,
+    "factory": "0x5F1999306a86bF3c92Db12a8a8448E25c7Bf58Fb",
+    "factoryDeploymentTx": "0x38361977aa268caa949f6c660e702d142cdd15b8f327016e29dfec0f9ae71adb",
+    "workflow": "0xC9228Df5a8783dEE330712776cB7A8B965d7555b",
+    "workflowCreationTx": "0x66507e55d8a7dd8990348a2f736fe80fc9e93ea9c2b47fe12309df5b68fdf274",
+    "reserveDepositTx": "0xd6a48c150deecb0776351fac996ed8f6e0013fe5448f18a4562d914583908fe4",
+    "activationTx": "0xf4009375bfa9ad547585a8339383ba2869f7e61ab447eed29a1b6e734d044e13",
+    "pauseTx": "0xaf03e0867ae5836dc6e7e7a63e8fcb64c9e5b36cb7ae3b72fd929f143377e238",
+    "status": "paused",
+    "subscriptionActive": false
+  },
+  "baseSepolia": {
+    "chainId": 84532,
+    "faucetTx": "0x72869768558bc1bfe0edbf6281e34ddd1c9294894ebaa40d1c05a89bce63f85d",
+    "smokeToken": "0x5803f187B937331a038011B8801cc8E5C9cfC21c",
+    "smokeTokenDeploymentTx": "0x05eb82983e1e3a6d311aa75b506af63ffc151602be21bfaccac8c3ab06ee9fa5",
+    "executor": "0x806D2d81dc964B6ACCd4b2f9047FbFd3e0c47Eea",
+    "executorDeploymentTx": "0x8fd3341adf550d19e4b49a2f266aa3554d15705a85273e26ad853db9a30457e6",
+    "disableTx": "0xe4f382e7c6fbb2df977989c328705148077b75f3d856ede05a7d24c463f3999d",
+    "executorEnabled": false
+  },
+  "run": {
+    "configHash": "0x186ec824d91127133a0a722eb3083950a279205d7b2162507b43c656d1d3735d",
+    "executionId": "0x32995c31cc68396cf161fd4a6af879d1affef4fefcee1514325ffcffd8abd1c7",
+    "originTx": "0x0e92587b3f830207567018af3663856825ea9c2f08e5a754cf9f8b6479e9573b",
+    "originLogIndex": 15,
+    "reactionTx": "0x646765e58d5b9314949645d74aeab384838dffbcaf1fae121fc49f210ae0760e",
+    "callbackTx": "0x2259674ade1f45d3ef95c2d9cafef874cc4783159c4f9c8ddb887306f4716d88",
+    "actionCount": 1,
+    "alertCode": 7,
+    "processed": true
+  }
+}

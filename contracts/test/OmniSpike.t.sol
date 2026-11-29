@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
-import {
-    IOmniSystem,
-    SpikeDestination,
-    SpikeFactory,
-    SpikeFeePayer,
-    SpikeOrigin,
-    SpikeWorkflow
-} from "../src/spike/OmniSpike.sol";
+import {IOmniSystem} from "../src/omni/IOmniSystem.sol";
+import {SpikeDestination, SpikeFactory, SpikeFeePayer, SpikeOrigin, SpikeWorkflow} from "../src/spike/OmniSpike.sol";
 
 interface Vm {
     struct Log {
