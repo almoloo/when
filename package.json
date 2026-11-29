@@ -12,6 +12,8 @@
     "test": "vitest run && forge test --root contracts"
   },
   "dependencies": {
+    "@dnd-kit/react": "0.5.3",
+    "dexie": "4.4.7",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

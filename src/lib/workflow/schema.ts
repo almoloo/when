@@ -47,15 +47,15 @@ const id = small(1, 65535);
 const port = small(0, 7);
 const zeroWord = `0x${"0".repeat(64)}`;
 const eventField = z.strictObject({ kind: small(1, 4), indexed: z.boolean() });
-const asset = z.strictObject({ chainId: chain, token: nonzeroAddress, decimals: small(0, 36) });
+export const assetSchema = z.strictObject({ chainId: chain, token: nonzeroAddress, decimals: small(0, 36) });
 
-const operand = z.discriminatedUnion("source", [
+export const operandSchema = z.discriminatedUnion("source", [
   z.strictObject({ source: z.literal("output"), blockId: id, port }),
   z.strictObject({
     source: z.literal("literal"),
     kind: small(1, 7),
     value: word,
-    asset: asset.optional(),
+    asset: assetSchema.optional(),
   }).superRefine((literal, ctx) => {
     const value = BigInt(literal.value);
     const invalid = (literal.kind === ValueKind.amount) !== Boolean(literal.asset)
@@ -97,15 +97,15 @@ export const triggerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const stepSchema = z.discriminatedUnion("kind", [
-  block("if", { predicate: operand, thenSize: small(1, MAX_BLOCKS), elseSize: small(0, MAX_BLOCKS) }),
-  block("compare", { operator: small(0, 5), left: operand, right: operand }),
+  block("if", { predicate: operandSchema, thenSize: small(1, MAX_BLOCKS), elseSize: small(0, MAX_BLOCKS) }),
+  block("compare", { operator: small(0, 5), left: operandSchema, right: operandSchema }),
   block("cooldown", { seconds: small(1, 2 ** 32 - 1) }),
   block("getEventData", { port }),
-  block("calculate", { operator: small(0, 4), left: operand, right: operand }),
-  block("setVariable", { label: word.refine((value) => value !== zeroWord), value: operand }),
-  block("transfer", { policy: small(0, MAX_POLICIES - 1), amount: operand }),
-  block("deposit", { policy: small(0, MAX_POLICIES - 1), amount: operand }),
-  block("alert", { code: small(0, 2 ** 32 - 1), message: word, detail: operand.nullable() }),
+  block("calculate", { operator: small(0, 4), left: operandSchema, right: operandSchema }),
+  block("setVariable", { label: word.refine((value) => value !== zeroWord), value: operandSchema }),
+  block("transfer", { policy: small(0, MAX_POLICIES - 1), amount: operandSchema }),
+  block("deposit", { policy: small(0, MAX_POLICIES - 1), amount: operandSchema }),
+  block("alert", { code: small(0, 2 ** 32 - 1), message: word, detail: operandSchema.nullable() }),
   block("pause", {}),
 ]);
 
@@ -135,5 +135,5 @@ export const draftSchema = z.strictObject({
 export type Workflow = z.infer<typeof workflowSchema>;
 export type Trigger = Workflow["trigger"];
 export type Step = Workflow["steps"][number];
-export type Operand = z.infer<typeof operand>;
-export type Asset = z.infer<typeof asset>;
+export type Operand = z.infer<typeof operandSchema>;
+export type Asset = z.infer<typeof assetSchema>;

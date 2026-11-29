@@ -1,13 +1,13 @@
 # Handoff — When
 
-Last updated November 29, 2026. P0 has four confirmed live callbacks and all probe children are shut down. F1 passed, including the default build on the owner’s Mac. The owner approved P09 and the frozen F2 wire format is on `main`. The owner approved C1 steps 1–9, including the verified live alert loop and cleanup. Step 10 passed the local and fork gates, both live smoke runs and cleanup. The owner approved step 10 and the audit fixes. The final feature checks passed. The owner approved the C1 squash merge into local `main`.
+Last updated November 29, 2026. P0 has four confirmed live callbacks and all probe children are shut down. F1 passed, including the default build on the owner’s Mac. The owner approved P09 and the frozen F2 wire format is on `main`. The owner approved C1 steps 1–9, including the verified live alert loop and cleanup. Step 10 passed the local and fork gates, both live smoke runs and cleanup. The owner approved step 10 and the audit fixes. The final feature checks passed. The owner approved the C1 squash merge and push. Both local and remote `main` were verified at `4c42d0e`. The owner approved U1 step 1 and Dexie 4.4.7. The owner approved steps 2 and 3 and the dnd-kit pin for step 4. The owner approved step 4. The owner approved step 5. The owner approved step 6. The owner approved step 7. The owner approved step 8. The owner approved step 9 and authorized the U1 audit fixes. The owner approved the U1 audit fixes and authorized completion, squash merge and push.
 
 ## Resume here
 
 1. Read root `AGENTS.md` and the task board in `context/current-feature.md`.
 2. Read the P0 findings in `context/technical-decisions.md` and the approved scope in `context/project-overview.md`.
-3. C1 is on local `main`. All three live production smoke manifests are under `contracts/deployments/`.
-4. Use the six-day task board for U1 and I1. For I1, use the C1 deployment preflight and publish revised runtime addresses only under separate live approval.
+3. Start I1 with `$feature` after the owner requests it. Use the U1 draft compilation boundary and keep signing behind the existing deployment preflight.
+4. I1 remains on the board. All three C1 live production smoke manifests are under `contracts/deployments/`. Use the C1 deployment preflight and publish revised runtime addresses only under separate live approval.
 
 ## Current task state
 
@@ -16,13 +16,83 @@ Last updated November 29, 2026. P0 has four confirmed live callbacks and all pro
 | Product | When (`when.`) |
 | Approved architecture | Single Next.js + thin credential-protecting API routes + Foundry contracts |
 | Sprint | Nov 29–Dec 4; Dec 5 submission buffer |
-| Active task | C1 complete on local `main`. Both live runs and cleanup verified. U1 and I1 are next. |
+| Active task | U1 complete. I1 is next and awaits an approved spec. |
 | Active branch / worktree | `main` at `/Users/alimousavi/Projects/when`. |
 | Schema / ABI freeze | Workflow V1 verified at `19f006b` and included in the P0–F2 squash `0ec721c` on `main`. |
-| Last successful test/build | C1 final run passed 77 local Foundry and 9 Vitest tests, Solidity build and format checks, lint, typecheck and the Webpack build. The audit-fix revision also passed ten Lasna, six Base Sepolia and four Unichain Sepolia fork tests. |
+| Last successful test/build | U1 audit fixes passed typecheck, lint, 50 Vitest and 77 local Foundry tests, the Webpack production build and Chromium event reference, action and template checks. |
 | Deployment manifest / tx hashes | P0 setup and shutdown receipts below. C1 smoke addresses and transaction hashes are in `contracts/deployments/c1-alert-smoke.json`. |
 | Known blockers | DoraHacks portal timezone and in-app wallet switching remain open. Fee-state UX remains for I2. The revised contract bytecode has fork evidence. Live smoke receipts cover the previous build. |
 | Manual actions | Confirm the portal deadline. Choose one owner per dependent interface before parallel work. |
+
+## November 29 — U1 completion
+
+- Trigger replacement clears Get Event Data ports without changing block IDs. Custom event field removal preserves surviving ports and keeps direct references to the removed field unavailable until repaired. This applies to optional alert details and both nested branches.
+- Draft compilation checks combined literal spending per policy. Sequential spending adds together and mutually exclusive branches are evaluated separately. Separate conditions are evaluated conservatively when their relationship is unknown.
+- Chromium verified both event edits and reload with `/tmp/when-u1-audit-browser.mjs` and reran action and template scenarios. Typecheck, lint, 50 Vitest tests, 77 local Foundry tests and the Webpack production build passed. Twelve opt-in fork tests were skipped. Default Turbopack hit the local CSS worker port restriction.
+
+## November 29 — U1 step 9 approved
+
+- Chromium exercised the production guest app through the local drafts, template, pointer structure, operands, actions and trigger scenarios. Coverage includes both creation paths, keyboard/mouse/touch moves, branch isolation, reference repair, reload, two-tab conflict recovery, failed-save retry and read-only preview. The final touch rerun verified that both pointer endpoints were in view.
+- Desktop gallery and mobile template evidence are at `/tmp/when-u1-gallery-desktop.png` and `/tmp/when-u1-template-narrow.png`. The browser harnesses remain under `/tmp/when-u1-*-browser.mjs`. They ran with the cached Chromium binary over CDP and used CSS generated by the existing Tailwind loader.
+- Typecheck, lint, 47 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve opt-in fork tests were skipped. Default Turbopack hit the local CSS worker port restriction.
+- I1 takes `compileDraft(content)` at the guest boundary, then uses `encodeWorkflowForDeployment(config, owner)` and the existing deployment preflight for live route, token, vault, funding and executor checks. The owner approved step 9 and proceeded to the read-only audit.
+
+## November 29 — U1 step 8 approved
+
+- `src/app/app/page.tsx` mounts the template gallery alongside local drafts. `TemplateGallery.tsx` uses the shared preview renderer and a responsive native modal. Use Template writes through the existing IndexedDB draft path before navigating.
+- `large-transaction-monitor.ts` supplies the ordinary V1 recipe. The owner enters a Base Sepolia token, sender and decimals, a matching threshold, and a cooldown. The filled example validates and round-trips through the existing codec.
+- Chromium verified desktop and 390 px layouts, a reachable mobile CTA during body scrolling, keyboard focus, dismissal and navigation without writes, one record on repeated clicks, editable setup, and two independent clones. The local harness is `/tmp/when-u1-template-browser.mjs` and the narrow screenshot is `/tmp/when-u1-template-narrow.png`.
+- Typecheck, lint, 47 Vitest tests, 77 local Foundry tests and the Webpack production build passed. Twelve opt-in fork tests were skipped. Default Turbopack hit the local CSS worker port restriction. The owner approved step 8 and continued to step 9.
+
+## November 29 — U1 step 7 approved
+
+- `ActionFields.tsx` configures Transfer, Deposit and Alert and explains terminal Pause. `DestinationFields.tsx` selects the destination and edits exact token-denominated spending caps, funding and fixed targets. Vault setup and chain-local funding are deferred deployment checks.
+- `draft-policies.ts` preserves policy identity through removals. A destination change clears chain-local token and target addresses while retaining explicit amount units. `draft.ts` reports precise cap, address and literal errors and compiles against the existing V1 schema and codec.
+- `DraftEditor.tsx` opens the shared read-only renderer in a local preview with compile diagnostics. Chromium configured all four actions, surfaced invalid settings, previewed the valid draft, and confirmed policy removal, reload and destination repair. The local harness is `/tmp/when-u1-actions-browser.mjs` and its narrow screenshot is `/tmp/when-u1-actions-narrow.png`.
+- Typecheck, lint, 45 Vitest tests, 77 local Foundry tests and the Webpack production build passed. Twelve opt-in fork tests were skipped. Default Turbopack hit the local CSS worker port restriction. The owner approved step 7 and continued to step 8.
+
+## November 29 — U1 step 6 approved
+
+- `StepFields.tsx` edits If, Compare, Cooldown, Get Event Data, Calculate and Set Variable. `OperandField.tsx` supplies typed literal and earlier-output choices. Incompatible saved references remain selected and can be replaced.
+- `WorkflowBlocks.tsx` supplies the same scoped outputs it uses for read-only rendering. `block-catalog.ts` propagates token asset types through selected event fields, variables and calculations. `validate.ts` supplies shared operator rules. `draft.ts` validates literal values through the V1 schema.
+- Chromium covered scope inheritance, isolation between branches, rejected token precision, preserved invalid references after reorder and reload, and successful repair. The local harness is `/tmp/when-u1-operands-browser.mjs` and its narrow screenshot is `/tmp/when-u1-operands-narrow.png`.
+- Typecheck, lint, 41 Vitest tests, 77 local Foundry tests and the Webpack build passed. Twelve opt-in fork tests were skipped. Default Turbopack hit the local CSS worker port restriction. The owner approved step 6 and continued to step 7.
+
+## November 29 — U1 step 5 approved
+
+- `TriggerFields.tsx` edits all five trigger types through the existing autosave path. `WorkflowBlocks.tsx` accepts an editor-only field slot, retaining the shared display in read-only modes.
+- `draft.ts` keeps raw static signature text in IndexedDB and hashes the canonical signature at compile time. Deployed configuration reopens with its exact topic hash. Trigger diagnostics reuse the V1 trigger schema, verified routes and event-topic rules. Indexed filters use exact 32-byte words and a blank entry represents a wildcard. Clear filters before changing indexed descriptors.
+- Chromium entered and reopened each variant, saw route and malformed-filter diagnostics, and verified that the custom event form fits a 390 px viewport. The harness is `/tmp/when-u1-trigger-browser.mjs` and the screenshot is `/tmp/when-u1-trigger-narrow.png`.
+- Typecheck, lint, 38 Vitest tests, 77 local Foundry tests and the Webpack production build passed. Twelve opt-in fork tests were skipped. Turbopack hit the same local CSS worker port restriction. The owner approved step 5 and continued to step 6.
+
+## November 29 — U1 step 4 approved
+
+- `src/lib/workflow/draft-structure.ts` provides pure trigger replacement and step insertion, removal and movement. It reserves dangling producer IDs, moves If subtrees intact and checks branch and depth limits. `draft-structure.test.ts` covers six structure cases. `WorkflowBlocks.tsx` exposes editor-only insertion slots. `EditorStructure.tsx` supplies the trigger selector, picker and keyboard move actions. `DraftEditor.tsx` forwards structural edits through the existing autosave path.
+- The owner approved adding `@dnd-kit/react` 0.5.3. `PointerSorting.tsx` provides drag handles and highlights valid gaps. Keyboard and pointer moves share the same pure edit function. The lockfile only adds the approved dnd-kit package and its required dependencies since step 3.
+- `pnpm typecheck`, `pnpm lint`, `FOUNDRY_SOLC=/tmp/when-solc/solc-0.8.29 pnpm test` and `pnpm build --webpack` passed. The default build hit the existing Turbopack port restriction. Twelve opt-in fork tests were skipped.
+- Chromium verified trigger replacement, branch insertion, keyboard movement and focus restoration, mouse and touch moves across branches, persistence after reload, unchanged saved state after an invalid self-subtree drop, and visible unresolved references after producer deletion. The local browser harness is `/tmp/when-u1-structure-pointer-browser.mjs`. The screenshot is `/tmp/when-u1-pointer-sort.png` and uses styles from the existing Tailwind loader.
+- The owner approved step 4 and continued to step 5.
+
+## November 29 — U1 step 3 approved
+
+- The owner approved step 2 and continued without a checkpoint commit. `src/lib/workflow/block-catalog.ts` maps the frozen block kinds to names and categories and supplies display port descriptions. `src/components/blocks/block-fields.ts` formats read-only parameters. `WorkflowBlocks.tsx` renders the same ordered tree, branches and reference chips in every mode. `DraftEditor.tsx` mounts the shared view. Editor-only block controls are supplied through the render callback. Step 4 supplies sorting and structural controls, step 6 adds editor variable selection, step 8 mounts template preview and I2 mounts the deployed view.
+- `WorkflowBlocks.test.tsx` covers all 15 catalog entries, exact preview/deployed markup parity, editor control placement, branch isolation and empty drafts. `pnpm typecheck`, `pnpm lint`, `FOUNDRY_SOLC=/tmp/when-solc/solc-0.8.29 pnpm test` and `pnpm build --webpack` passed. The default build still hits the Turbopack CSS worker port restriction. Twelve opt-in fork tests were skipped.
+- Chromium loaded the frozen fixture through the real editor route and confirmed renderer parity with the isolated preview and deployed renderings. The Tailwind loader was run separately for styled preview inspection at 1280 and 390 pixels. Screenshots are at `/tmp/when-u1-renderer-desktop.png` and `/tmp/when-u1-renderer-narrow.png`. Browser and fixture scripts are under `/tmp/when-u1-renderer-*`.
+- The owner approved step 3 and continued to step 4 without a checkpoint commit.
+
+## November 29 — U1 step 2 approved
+
+- Step 1 was approved and checked off without a checkpoint commit. With explicit owner approval, Dexie 4.4.7 was added to `package.json` and the pnpm lockfile. The guest route shell, draft list and editor shell are under `src/app/app/` and `src/features/editor/`. The revision comparison and tests are in `src/lib/storage/draft-record.ts` and `draft-record.test.ts`. The browser IndexedDB adapter is in `src/lib/storage/drafts.ts`.
+- `pnpm typecheck`, `pnpm lint`, `FOUNDRY_SOLC=/tmp/when-solc/solc-0.8.29 pnpm test` and `pnpm build --webpack` passed. The test run passed 21 Vitest and 77 local Foundry tests with 12 opt-in forks skipped. Default `pnpm build` still hit the CSS worker port restriction. The original npm lockfile predates F1 and the project uses the pnpm lockfile.
+- Chromium verified create/reload/reopen, one record for repeated creation clicks, two-tab conflict and recovery copy, failed-write retry and missing/unsupported records against the Webpack production server. Tailwind utilities were compiled separately with the existing loader and applied to the browser for the styled check at widths of 1280 and 390 pixels. Preview screenshots are at `/tmp/when-u1-draft-list.png` and `/tmp/when-u1-draft-list-narrow.png`. The temporary harness is `/tmp/when-u1-drafts-browser.mjs`.
+- The owner approved step 2 and continued without a checkpoint commit.
+
+## November 29 — U1 step 1 approved
+
+- `src/lib/workflow/draft-schema.ts` defines the validated V1 record, incomplete draft content and nested editor nodes. `draft.ts` converts between drafts and Workflow V1 with block/field diagnostics. `draft.test.ts` covers the frozen fixtures and input failures. `validate.ts` exposes diagnostic locations. `codec.ts` shares route checking, validation and encoding with the deployment boundary.
+- Amount literals and spending caps in drafts are entered as decimal token amounts and converted exactly into integer base units. Alert text and variable labels accept up to 32 UTF-8 bytes or a full hex word. Reconstruction preserves full hex words to retain arbitrary deployed bytes.
+- `pnpm typecheck`, `pnpm lint`, `FOUNDRY_SOLC=/tmp/when-solc/solc-0.8.29 pnpm test` and `pnpm build --webpack` passed. Default `pnpm build` hit a Turbopack CSS worker port permission error on both attempts. Twelve opt-in Foundry fork checks were skipped. No browser route is part of step 1.
+- The owner approved step 1 and continued without a checkpoint commit.
 
 ## November 29 — P0 and F1
 

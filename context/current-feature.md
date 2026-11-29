@@ -4,7 +4,7 @@
 
 No active spec. Use `$feature` to start a feature or `$fix` for a fix or rollback.
 
-P0, F1, F2 and C1 are on local `main`. Both step 10 live outcomes and cleanup are verified. See `technical-decisions.md` and `handoff.md` for evidence. U1 and I1 are next in the task board. The provisional submission deadline remains December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
+P0, F1, F2, C1 and U1 are complete. I1 is next on the task board. See `handoff.md` for implementation evidence and `technical-decisions.md` for protocol evidence. The provisional submission deadline remains December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
 
 ## Verified — P0. Reactive Omni feasibility spike
 
@@ -55,8 +55,8 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | P0 | Real Omni loop + protocol feasibility | — | Nov 29 | Verified. Four live callbacks and cleanup confirmed. Owner approved fee isolation. Browser wallet switching remains for I1. |
 | F1 | Single Next app + Foundry foundation | — | Nov 29 | Verified locally. Default Turbopack production build passed on owner’s Mac. |
 | F2 | Freeze schema/opcodes/ABI/golden vectors | P0, F1 | Nov 29 | Verified. Workflow V1 schema, Solidity ABI and shared golden vectors pass local checks. |
-| C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Complete on local main. Both live runs, cleanup and audit fixes verified. |
-| U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Not started |
+| C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Complete on main. Both live runs, cleanup and audit fixes verified. |
+| U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Complete. Guest editor, drafts and template gallery verified. |
 | I1 | Wallet, RPC proxy, deployment + discovery | F2 | Nov 30–Dec 2 | Not started |
 | I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Not started |
 | T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | Not started |
@@ -151,3 +151,5 @@ Copy this section into the active task, preserving roadmap and history.
 - 2026-11-29 — Owner approved P09. F2 froze Workflow V1. Vitest and Foundry verified canonical config, config hash, policy hash, execution ID and callback calldata from the same fixture. P0–F2 passed the default Turbopack production build on the owner’s Mac at `19f006b` and were squash-merged into local `main` with owner approval. C1 is next.
 
 - **C1 — Workflow contract runtime** - Production factory, autonomous execution, dedicated executor and bounded actions behind Workflow V1 (Completed).
+
+- **U1 — Guest workflow builder** - Vertical editor for all 15 blocks, shared renderer, local drafts and template gallery (Completed).

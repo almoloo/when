@@ -91,7 +91,19 @@ export function policyHash(input: unknown): Hex {
 }
 
 export function encodeWorkflow(input: unknown): Hex {
-  return encodeConfig(validateWorkflow(input));
+  return prepareWorkflow(input).bytes;
+}
+
+export function prepareWorkflow(input: unknown) {
+  const workflow = validateWorkflow(input);
+  return { workflow, bytes: encodeConfig(workflow) };
+}
+
+export function hasVerifiedWorkflowRoute({ trigger, destinationChainId }: { trigger: Workflow["trigger"]; destinationChainId: number | null }) {
+  const origin = trigger.kind === "scheduled" ? LASNA_CHAIN_ID : trigger.chainId;
+  return verifiedCallbackRoutes.some((route) =>
+    origin === route.originChainId && (destinationChainId === null || destinationChainId === route.destinationChainId),
+  );
 }
 
 // Use this entry point before a wallet signs a factory creation.
@@ -101,11 +113,7 @@ export function encodeWorkflowForDeployment(input: unknown, owner: Hex): Hex {
     throw new WorkflowValidationError("Invalid workflow owner");
   }
   const config = validateWorkflow(input);
-  const origin = config.trigger.kind === "scheduled" ? LASNA_CHAIN_ID : config.trigger.chainId;
-  const supported = verifiedCallbackRoutes.some(({ originChainId, destinationChainId }) =>
-    origin === originChainId && (config.destinationChainId === null || config.destinationChainId === destinationChainId),
-  );
-  if (!supported) throw new WorkflowValidationError("Workflow route is unsupported for deployment");
+  if (!hasVerifiedWorkflowRoute(config)) throw new WorkflowValidationError("Workflow route is unsupported for deployment");
   if (config.policies.some((policy) =>
     policy.kind === "transfer" && policy.funding === "allowance" && policy.target === ownerAddress,
   )) {
