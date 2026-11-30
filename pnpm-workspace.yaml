@@ -1,0 +1,3 @@
+# AppKit ships compiled files. Its postinstall only checks package versions.
+allowBuilds:
+  '@reown/appkit': false

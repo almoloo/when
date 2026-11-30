@@ -1,13 +1,12 @@
 # Handoff — When
 
-Last updated November 29, 2026. P0 has four confirmed live callbacks and all probe children are shut down. F1 passed, including the default build on the owner’s Mac. The owner approved P09 and the frozen F2 wire format is on `main`. The owner approved C1 steps 1–9, including the verified live alert loop and cleanup. Step 10 passed the local and fork gates, both live smoke runs and cleanup. The owner approved step 10 and the audit fixes. The final feature checks passed. The owner approved the C1 squash merge and push. Both local and remote `main` were verified at `4c42d0e`. The owner approved U1 step 1 and Dexie 4.4.7. The owner approved steps 2 and 3 and the dnd-kit pin for step 4. The owner approved step 4. The owner approved step 5. The owner approved step 6. The owner approved step 7. The owner approved step 8. The owner approved step 9 and authorized the U1 audit fixes. The owner approved the U1 audit fixes and authorized completion, squash merge and push.
+Last updated November 30, 2026. P0, F1, F2, C1, U1 and I1 are complete. The owner approved I1 completion, merge and push.
 
 ## Resume here
 
-1. Read root `AGENTS.md` and the task board in `context/current-feature.md`.
-2. Read the P0 findings in `context/technical-decisions.md` and the approved scope in `context/project-overview.md`.
-3. Start I1 with `$feature` after the owner requests it. Use the U1 draft compilation boundary and keep signing behind the existing deployment preflight.
-4. I1 remains on the board. All three C1 live production smoke manifests are under `contracts/deployments/`. Use the C1 deployment preflight and publish revised runtime addresses only under separate live approval.
+1. Read root `AGENTS.md`, the task board and the latest I1 handoff below.
+2. Use `$feature I2` to scope the app-originated live callback proof, run history and permissions view.
+3. Use the verified C1 release and I1 wallet and recovery paths. Prepare a separate approval for any live writes.
 
 ## Current task state
 
@@ -16,10 +15,10 @@ Last updated November 29, 2026. P0 has four confirmed live callbacks and all pro
 | Product | When (`when.`) |
 | Approved architecture | Single Next.js + thin credential-protecting API routes + Foundry contracts |
 | Sprint | Nov 29–Dec 4; Dec 5 submission buffer |
-| Active task | U1 complete. I1 is next and awaits an approved spec. |
+| Active task | I1 complete. I2 is next. |
 | Active branch / worktree | `main` at `/Users/alimousavi/Projects/when`. |
 | Schema / ABI freeze | Workflow V1 verified at `19f006b` and included in the P0–F2 squash `0ec721c` on `main`. |
-| Last successful test/build | U1 audit fixes passed typecheck, lint, 50 Vitest and 77 local Foundry tests, the Webpack production build and Chromium event reference, action and template checks. |
+| Last successful test/build | I1 passed lint, typecheck, 92 Vitest tests, 77 local Foundry tests and the Webpack production build. Twelve optional fork tests skipped. |
 | Deployment manifest / tx hashes | P0 setup and shutdown receipts below. C1 smoke addresses and transaction hashes are in `contracts/deployments/c1-alert-smoke.json`. |
 | Known blockers | DoraHacks portal timezone and in-app wallet switching remain open. Fee-state UX remains for I2. The revised contract bytecode has fork evidence. Live smoke receipts cover the previous build. |
 | Manual actions | Confirm the portal deadline. Choose one owner per dependent interface before parallel work. |
@@ -327,3 +326,111 @@ Never include private keys, provider credentials, tokens, seed phrases or other 
 
 - The owner approved the audited implementation and the local squash merge. The final local suite passed 77 Foundry and 9 Vitest tests, plus typecheck, lint, the Webpack build and Solidity size and format checks. The final C1 code also passed all 20 previously run pinned fork regressions.
 - Production smoke receipts and verified cleanup are in the three files under `contracts/deployments/`. The newer recovery and preflight fixes have local and pinned fork evidence. A live deployment of that bytecode requires separate approval. The unrelated local `ai-interaction.md` edit remains unstaged.
+
+### 2026-11-29 — I1 feature specification
+
+- On `main`, drafted I1 in `context/current-feature.md` for owner review. It covers the wallet, bounded RPC proxy, resumable activation, registry discovery and basic owner controls. Depends on F2, C1 and U1. I2 owns run history and the full live callback demonstration.
+- Compared editor entry points, chain registry and C1 factory/child/executor interfaces. Earlier smoke releases are evidence only. Current release artifacts, factory identity and destination vault/token eligibility must be verified before the affected writes are enabled.
+- Resume after owner review with `$implement` on the proposed `feature/wallet-deployment` branch, starting at I1.1. Preserve the existing local edit in `context/ai-interaction.md`. No code, dependency, git history or on-chain changes during specification. Validation for this docs-only change is `git diff --check`.
+
+### 2026-11-30 — I1.1 chain clients and release artifacts
+
+- Implemented on `feature/wallet-deployment`. The browser read client targets the planned same-origin RPC route. Release guards verify network and exact pinned factory/vault runtime hashes, and verify vault token eligibility. Leave the release addresses empty until matching deployments are verified.
+- Forced the pinned Foundry build and checked the generated Workflow V1 artifact export. Lint, typecheck, 54 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve opt-in fork tests skipped. Turbopack remained blocked by the local CSS worker port restriction on retry.
+- I1.1 awaits owner review. On approval, check off I1.1 and start I1.2. No dependencies, transactions or commits. Preserve the existing local edit in `context/ai-interaction.md`.
+
+### 2026-11-30 — I1.2 bounded RPC route
+
+- I1.1 was approved. I1.2 is implemented on `feature/wallet-deployment` and awaits review. `rpc-policy.ts` validates methods, bounds and canonical ABI arguments. `rpc.ts` handles server-only upstream requests, per-chain in-process limits, response sanitization and timeouts. Environment reads live in the route handler. Public setup is in README.
+- The live read-only smoke through the Webpack production server passed on all three networks. Verified chain IDs, C1 receipts, Lasna registry and unsigned create, one-block Base log match, and pinned executor gas estimate on Unichain. Details are in the P08 decision entry. No signer, broadcast, deployment or quota-setting changes.
+- Lint, typecheck, 63 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve opt-in fork tests skipped. Default Turbopack hit the local CSS worker port restriction. Temporary smoke script `/tmp/when-i12-smoke.cjs` and build/test logs `/tmp/when-i12-*.log` were kept locally. Preview server stopped.
+- On approval, check off I1.2 and start I1.3. Verify approved connector package versions and configuration before changing dependencies. Preserve the unrelated local edit in `context/ai-interaction.md`.
+
+### 2026-11-30 — I1.3 wallet dependency preflight
+
+- I1.2 approved. npm peer metadata supports AppKit and its Wagmi adapter at 2.0.0, Wagmi 3.7.11 and TanStack React Query 5.108.4 with existing Viem 2.58.8, React 19 and the locked TypeScript 5.9.3. The adapter also declares Wagmi core and connectors peers. Verify the lock resolves these to Wagmi's own versions (3.6.9 and 8.2.4).
+- Reown documentation confirms custom networks and explicit Wagmi transports. Use the three reviewed chains, the existing same-origin proxy for app reads and local wallet signing. Disable social/email wallets. Keep guest routes usable with no Reown project ID.
+- Awaiting owner approval to add the four exact packages as required by the I1 scope and AI interaction guidance. No package or implementation changes yet for I1.3.
+
+### 2026-11-30 — I1.3 wallet implementation
+
+- Added the four approved exact packages. The lock uses Wagmi core 3.6.9 and connectors 8.2.4 for the adapter. Frozen install passed. pnpm reported optional Coinbase payment SDK peer mismatches. Payment features are disabled. The root pnpm policy skips AppKit's version-check-only postinstall.
+- The builder header initializes AppKit client-side only with `NEXT_PUBLIC_REOWN_PROJECT_ID`, uses explicit Wagmi read transports through the app proxy, and offers connect, switch, and disconnect on the three testnets. The owner-query prefix clears cached data when account changes or disconnects. Social, email, analytics, buying, swaps and AppKit payment features are disabled.
+- Chromium passed the unconfigured guest editor smoke, including draft creation, reload, and two-tab recovery. TypeScript, lint, 64 Vitest tests and 77 local Foundry tests passed. Twelve opt-in fork tests skipped. Webpack built with an upstream Ox dynamic-import warning. Turbopack hit the local CSS worker port restriction.
+- A placeholder project ID let the configured build load the wallet button. The injected-provider fixture did not reach wallet selection through AppKit with that test configuration. Real connect, network switching, rejection and disconnect still need an origin-approved Reown project ID and a browser wallet. No transactions were signed or broadcast. Keep I1.3 unchecked until verified and reviewed.
+
+### 2026-11-30 — I1.3 configured browser verification
+
+- The owner configured the public Reown ID locally. The configured Webpack build passed. Chromium opened the actual Reown modal, selected an injected EIP-6963 fixture, connected, switched among Lasna, Unichain Sepolia and Base Sepolia, preserved the previous chain after rejection, and disconnected with the draft still saved. The temporary browser harness is `/tmp/when-i13-wallet-browser.mjs`.
+- No real wallet account or signed transaction was used. Keep the real wallet switching and app activation acceptance check for I1.8. I1.3 is ready for step review. On approval, check off I1.3 and begin I1.4.
+
+### 2026-11-30 — I1.4 deployment plan and transaction review
+
+- I1.3 approved. I1.4 on `feature/wallet-deployment` compiles a deployment intent and adds read-only review to a valid draft's preview. It checks the pinned factory, verified route, origin contract, destination proxy, ERC-20 decimals and balances, and approved vault/token if needed. Quotes expire after 60 seconds and wallet account or chain changes discard them.
+- Shows 0.06 lREACT and 0.0001 destination ETH as initial testnet budgets based on C1, distinct from estimated deployment gas and aggregated token prefund/allowance per token. Displayed estimates cover the initial deployments. Subsequent operations require fresh quotes. The destination estimate uses a simulated child solely for estimating; the confirmed executor will be the exact allowance spender. Local-only workflows omit destination operations.
+- Configured Chromium with an injected wallet verified a local-only scheduled preview, visible funding and a missing-factory blocker before signing. Screenshot at `/tmp/when-i14-preflight.png` and harness at `/tmp/when-i14-browser.mjs`. Unit tests cover alert, local-only, prefund, allowance, vault and failing preflights. Typecheck, lint, 70 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve opt-in fork tests skipped. Turbopack hit the local CSS worker port restriction.
+- Current release factory and vault settings remain empty. There were no wallet signatures, broadcasts or commits. I1.4 awaits review. After approval tick it and begin I1.5 pending-child creation and recovery. Preserve the unrelated local edit in `context/ai-interaction.md`.
+
+### 2026-11-30 — I1.5 pending child and recovery
+
+- I1.4 approved. On `feature/wallet-deployment`, the preview can prepare an exact Lasna factory create after refreshing preflight and checking the wallet account, connector and chain. The versioned recovery record retains draft, owner, release, config, funding, policies by hash, grouped assets and nonce. An IndexedDB transaction claims the draft/owner before the prompt; uncertain or submitted attempts cannot open a second prompt.
+- A receipt is accepted only for the matching sender, nonce, factory, value and calldata. The factory event, child owner, config and policy hashes, pending state, zero executor and bounded owner registry read are checked at the receipt block. A verified exact self-send cancellation, matching revert or explicit wallet rejection may be retried. A missing, unmatched or unconfirmed hash leaves the attempt recoverable without sending again.
+- Tests passed for receipt verification, replacement matching, revert and cancellation. Chromium with a seeded uncertain record preserved recovery after editing the draft into an invalid configuration and reopening it in a second tab, with no signing request. Screenshot `/tmp/when-i15-recovery.png`, harness `/tmp/when-i15-browser.mjs`.
+- Typecheck, lint, 74 Vitest tests, 77 local Foundry tests, Webpack build and `git diff --check` passed. Twelve opt-in fork tests skipped. Default Turbopack remains blocked by the CSS worker port restriction. No release address was configured, and no live creation, signature, or broadcast took place. Current-bytecode live deployment and browser confirmation remain for separately approved verification in I1.8. After review, tick I1.5 and begin I1.6.
+
+### 2026-11-30 — I1.6 funding and activation
+
+- I1.5 approved. On `feature/wallet-deployment`, the saved pending child now leads into a per-transaction review for native funding, pinned executor deployment, exact token prefunding/allowance and Lasna activation. It rechecks the factory receipt and current pending state, recorded config, executor bindings, fee balances and debts, token readbacks and wallet network before signing. Native balance and service reserves remain separate inputs. Local-only activation uses a zero executor.
+- Operations persist with chain, nonce, target, calldata and exact value before signing. An unresolved operation blocks additional prompts. Confirms receipt and input identity, executor constructor bindings, exact token readbacks and the activation event plus Active/executor readbacks at the receipt block. The verified Subscribe receipt indication is distinct from independent current filter status.
+- Tests cover debt top-up, local-only flow, pinned executor prerequisite, binding rejection, prefund, exact allowance and activation receipt evidence. Chromium with an injected wallet and seeded journal verified recovery across an invalid draft edit and a second tab. Screenshot `/tmp/when-i16-activation-recovery.png`. Typecheck, lint, 78 Vitest tests, 77 local Foundry tests, Webpack build and `git diff --check` passed. Twelve opt-in forks skipped. Turbopack hit the CSS worker port restriction.
+- Current release settings are empty. No release deployment, live signatures, broadcasts or commits. Current-release live end-to-end activation still needs separate authorization under I1.8. After review, tick I1.6 and start I1.7 registry discovery and public detail. Preserve the unrelated local edit to `context/ai-interaction.md`.
+
+### 2026-11-30 — I1.7 My Flows and public workflow details
+
+- I1.6 approved. My Flows now lists the connected owner's Lasna registry in pages of six, with lifecycle, callback request counts and funding/debt states. Individual failed reads remain visible. Public details verifies membership, checks the config hash, renders supported V1 config with the shared renderer and clones it into a new local draft.
+- Links from My Flows include the on-chain index so even older entries can be verified with a bounded lookup. A URL without an index checks a single 120-block creation-log window and up to twelve recent owner entries. Older bare links may need the indexed URL. Public details works without a wallet.
+- Chromium with a local fixture release and intercepted RPC verified wallet-gated owner discovery, public details while disconnected, two distinct resulting drafts and rejection of a non-Lasna URL. Fixture files remained in `/tmp`. The repository release settings are still empty. No transactions were signed or sent.
+- Typecheck, lint, 84 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve fork tests skipped. Turbopack continues to hit the CSS worker port restriction. After step review, tick I1.7 and start I1.8 owner controls and current-release live verification, subject to live authorization.
+
+### 2026-11-30 — I1.8 owner controls and live preflight
+
+- I1.7 approved. Owner-only controls on public details and pending recovery cover pause/resume, Lasna and executor reserve top-ups, direct native recovery, executor disable, token recovery and exact scoped allowance revocation. Fresh membership, ownership, status and executor bindings gate operation planning. Changing the wallet or quote blocks signing. A per-child journal prevents a second unresolved owner write and coordinates with the activation journal. Verify receipts before refreshing public chain state. Disable and revoke are separate operations and read back the resulting state. Service reserves remain held for network fees.
+- Chromium with an isolated fixture build verified that the owner sees controls, a disconnected viewer does not, and a 1 wei Lasna withdrawal review shows the exact amount and blocks signing while the wallet is on Base. Fixture screenshot `/tmp/when-i18-owner-review.png`. Typecheck, lint, 89 Vitest tests, 77 local Foundry tests, Webpack production build and `git diff --check` passed. Twelve opt-in fork tests skipped. Default Turbopack continues to hit the CSS worker port restriction.
+- Read-only live preflight using public wallet `0x4263F62504C5d70248f98dC2F6007839A2F6aaB3` found 0.21486416 lREACT at 100 gwei and 0.076631526999983992 Base Sepolia ETH at 6,000,000 wei gas price. Pinned factory creation estimated 4,774,556 gas, about 0.47746 lREACT. Current Lasna pending nonce is 18 and its predicted factory address is `0x0a017abe4CCA584A2474B73916DF5EEB67A67cf0`; recheck both before signing. The official Base faucet simulation of `request(address)` for the owner at 0.0075 ETH estimated 25,926 gas. The documented rate would credit 0.75 lREACT. [Official faucet](https://dev.reactive.network/reactive-mainnet#get-testnet-react)
+- Proposed live scope for owner authorization is one Base faucet request, deploy the pinned Lasna factory, verify bytecode and record its release address, then create and activate an alert-only workflow through the app with 0.06 lREACT and 0.0001 Base ETH for fees. Verify receipt recovery, registry/public detail from a fresh session, real wallet switching and pause/resume/pause plus executor disable for cleanup. Use an origin that will stay quiet during verification. Caps proposed at 0.85 lREACT and 0.009 Base Sepolia ETH inclusive of values and transaction fees. Re-estimate and stop if caps would be exceeded. No token spend or approval. I2 owns event delivery and run history.
+- No live writes, signatures, commits or release setting changes. Resume after explicit approval. First verify and sign the scoped faucet request, then check actual credit before preparing factory deployment. Keep I1.8 unchecked until live verification and review.
+
+### 2026-11-30 — I1.8 live run authorized
+
+- Owner approved the previously documented faucet, factory, alert workflow and cleanup sequence within 0.85 lREACT and 0.009 Base Sepolia ETH. Refreshed read-only preflight found 0.21486416 lREACT, 0.176631526999983992 Base ETH, Lasna gas 100 gwei and factory estimate 4,774,556 gas, nonce 18.
+- The encrypted when-testnet signer prompted for its password. The prompt was cancelled without entering credentials or submitting a transaction. Resume with the owner locally unlocking the signer and sending the approved faucet request, then verify its receipt and Lasna credit before factory deployment.
+
+### 2026-11-30 — I1.8 faucet confirmed
+
+- Owner submitted Base faucet transaction `0x92696d951be636f55d0286f083f68b45637d81ca2325589c8b684eeaaea00411`. Receipt succeeded for the expected faucet and owner. Lasna balance rose by exactly 0.75 lREACT to 0.96486416 lREACT. Base balance is 0.169131000846251008 ETH.
+- Refreshed Lasna factory creation estimate is 4,774,556 gas at 100 gwei. Nonce 18 predicts factory `0x0a017abe4CCA584A2474B73916DF5EEB67A67cf0`, which has empty code. Owner must unlock the encrypted signer locally for factory deployment. Verify the receipt, nonce, deployed bytecode and costs before configuring the release.
+
+### 2026-11-30 — I1.8 factory deployed
+
+- Owner deployed the pinned factory at `0x0a017abe4CCA584A2474B73916DF5EEB67A67cf0` in Lasna transaction `0x47c91c8a2a01f4b42bf566f4e98e9d846df0af6cf5efdca69b84c940139cbb63`. Receipt succeeded and runtime hash `0xa7cb7bf51cc29741a9f3c9b9b076cbe7e0a74061f1a098f50cd2460c068d6522` matches the pinned artifact. Lasna balance is 0.49128386 lREACT, so factory cost was 0.4735803 lREACT. Configured the verified factory address in the release.
+- The app's public RPC proxy requires server-only RPC URLs. Next verify local configuration and perform the approved alert-only creation through the user's browser wallet, staying below the remaining 0.3764197 lREACT cap. Record the child, executor and all receipts, then verify discovery and cleanup.
+
+### 2026-11-30 — I1.8 cleanup verification issue
+
+- Final Lasna pause transaction `0xb8ec48b56aeef07afe2fd45d8b775b01c8443d0dec74b7d13a4a7025a2279a30` was confirmed in the app. Public contract read returns status 2 (Paused).
+- Base executor disable transaction `0xea831eff43dc86e7bf5b7e4eedd85ccff61bbe428a397ded8d3ee345a5c831a4` succeeded and includes the executor's PermissionChanged(false) event. Independent `enabled()` read returns false. The app rejects receipt reconciliation because the wallet submitted an EIP-7702 type-4 relayed transaction with an outer sender/target different from the owner/executor. The owner-operation recovery record remains unresolved. Do not resubmit the disable.
+- Fix receipt verification for this wallet submission with authenticated transaction evidence and focused regression tests before clearing the recovery journal. Preserve the strict identity checks for normal transactions. I1.8 remains incomplete pending the fix, audit and remaining verification.
+
+### 2026-11-30 — I1.8 relayed disable recovered
+
+- The owner receipt verifier now accepts a successful EIP-7702 disable only for the transaction hash saved at wallet submission. It requires the bound executor’s owner-only `PermissionChanged(false)` event and verifies the owner, workflow binding, and disabled state at the receipt block. Direct transactions retain their owner, nonce, target, calldata, and value checks.
+- Rebuilt and restarted the local preview on port 3128. Reconciled the existing Base Sepolia disable receipt in the browser. The owner journal displays **Disable executor permission · confirmed**, and the workflow displays **Paused** with destination permission disabled. The recovery used chain reads only. [Disable receipt](https://sepolia.basescan.org/tx/0xea831eff43dc86e7bf5b7e4eedd85ccff61bbe428a397ded8d3ee345a5c831a4)
+- Live app evidence covers [creation](https://lasna.reactscan.net/tx/0x96d86401be5a3aeb5a3fda9ed86a97c0fa178af9376cda08265ec0f9257f8485), [executor deployment](https://sepolia.basescan.org/tx/0x290cbddadea2ec04704ee91ec794c55017c7728f7fa2fe1979c8dbf873a3385c), [activation](https://lasna.reactscan.net/tx/0x6535445900fdb360675f193fe37187d8400a795ed2b9f26349a7f0fadb3af6bb), registry and detail reads, [pause](https://lasna.reactscan.net/tx/0xcc49b4adbbd81d826a331bd937475fa38fa066dda17e52596bc6ed5fda1da4b2), [resume](https://lasna.reactscan.net/tx/0xd59b6edd920183f027ee2fcd3777d4602efd11a567e9a08c1eaee121ec5fe3f0), and [final pause](https://lasna.reactscan.net/tx/0xb8ec48b56aeef07afe2fd45d8b775b01c8443d0dec74b7d13a4a7025a2279a30).
+- All 90 Vitest tests, typecheck, lint, Webpack build and diff checks passed. I1.8 is ready for owner review. I2 covers the app-originated callback run and run history.
+
+### 2026-11-30 — I1.8 audit repairs
+
+- Creation, activation and owner operations now release the submission claim when the final wallet check throws or the quote expires before sending. Uncertain sends keep the receipt recovery lock.
+- Pending recovery offers a reviewed re-enable for the verified pending executor. Direct receipts verify the permission state, and saved EIP-7702 hashes require the matching executor event and historical binding and permission reads. Activation still repeats funding and permission checks.
+- Creation confirmation records the verified registry index. Older journals recover it from the creation receipt and its historical registry reads. Pending owner actions use the indexed lookup and retain the saved executor.
+- Typecheck, lint, Webpack build and diff checks passed. Vitest passed 92 tests and Foundry passed 77 with 12 fork tests skipped. The new recovery paths have local regression coverage and have not been exercised in a live wallet. I1.8 awaits review.

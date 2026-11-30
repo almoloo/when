@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
+import { DeploymentReview } from "@/features/deployment/DeploymentReview";
 import { compileDraft } from "@/lib/workflow/draft";
 import { EditorStructure } from "./EditorStructure";
 import type { DraftRead } from "@/lib/storage/draft-record";
@@ -161,6 +162,7 @@ function OpenDraft({ initial, reopen }: { initial: DraftRecord; reopen: () => vo
             </ul>}
           </section>
           <WorkflowBlocks mode="preview" draft={content} />
+          <DeploymentReview draftId={initial.id} workflow={compiled.ok ? compiled.workflow : null} />
         </div>
       ) : (
         <EditorStructure draft={content} diagnostics={compiled.ok ? [] : compiled.diagnostics}

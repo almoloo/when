@@ -74,7 +74,7 @@ function instruction(block: Trigger | Step) {
   return { ...base, args };
 }
 
-function policyTuples(policies: Workflow["policies"]) {
+export function policyTuples(policies: Workflow["policies"]) {
   return policies.map((policy) => ({
     kind: policy.kind === "transfer" ? 1 : 2,
     funding: policy.funding === "allowance" ? 1 : 2,

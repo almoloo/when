@@ -2,9 +2,7 @@
 
 ## Status
 
-No active spec. Use `$feature` to start a feature or `$fix` for a fix or rollback.
-
-P0, F1, F2, C1 and U1 are complete. I1 is next on the task board. See `handoff.md` for implementation evidence and `technical-decisions.md` for protocol evidence. The provisional submission deadline remains December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
+I1 is complete. I2 is next. Use `$feature I2` to scope it before implementation. Use `$fix` for a repair or rollback. The provisional submission deadline is December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
 
 ## Verified — P0. Reactive Omni feasibility spike
 
@@ -57,7 +55,7 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | F2 | Freeze schema/opcodes/ABI/golden vectors | P0, F1 | Nov 29 | Verified. Workflow V1 schema, Solidity ABI and shared golden vectors pass local checks. |
 | C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Complete on main. Both live runs, cleanup and audit fixes verified. |
 | U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Complete. Guest editor, drafts and template gallery verified. |
-| I1 | Wallet, RPC proxy, deployment + discovery | F2 | Nov 30–Dec 2 | Not started |
+| I1 | Wallet, RPC proxy, deployment + discovery | F2, C1, U1 | Nov 30–Dec 2 | Complete. Live deployment and lifecycle verified. Recovery repairs passed local regression checks. |
 | I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Not started |
 | T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | Not started |
 | Q1 | Final security/QA, demo and submission | T1 | Dec 4 | Not started |
@@ -153,3 +151,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **C1 — Workflow contract runtime** - Production factory, autonomous execution, dedicated executor and bounded actions behind Workflow V1 (Completed).
 
 - **U1 — Guest workflow builder** - Vertical editor for all 15 blocks, shared renderer, local drafts and template gallery (Completed).
+
+- **I1 — Wallet, RPC, deployment and discovery** - Resumable wallet activation and on-chain My Flows from the C1 release (Completed).

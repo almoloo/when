@@ -197,3 +197,9 @@ The shared fixture in `contracts/test/fixtures/workflow-v1.json` records canonic
 ## Record a decision
 
 Use one entry per material change: ID/date, status, question, chosen approach, rejected alternatives, rationale, affected files/interfaces, source URL or test command/result, owner approval if needed, follow-up task. If superseding a decision, retain the old record and link to the new one. Record secrets nowhere.
+
+### 2026-11-30 — P08 app RPC verification
+
+The production Next.js route returned expected chain IDs and historical C1 receipts through the documented Lasna, Base Sepolia and Unichain Sepolia public RPCs. The route read the Lasna registry and simulated a factory create against the historical C1 release (2,420,267 gas), found the expected Base transfer in a one-block log query and estimated the pinned Unichain executor deployment (1,389,458 gas). These unsigned checks verify RPC compatibility. They supply no new deployment addresses.
+
+The route supports one bounded read or simulation per request. It strips provider-specific receipt extensions and drops upstream error messages. Lasna funding reads and simulations use the official system and callback accounting ABI. The unscoped `rnk_getFilters` listing is outside the public proxy allowlist. Check bounded subscription receipt evidence and label independent filter status when it cannot be verified. Provider and hosting quotas still need verification for the public deployment. [Reactive accounting](https://dev.reactive.network/economy)
