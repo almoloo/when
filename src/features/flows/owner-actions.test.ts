@@ -8,12 +8,13 @@ import { ValueKind, type Workflow } from "../../lib/workflow/schema";
 import { readPublicFlow } from "./discovery";
 import { exactAmount, ownerActionOptions, planOwnerAction, verifyOwnerReceipt, type FoundFlow, type OwnerOperation } from "./owner-actions";
 
-vi.mock("./discovery", () => ({ readPublicFlow: vi.fn() }));
+vi.mock(import("./discovery"), async (original) => ({ ...await original(), readPublicFlow: vi.fn() }));
 
 const owner = "0x1111111111111111111111111111111111111111";
 const child = "0x2222222222222222222222222222222222222222";
 const executor = "0x3333333333333333333333333333333333333333";
 const token = "0x4444444444444444444444444444444444444444";
+const factory = "0x5555555555555555555555555555555555555555";
 const hash = `0x${"a".repeat(64)}` as const;
 const workflow: Workflow = {
   version: 1, destinationChainId: 84532,
@@ -27,16 +28,15 @@ const workflow: Workflow = {
 
 function fixture(state: FoundFlow["view"]["state"] = "Active") {
   const flow: FoundFlow = {
-    state: "found", owner, address: child, workflow, configHash: zeroHash,
+    state: "found", factory, owner, address: child, workflow, configHash: zeroHash,
     view: { state, destination: 84532n, executor, requestedCount: 0n, lastRequestedAt: 0n },
     funding: {
       lasna: { chainId: 5318007, balance: 10n, reserves: 20n, debt: 0n },
-      destination: { chainId: 84532, balance: 10n, reserves: 20n, debt: 0n }, enabled: true,
     },
   };
   const stateByMethod: Record<string, unknown> = {
     owner, workflow: child, proxy: testnets[84532].service, configHash: zeroHash,
-    policyHash: policyHash(workflow), enabled: true, decimals: 6, balanceOf: 15n, allowance: 2n,
+    policyHash: policyHash(workflow), enabled: true, decimals: 6, balanceOf: 15n, allowance: 2n, reserves: 20n, debt: 0n,
   };
   const reader = {
     getChainId: vi.fn().mockResolvedValue(84532), getBalance: vi.fn().mockResolvedValue(10n),
@@ -50,7 +50,7 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("owner operations", () => {
   it("checks verified owner and lifecycle before allowing writes", async () => {
-    const { flow, client } = fixture();
+    const { flow, client, stateByMethod } = fixture();
     vi.mocked(readPublicFlow).mockResolvedValue(flow);
     await expect(planOwnerAction(client, { address: child }, executor, { kind: "pause", amount: "" })).rejects.toThrow("verified owner");
     await expect(planOwnerAction(client, { address: child }, owner, { kind: "pause", amount: "" })).resolves.toMatchObject({
@@ -58,8 +58,12 @@ describe("owner operations", () => {
     });
     expect(ownerActionOptions(flow)).not.toContain("withdrawLasna");
     flow.view.state = "Paused";
-    flow.funding.enabled = false;
+    stateByMethod.enabled = false;
     await expect(planOwnerAction(client, { address: child }, owner, { kind: "resume", amount: "" })).rejects.toThrow("before resuming");
+    stateByMethod.enabled = true;
+    await expect(planOwnerAction(client, { address: child }, owner, { kind: "resume", amount: "" })).resolves.toMatchObject({
+      kind: "resume", target: child, chainId: 5318007,
+    });
   });
 
   it("withdraws contract balances only, with disabled executor permission for recovery", async () => {
@@ -123,7 +127,7 @@ describe("owner operations", () => {
     for (const invalid of ["", "1e3", "0", "-1", "0.0000009"]) expect(() => exactAmount(invalid, 6)).toThrow();
   });
 
-  it("recovers the saved relayed disable only with the bound executor's permission event and readback", async () => {
+  it.each(["eip7702", "eip1559"])("recovers a saved %s relayed disable only with the matching event and readback", async (type) => {
     const { flow, client, reader, stateByMethod } = fixture();
     vi.mocked(readPublicFlow).mockResolvedValue(flow);
     const call = await planOwnerAction(client, { address: child }, owner, { kind: "disableExecutor", amount: "" });
@@ -132,7 +136,7 @@ describe("owner operations", () => {
     };
     const relayer = "0x5555555555555555555555555555555555555555";
     const relayTarget = "0x6666666666666666666666666666666666666666";
-    const tx = { hash, blockHash: zeroHash, type: "eip7702", chainId: 84532, from: relayer, to: relayTarget, nonce: 42 };
+    const tx = { hash, blockHash: zeroHash, type, chainId: 84532, from: relayer, to: relayTarget, nonce: 42 };
     const event = {
       address: executor,
       topics: encodeEventTopics({ abi: actionExecutorAbi, eventName: "PermissionChanged" }),
@@ -148,6 +152,8 @@ describe("owner operations", () => {
     };
     stateByMethod.enabled = false;
     await expect(verifyOwnerReceipt(rpc, operation, hash)).resolves.toMatchObject({ state: "confirmed", hash });
+    rpc.getTransaction.mockResolvedValueOnce({ ...tx, chainId: 1301 });
+    await expect(verifyOwnerReceipt(rpc, operation, hash)).rejects.toThrow("differs");
     await expect(verifyOwnerReceipt(rpc, { ...operation, hash: undefined }, hash)).rejects.toThrow("differs");
     await expect(verifyOwnerReceipt(rpc, { ...operation, kind: "withdrawExecutor" }, hash)).rejects.toThrow("differs");
     rpc.getTransactionReceipt.mockResolvedValueOnce({ ...receipt, status: "reverted" });
@@ -164,10 +170,14 @@ describe("owner operations", () => {
       ...operation, kind: "enablePendingExecutor",
       data: encodeFunctionData({ abi: actionExecutorAbi, functionName: "setEnabled", args: [true] }),
     };
-    await expect(verifyOwnerReceipt(rpc, enable, hash)).rejects.toThrow("does not show");
+    await expect(verifyOwnerReceipt(rpc, enable, hash)).rejects.toThrow(type === "eip7702" ? "does not show" : "differs");
     rpc.getTransactionReceipt.mockResolvedValueOnce({
       ...receipt, logs: [{ ...event, data: numberToHex(1, { size: 32 }) }],
     });
-    await expect(verifyOwnerReceipt(rpc, enable, hash)).resolves.toMatchObject({ state: "confirmed", hash });
+    if (type === "eip7702") {
+      await expect(verifyOwnerReceipt(rpc, enable, hash)).resolves.toMatchObject({ state: "confirmed", hash });
+    } else {
+      await expect(verifyOwnerReceipt(rpc, enable, hash)).rejects.toThrow("differs");
+    }
   });
 });

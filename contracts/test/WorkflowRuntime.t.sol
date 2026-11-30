@@ -168,9 +168,12 @@ contract WorkflowRuntimeTest is WorkflowRuntimeTestBase {
         VM.recordLogs();
         LocalCallbackProxy(payable(PROXY)).deliver(executor, request.payload, address(child));
         logs = VM.getRecordedLogs();
-        require(logs.length == 2 && logs[0].emitter == address(executor));
+        require(logs.length == 2 && logs[0].emitter == address(executor) && logs[1].emitter == address(executor));
         require(logs[0].topics[0] == keccak256("Alert(bytes32,uint32,bytes32,uint8,bytes32)"));
-        require(logs[0].topics[1] == id && logs[1].topics[1] == id && executor.processed(id));
+        require(logs[0].topics[1] == id && logs[0].topics[2] == bytes32(uint256(7)));
+        require(logs[1].topics[0] == keccak256("ExecutionCompleted(bytes32,address,uint256)"));
+        require(logs[1].topics[1] == id && logs[1].topics[2] == bytes32(uint256(uint160(address(child)))));
+        require(abi.decode(logs[1].data, (uint256)) == 1 && executor.processed(id));
     }
 
     function testLifecycleIsOwnerOnlyAndResumesSameFilterWithoutReplaying() external {

@@ -2,7 +2,7 @@
 
 ## Status
 
-I1 is complete. I2 is next. Use `$feature I2` to scope it before implementation. Use `$fix` for a repair or rollback. The provisional submission deadline is December 5 at 23:30 Tehran (20:00 UTC), pending direct DoraHacks confirmation.
+I2 is complete. No active feature is specified. Use `$feature T1` to scope templates, end-to-end checks and landing work, or `$fix` for a repair or rollback. See `handoff.md` for I2 live verification and audit repairs.
 
 ## Verified — P0. Reactive Omni feasibility spike
 
@@ -56,7 +56,7 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | C1 | Contract runtime + actions + security | F2 | Nov 30–Dec 1 | Complete on main. Both live runs, cleanup and audit fixes verified. |
 | U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Complete. Guest editor, drafts and template gallery verified. |
 | I1 | Wallet, RPC proxy, deployment + discovery | F2, C1, U1 | Nov 30–Dec 2 | Complete. Live deployment and lifecycle verified. Recovery repairs passed local regression checks. |
-| I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Not started |
+| I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Complete. Live callback, cleanup, and audit repairs verified. |
 | T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | Not started |
 | Q1 | Final security/QA, demo and submission | T1 | Dec 4 | Not started |
 
@@ -153,3 +153,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **U1 — Guest workflow builder** - Vertical editor for all 15 blocks, shared renderer, local drafts and template gallery (Completed).
 
 - **I1 — Wallet, RPC, deployment and discovery** - Resumable wallet activation and on-chain My Flows from the C1 release (Completed).
+
+- **I2 — Runtime evidence, run history and permissions** - Correlated on-chain execution evidence, permissions and an app-originated live callback proof (Completed).

@@ -1,8 +1,9 @@
 import { keccak256, maxUint256, zeroAddress, zeroHash } from "viem";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { testnets } from "../../config/chains";
 import { verifyWorkflowFactory } from "../../lib/blockchain/release";
-import { encodeWorkflow } from "../../lib/workflow/codec";
+import { encodeWorkflow, policyHash } from "../../lib/workflow/codec";
 import { draftFromWorkflow } from "../../lib/workflow/draft";
 import type { Workflow } from "../../lib/workflow/schema";
 import { discoverOwnerFlows, publicFlowHref, publicFlowLocation, readPublicFlow } from "./discovery";
@@ -63,6 +64,27 @@ describe("workflow discovery", () => {
     expect(page.rows[0]).toMatchObject({ index: 1n, view: null });
     expect(page.rows[1]).toMatchObject({ index: 0n, address: child, view: { state: "Paused" } });
     expect(page.rows[1].funding?.lasna).toBeUndefined();
+  });
+
+  it("withholds owner-list destination permission until the chain and executor are bound", async () => {
+    const lasna = clients();
+    const base = clients();
+    const destination: Workflow = { ...workflow, destinationChainId: 84532,
+      steps: [{ id: 2, kind: "alert", code: 1, message: zeroHash, detail: null }] };
+    const config = encodeWorkflow(destination);
+    const configHash = keccak256(config);
+    Object.assign(lasna.fields, { destinationChainId: 84532n, executor: other, config, configHash });
+    Object.assign(base.fields, { workflow: child, configHash, proxy: testnets[84532].service, policyHash: policyHash(destination), enabled: false });
+    const client = (chainId: number) => chainId === 84532 ? base.reader : lasna.reader;
+    const permissionReads = () => base.reader.readContract.mock.calls.filter(([call]) => call.functionName === "enabled");
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).not.toHaveProperty("enabled");
+    expect(permissionReads()).toHaveLength(0);
+    base.reader.getChainId.mockResolvedValue(84532);
+    base.fields.workflow = other;
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).not.toHaveProperty("enabled");
+    expect(permissionReads()).toHaveLength(0);
+    base.fields.workflow = child;
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).toMatchObject({ enabled: false, destination: { chainId: 84532 } });
   });
 
   it("requires the exact registry entry for an indexed direct link", async () => {

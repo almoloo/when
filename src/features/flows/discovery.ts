@@ -6,8 +6,9 @@ import { testnets } from "../../config/chains";
 import { lasnaChainId } from "../../config/workflow-release";
 import type { TestnetChainId } from "../../lib/blockchain/client";
 import { verifyWorkflowFactory } from "../../lib/blockchain/release";
-import { actionExecutorAbi, workflowAbi, workflowFactoryAbi } from "../../lib/blockchain/workflow-v1-artifacts";
+import { workflowAbi, workflowFactoryAbi } from "../../lib/blockchain/workflow-v1-artifacts";
 import { decodeWorkflow } from "../../lib/workflow/codec";
+import { readExecutorBinding } from "./executor-binding";
 
 type Reader = Pick<PublicClient, "getChainId" | "getCode" | "getBlockNumber" | "getLogs" | "getBalance" | "readContract">;
 export type FlowClients = (chainId: TestnetChainId) => Reader;
@@ -16,6 +17,7 @@ const lifecycle = ["Pending", "Active", "Paused", "Ended"] as const;
 const pageSize = 6n;
 const recentOwnerEntries = 12n;
 const createdEvent = workflowFactoryAbi.find((item) => item.type === "event" && item.name === "WorkflowCreated")!;
+export type FoundFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
 const accounting = parseAbi([
   "function reserves(address account) view returns (uint256)",
   "function debt(address account) view returns (uint256)",
@@ -55,7 +57,7 @@ async function summary(reader: Reader, address: Address) {
   return { state, requestedCount, lastRequestedAt, executor, destination };
 }
 
-async function feeState(reader: Reader, chainId: TestnetChainId, address: Address) {
+export async function readFeeState(reader: Reader, chainId: TestnetChainId, address: Address) {
   if (await reader.getChainId() !== chainId) throw new Error("RPC network mismatch.");
   const contract = { address: testnets[chainId].service, abi: accounting, args: [address] } as const;
   const [balance, reserves, debt] = await Promise.all([
@@ -66,26 +68,23 @@ async function feeState(reader: Reader, chainId: TestnetChainId, address: Addres
   return { chainId, balance, reserves, debt };
 }
 
-async function fees(client: FlowClients, address: Address, view: Awaited<ReturnType<typeof summary>>) {
-  // Limit series to one chain at a time. Each fee read has at most three concurrent requests.
-  const [lasna] = await Promise.allSettled([feeState(client(lasnaChainId), lasnaChainId, address)]);
+async function fees(client: FlowClients, identity: Pick<FoundFlow, "owner" | "address" | "view">) {
+  const { address, view } = identity;
+  const lasnaReader = client(lasnaChainId);
+  const lasna = await readFeeState(lasnaReader, lasnaChainId, address).catch(() => undefined);
   const chain = Number(view.destination);
-  const configured = chain === 84532 || chain === 1301;
-  const hasExecutor = !isAddressEqual(view.executor, zeroAddress);
-  let destination: Awaited<ReturnType<typeof feeState>> | null | undefined;
-  let enabled: boolean | undefined;
-  if (configured && hasExecutor) {
-    const reader = client(chain);
-    const results = await Promise.allSettled([
-      feeState(reader, chain, view.executor),
-      reader.readContract({ address: view.executor, abi: actionExecutorAbi, functionName: "enabled" }),
-    ]);
-    destination = results[0].status === "fulfilled" ? results[0].value : undefined;
-    enabled = results[1].status === "fulfilled" ? results[1].value : undefined;
-  } else if (view.destination === 0n || configured) {
-    destination = null;
-  }
-  return { lasna: lasna.status === "fulfilled" ? lasna.value : undefined, destination, enabled };
+  if (view.destination === 0n) return { lasna, destination: null };
+  if (chain !== 84532 && chain !== 1301) return { lasna };
+  if (isAddressEqual(view.executor, zeroAddress)) return { lasna, destination: null };
+  const reader = client(chain);
+  const binding = await readConfig(lasnaReader, address, view.destination).then((config) =>
+    readExecutorBinding(reader, { ...identity, ...config }, chain, view.executor)).catch(() => undefined);
+  if (!binding) return { lasna };
+  const [destination, enabled] = await Promise.all([
+    readFeeState(reader, chain, binding.address).catch(() => undefined),
+    reader.readContract({ ...binding, functionName: "enabled" }).catch(() => undefined),
+  ]);
+  return { lasna, destination, enabled };
 }
 
 export async function discoverOwnerFlows(client: FlowClients, owner: Address, before?: bigint) {
@@ -104,7 +103,7 @@ export async function discoverOwnerFlows(client: FlowClients, owner: Address, be
       if (isAddressEqual(entry, zeroAddress)) throw new Error("Empty registry entry.");
       address = entry;
       const view = await summary(reader, address);
-      rows.push({ index, address, view, funding: await fees(client, address, view) });
+      rows.push({ index, address, view, funding: await fees(client, { owner, address, view }) });
     } catch {
       rows.push({ index, address, view: null, funding: null });
     }
@@ -122,16 +121,32 @@ async function isRegistered(reader: Reader, factory: Address, address: Address, 
   // check one bounded creation-log window, then the most recent owner entries.
   const block = await reader.getBlockNumber();
   const window = BigInt(testnets[lasnaChainId].logWindow);
-  const logs = await reader.getLogs({
-    address: factory, event: createdEvent, args: { owner, workflow: address },
-    fromBlock: block >= window ? block - window + 1n : 0n, toBlock: block, strict: true,
-  }).catch(() => []);
-  if (logs.some((log) => isAddressEqual(log.address, factory) &&
-      isAddressEqual(log.args.owner, owner) && isAddressEqual(log.args.workflow, address))) return true;
+  const logs = await workflowCreatedLogs(reader, factory, owner, address,
+    block >= window ? block - window + 1n : 0n, block).catch(() => []);
+  if (logs.length > 0) return true;
   for (let cursor = count; cursor > 0n && count - cursor < recentOwnerEntries; cursor -= 1n) {
     if (isAddressEqual(await list.at(cursor - 1n), address)) return true;
   }
   return false;
+}
+
+async function workflowCreatedLogs(reader: Pick<Reader, "getLogs">, factory: Address, owner: Address, workflow: Address,
+  fromBlock: bigint, toBlock: bigint) {
+  const logs = await reader.getLogs({
+    address: factory, event: createdEvent, args: { owner, workflow },
+    fromBlock, toBlock, strict: true,
+  });
+  return logs.filter((log) => isAddressEqual(log.address, factory) && isAddressEqual(log.args.owner, owner) &&
+    isAddressEqual(log.args.workflow, workflow) && typeof log.blockNumber === "bigint" &&
+    log.blockNumber >= fromBlock && log.blockNumber <= toBlock && log.blockHash && log.transactionHash && !log.removed);
+}
+
+export async function readWorkflowStartBlock(reader: Pick<Reader, "getLogs">, flow: FoundFlow, fromBlock: bigint, toBlock: bigint) {
+  const logs = await workflowCreatedLogs(reader, flow.factory, flow.owner, flow.address, fromBlock, toBlock);
+  const matches = logs.filter((log) => log.args.configHash === flow.configHash);
+  const [first] = matches;
+  if (first && matches.every((log) => log.blockHash === first.blockHash && log.transactionHash === first.transactionHash &&
+    log.logIndex === first.logIndex && log.blockNumber === first.blockNumber)) return first.blockNumber ?? undefined;
 }
 
 export async function readPublicFlow(client: FlowClients, address: Address, index?: bigint) {
@@ -146,6 +161,13 @@ export async function readPublicFlow(client: FlowClients, address: Address, inde
   }
 
   const view = await summary(reader, address);
+  const config = await readConfig(reader, address, view.destination);
+  return { state: "found" as const, factory, owner, address, view,
+    funding: { lasna: await readFeeState(reader, lasnaChainId, address).catch(() => undefined) }, ...config };
+}
+
+async function readConfig(reader: Reader, address: Address, destination: bigint) {
+  const contract = { address, abi: workflowAbi } as const;
   const [config, configHash] = await Promise.all([
     reader.readContract({ ...contract, functionName: "config" }),
     reader.readContract({ ...contract, functionName: "configHash" }),
@@ -155,9 +177,9 @@ export async function readPublicFlow(client: FlowClients, address: Address, inde
   let workflow: ReturnType<typeof decodeWorkflow> | null;
   try {
     workflow = decodeWorkflow(config);
-    if (BigInt(workflow.destinationChainId ?? 0) !== view.destination) workflow = null;
+    if (BigInt(workflow.destinationChainId ?? 0) !== destination) workflow = null;
   } catch {
     workflow = null;
   }
-  return { state: "found" as const, owner, address, view, funding: await fees(client, address, view), workflow, configHash };
+  return { workflow, configHash };
 }

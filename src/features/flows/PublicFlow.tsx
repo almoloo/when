@@ -12,8 +12,9 @@ import { createDraft } from "../../lib/storage/drafts";
 import { draftFromWorkflow } from "../../lib/workflow/draft";
 import type { Workflow } from "../../lib/workflow/schema";
 import { publicFlowLocation, readPublicFlow } from "./discovery";
-import { Funding } from "./Funding";
+import { Permissions } from "./Permissions";
 import { OwnerControls } from "./OwnerControls";
+import { RunHistory } from "./RunHistory";
 
 const button = "rounded-lg border border-foreground/20 px-3 py-1.5 text-sm font-medium disabled:opacity-50";
 type Result = Awaited<ReturnType<typeof readPublicFlow>>;
@@ -47,6 +48,7 @@ function Clone({ workflow }: { workflow: Workflow }) {
 function FlowDetails({ address, index }: { address: Address; index?: bigint }) {
   const [request, setRequest] = useState(0);
   const [result, setResult] = useState<Result>();
+  const [completed, setCompleted] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
@@ -61,6 +63,7 @@ function FlowDetails({ address, index }: { address: Address; index?: bigint }) {
 
   function refresh() {
     setResult(undefined);
+    setCompleted(false);
     setError("");
     setRequest((value) => value + 1);
   }
@@ -72,7 +75,7 @@ function FlowDetails({ address, index }: { address: Address; index?: bigint }) {
   if (!result) return <p role="status">Reading workflow from Lasna…</p>;
   if (result.state === "unknown") return <p>Workflow membership could not be verified. Older workflows can be opened using their link from My Flows.</p>;
 
-  const { view, owner, funding, workflow } = result;
+  const { view, owner, workflow } = result;
   const seconds = view.lastRequestedAt;
   const timestamp = seconds > 0n && seconds <= 8_640_000_000_000n ? new Date(Number(seconds) * 1000) : null;
   const destination = Number(view.destination);
@@ -86,10 +89,11 @@ function FlowDetails({ address, index }: { address: Address; index?: bigint }) {
           {view.destination === 0n && " · Local execution"}</p>
         <p>{view.requestedCount.toString()} callback requests</p>
         <p>Last callback request · {timestamp ? <time dateTime={timestamp.toISOString()}>{timestamp.toISOString()}</time> : "Unavailable"}</p>
-        <Funding funding={funding} />
         <button type="button" className={button} onClick={refresh}>Refresh</button>
       </section>
       <OwnerControls flow={result} index={index} onConfirmed={refresh} />
+      <RunHistory flow={result} onCompletionChange={setCompleted} />
+      <Permissions flow={result} completed={completed} />
       <section aria-labelledby="deployed-workflow" className="space-y-3">
         <h2 id="deployed-workflow" className="text-xl font-semibold">Deployed workflow</h2>
         {workflow

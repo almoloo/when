@@ -127,7 +127,7 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed }: Prop
   return (
     <section aria-label="Owner controls" className="space-y-3 rounded-xl border border-foreground/15 p-4 text-sm">
       <h2 className="text-xl font-semibold">Owner controls</h2>
-      <p>Pause stops future triggers. Queued callbacks may still arrive. Disabling the executor blocks destination execution, and revoking an allowance removes token access to that spender.</p>
+      <p>Pause stops future triggers. Queued callbacks may still arrive. Disabling the executor blocks destination execution, and revoking an allowance blocks spending from the owner’s wallet through that allowance.</p>
       <p>Withdrawals recover contract balances. Service reserves stay with the network for fees.</p>
       {operation && !unresolved && <p role="status">Last transaction · {ownerActionNames[operation.kind]} · {operation.state}
         {operation.hash && <> · <a className="underline" href={`${testnets[operation.chainId].explorer}/tx/${operation.hash}`}>Receipt</a></>}</p>}

@@ -7,8 +7,8 @@ import { testnets } from "../../config/chains";
 import { lasnaChainId } from "../../config/workflow-release";
 import type { TestnetChainId } from "../../lib/blockchain/client";
 import { actionExecutorAbi, workflowAbi } from "../../lib/blockchain/workflow-v1-artifacts";
-import { policyHash } from "../../lib/workflow/codec";
-import { readPublicFlow, type FlowClients } from "./discovery";
+import { readFeeState, readPublicFlow, type FlowClients, type FoundFlow } from "./discovery";
+import { readExecutorBinding } from "./executor-binding";
 
 export type OwnerActionKind = "pause" | "resume" | "fundLasna" | "withdrawLasna" |
   "fundExecutor" | "enablePendingExecutor" | "disableExecutor" | "withdrawExecutor" | "withdrawToken" | "revokeAllowance";
@@ -32,7 +32,7 @@ export type OwnerCall = {
   amount?: string; asset?: Address; recipient?: Address;
 };
 
-export type FoundFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
+export type { FoundFlow } from "./discovery";
 
 const accounting = parseAbi(["function depositTo(address account) payable"]);
 const maxTokenUnits = (1n << 256n) - 1n;
@@ -61,27 +61,7 @@ export function ownerActionOptions(flow: FoundFlow, hasExecutor = !isAddressEqua
   return options;
 }
 
-type Reader = ReturnType<FlowClients>;
 type Source = { address: Address; index?: bigint; pendingExecutor?: Address };
-
-async function executorBinding(reader: Reader, flow: FoundFlow, chainId: 84532 | 1301, executor: Address) {
-  if (await reader.getChainId() !== chainId) throw new Error("The RPC returned the wrong destination chain.");
-  if (!flow.workflow) throw new Error("Unsupported workflow version.");
-  const contract = { address: executor, abi: actionExecutorAbi } as const;
-  const [owner, workflow, proxy, config, policy, enabled] = await Promise.all([
-    reader.readContract({ ...contract, functionName: "owner" }),
-    reader.readContract({ ...contract, functionName: "workflow" }),
-    reader.readContract({ ...contract, functionName: "proxy" }),
-    reader.readContract({ ...contract, functionName: "configHash" }),
-    reader.readContract({ ...contract, functionName: "policyHash" }),
-    reader.readContract({ ...contract, functionName: "enabled" }),
-  ]);
-  if (!isAddressEqual(owner, flow.owner) || !isAddressEqual(workflow, flow.address) ||
-      !isAddressEqual(proxy, testnets[chainId].service) || config !== flow.configHash || policy !== policyHash(flow.workflow)) {
-    throw new Error("The destination executor binding could not be verified.");
-  }
-  return enabled;
-}
 
 export async function planOwnerAction(client: FlowClients, source: Source, owner: Address, input: OwnerActionInput): Promise<OwnerCall> {
   const flow = await readPublicFlow(client, source.address, source.index);
@@ -98,11 +78,23 @@ export async function planOwnerAction(client: FlowClients, source: Source, owner
   }
   const lasna = { kind, chainId: lasnaChainId, target: child, value: "0" } as const;
   if (kind === "pause" || kind === "resume") {
-    if (kind === "resume" && (!funding.lasna || funding.lasna.debt > 0n ||
-        funding.lasna.balance + funding.lasna.reserves === 0n ||
-        (view.destination !== 0n && (!funding.enabled || !funding.destination || funding.destination.debt > 0n ||
-          funding.destination.balance + funding.destination.reserves === 0n)))) {
-      throw new Error("Verify fee funding and clear debt before resuming. A destination executor must also be enabled.");
+    if (kind === "resume") {
+      const ready = (fees: typeof funding.lasna) => !!fees && fees.debt === 0n && fees.balance + fees.reserves > 0n;
+      let destinationReady = view.destination === 0n;
+      const chainId = flow.workflow.destinationChainId;
+      if (ready(funding.lasna) && chainId !== null && hasExecutor) {
+        const reader = client(chainId);
+        destinationReady = await readExecutorBinding(reader, flow, chainId, executor).then(async (contract) => {
+          const [enabled, fees] = await Promise.all([
+            reader.readContract({ ...contract, functionName: "enabled" }),
+            readFeeState(reader, chainId, executor),
+          ]);
+          return enabled && ready(fees);
+        }).catch(() => false);
+      }
+      if (!ready(funding.lasna) || !destinationReady) {
+        throw new Error("Verify fee funding and clear debt before resuming. A destination executor must also be enabled.");
+      }
     }
     return { ...lasna, data: encodeFunctionData({ abi: workflowAbi, functionName: kind }) };
   }
@@ -121,7 +113,8 @@ export async function planOwnerAction(client: FlowClients, source: Source, owner
   const chainId = Number(view.destination);
   if (!hasExecutor || (chainId !== 84532 && chainId !== 1301)) throw new Error("No supported bound executor is available.");
   const reader = client(chainId);
-  const enabled = await executorBinding(reader, flow, chainId, executor);
+  const contract = await readExecutorBinding(reader, flow, chainId, executor);
+  const enabled = await reader.readContract({ ...contract, functionName: "enabled" });
   const destination = { kind, chainId, target: executor, value: "0" } as const;
   if (kind === "fundExecutor") {
     return {
@@ -186,7 +179,8 @@ export async function verifyOwnerReceipt(
   // A relayer's sender and nonce belong to the outer transaction. The saved
   // wallet hash and the bound executor's owner-only event identify the permission change.
   const enable = operation.kind === "enablePendingExecutor";
-  if (tx.type === "eip7702" && tx.chainId === operation.chainId &&
+  const relayEnvelope = tx.type === "eip7702" || (tx.type === "eip1559" && operation.kind === "disableExecutor");
+  if (relayEnvelope && tx.chainId === operation.chainId &&
       (operation.kind === "disableExecutor" || enable) && operation.state === "submitted" &&
       operation.hash?.toLowerCase() === hash.toLowerCase() && operation.value === "0" &&
       operation.data.toLowerCase() === encodeFunctionData({

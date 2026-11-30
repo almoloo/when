@@ -5,6 +5,7 @@ import type { readPublicFlow } from "./discovery";
 
 type Details = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
 type FeeState = NonNullable<Details["funding"]["lasna"]>;
+type FundingState = Details["funding"] & { destination?: FeeState | null; enabled?: boolean };
 
 function ChainFunds({ amount }: { amount: FeeState }) {
   const { name, symbol } = testnets[amount.chainId];
@@ -17,7 +18,7 @@ function ChainFunds({ amount }: { amount: FeeState }) {
   );
 }
 
-export function Funding({ funding }: { funding: Details["funding"] }) {
+export function Funding({ funding }: { funding: FundingState }) {
   return (
     <ul className="space-y-1 text-sm text-foreground/75">
       {funding.lasna ? <ChainFunds amount={funding.lasna} /> : <li>Lasna funding unavailable.</li>}
