@@ -28,7 +28,7 @@ Use this for every feature/fix:
 5. **Iterate** — fix failures, not symptoms; re-run relevant tests. Ask before changing approved semantics or safety policy.
 6. **Commit** — only after tests/build pass and explicit user permission. Show a brief diff/test summary before committing. Do not auto-commit.
 7. **Merge** — only with permission, after required checks. Never push, merge, publish or deploy by implication.
-8. **Delete branch** — ask once merged. Do not force-delete.
+8. **Delete branch** — the owner authorizes routine cleanup after completion. Remove the local and remote feature branch after verifying the target branch contains its work and no open pull request or other worktree uses it. For squash merges, compare the resulting content and guard deletion against a changed branch tip. Ask if any unique work would be lost or branch use is unclear.
 9. **Review** — review security, edge cases, UX and consistency, periodically and on demand.
 10. **Record** — mark completed in `current-feature.md` only with evidence, add history, and list any remaining verification or manual actions separately.
 
@@ -51,7 +51,7 @@ One coherent branch/change for all consumers. If two layers must agree, it is a 
 
 ## Branching and commits
 
-Branches: `feature/[feature]`, `fix/[fix]`, `chore/[task]`; optionally scope to `web`, `workflow`, `contracts`, or `chain` (e.g. `feature/contracts-callback-spike`). Cross-layer changes need no scope prefix. Conventional commits with meaningful scope, e.g. `feat(workflow): add typed block validation`, `fix(contracts): reject replayed callbacks`. One coherent change per commit; shared interfaces land together. Never add AI attribution boilerplate to commit messages. Ask before committing, pushing, merging or deleting branches.
+Branches: `feature/[feature]`, `fix/[fix]`, `chore/[task]`; optionally scope to `web`, `workflow`, `contracts`, or `chain` (e.g. `feature/contracts-callback-spike`). Cross-layer changes need no scope prefix. Conventional commits with meaningful scope, e.g. `feat(workflow): add typed block validation`, `fix(contracts): reject replayed callbacks`. One coherent change per commit; shared interfaces land together. Never add AI attribution boilerplate to commit messages. Ask before committing, pushing changes, merging or deleting branches outside the authorized post-merge cleanup in step 8.
 
 ## Transactions and secrets
 
