@@ -43,6 +43,35 @@ verifying deployment receipts and matching runtime bytecode to the pinned
 build. Empty entries keep those deployment paths unavailable. Historical smoke
 addresses in `contracts/deployments/` are evidence for the revisions they ran.
 
+### Withdraw Automatic Savings
+
+Deposits credit the workflow owner's wallet in the Base Sepolia SavingsVault.
+Use the [verified vault deployment](https://sepolia.basescan.org/address/0xBc93D7302967fF55CE66fBEB4F01dC7e6Fd90A8a)
+and the token address from the workflow's deposit policy.
+
+1. Read `balanceOf(owner, token)` on the vault to find the owner's credited
+   balance. For test USDC, 1 USDC is 1,000,000 base units. With Foundry,
+   replace the placeholders with the vault, owner, and token addresses.
+
+   ```sh
+   cast call <vault> 'balanceOf(address,address)(uint256)' <owner> <token> \
+     --rpc-url https://sepolia.base.org
+   ```
+
+2. With the workflow owner's wallet on Base Sepolia (chain ID 84532), call
+   `withdraw(token, amount)` on the vault. Enter a positive amount in base
+   units up to the credited balance. The vault sends the tokens to that wallet.
+   If you use an encrypted Foundry keystore, verify its address with
+   `cast wallet address --account <account>` before sending.
+
+   ```sh
+   cast send <vault> 'withdraw(address,uint256)' <token> <amount-in-base-units> \
+     --rpc-url https://sepolia.base.org --chain 84532 --account <account>
+   ```
+
+3. Check the transaction receipt and read the vault balance again. The app's
+   **Withdraw executor tokens** action handles tokens still held by the executor.
+
 ### RPC proxy setup
 
 Copy `.env.example` to `.env.local` and set the server-only HTTPS upstreams for

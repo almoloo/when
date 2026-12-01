@@ -2,7 +2,12 @@
 
 ## Status
 
-I2 is complete. No active feature is specified. Use `$feature T1` to scope templates, end-to-end checks and landing work, or `$fix` for a repair or rollback. See `handoff.md` for I2 live verification and audit repairs.
+T1a is complete. Use `$feature` to scope T1b or `$fix` for a repair or rollback. The verification and Base Sepolia vault receipt are recorded in [handoff.md](handoff.md).
+
+## Remaining sub-features
+
+- [x] T1a — Priority templates and end-to-end checks.
+- [ ] T1b — Public landing page, navigation and responsive checks.
 
 ## Verified — P0. Reactive Omni feasibility spike
 
@@ -57,7 +62,7 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | U1 | Editor, renderer, drafts + gallery | F2 | Nov 30–Dec 1 | Complete. Guest editor, drafts and template gallery verified. |
 | I1 | Wallet, RPC proxy, deployment + discovery | F2, C1, U1 | Nov 30–Dec 2 | Complete. Live deployment and lifecycle verified. Recovery repairs passed local regression checks. |
 | I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Complete. Live callback, cleanup, and audit repairs verified. |
-| T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | Not started |
+| T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | T1a complete. T1b landing page pending. |
 | Q1 | Final security/QA, demo and submission | T1 | Dec 4 | Not started |
 
 ### Day 1 — P0, F1, F2
@@ -155,3 +160,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **I1 — Wallet, RPC, deployment and discovery** - Resumable wallet activation and on-chain My Flows from the C1 release (Completed).
 
 - **I2 — Runtime evidence, run history and permissions** - Correlated on-chain execution evidence, permissions and an app-originated live callback proof (Completed).
+
+- **T1a — Priority templates and end-to-end checks** - Automatic Savings and Cross-chain Payment alongside the existing monitor, with guest journey verification (Completed).
