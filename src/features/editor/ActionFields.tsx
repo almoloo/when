@@ -18,7 +18,7 @@ export function ActionFields({ step, draft, visible, disabled, diagnostics, onCh
   }
 
   if (step.kind === "pause") {
-    return <p className={draft.steps.at(-1)?.id === step.id ? "text-foreground/70" : "text-red-700 dark:text-red-400"}>
+    return <p className={draft.steps.at(-1)?.id === step.id ? "text-foreground/70" : "text-destructive"}>
       {draft.steps.at(-1)?.id === step.id
         ? "Ends this workflow after the current run."
         : "Move Pause to the final position outside any If or Otherwise branch."}

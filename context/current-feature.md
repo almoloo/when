@@ -6,6 +6,72 @@ FIX-01 and FIX-02 are complete. Q1.1 through Q1.4 are approved. Q1.5 video publi
 
 T2 is complete. The owner will handle Q1.5 publication and submission at the end.
 
+DS1 is complete. The owner accepted the recorded verification gaps.
+
+## Task DS1 — Shared Tailwind and shadcn theme
+
+- **Type** Feature
+- **Status** Completed with owner-accepted verification gaps
+- **Dependencies** F1 app styling, U1 shared workflow renderer, T1b landing page, T2 template gallery
+- **Owner / worktree** Codex after owner approval. Specification drafted from `main`.
+
+### Goal
+
+Make When’s palette, type, shape and control states reusable from one theme. Existing uses of semantic utilities inherit theme changes, and future shadcn components can use the same CSS variables. Give the landing page, builder and flow views a consistent visual foundation with a small, targeted styling migration.
+
+### Scope and design reference
+
+- Use the repository’s [When design system](design-system.md), based on the owner-supplied `when-design-system.md` v1.0, for reusable visual and interaction rules. The proposed token values are recorded below. Use the existing pages and browser captures to review adoption on existing surfaces.
+- Tailwind CSS 4.3.3 currently compiles `src/app/globals.css` through the Turbopack loader. The shared stylesheet defines the dark palette regardless of OS preference. The owner selected a dark-only theme.
+- T1b covered landing content and navigation. DS1 covers styling on the existing routes. The attachment’s ten-section homepage composition, copy, SEO, mobile navigation, illustrative flow content and component wishlist belong to any separately scoped homepage work. Leave the existing homepage brief under `docs/` in place.
+- Adopt the theme in landing actions and cards, shared builder/flow navigation, template gallery and run-history sheets, the one shared workflow block renderer, and existing editor selection and validation styles. Keep route layouts, form and dialog behavior, wallet flows, persistence and on-chain execution outside the styling changes. Use separate roles for action blocks and successful outcomes, even when their colors coincide.
+
+### Theme contract
+
+Map direct CSS color values to Tailwind through `@theme inline`. Apply the dark palette from first paint regardless of OS preference and set `color-scheme: dark` for native controls. The listed shadcn and When role utilities use the same stylesheet. Slash opacity utilities must compile and render against the mapped variables.
+
+| CSS token or pair | Dark value |
+|---|---|
+| `background` / `foreground` | `#09090B` / `#FAFAFA` |
+| `surface-raised` / `surface-hover` | `#111113` / `#202024` |
+| `card` and `popover` / their foregrounds | `#18181B` / `#FAFAFA` |
+| `secondary` / `secondary-foreground` | `#27272A` / `#FAFAFA` |
+| `muted` / `muted-foreground` / `subtle-foreground` | `#18181B` / `#A1A1AA` / `#8B8B95` |
+| `primary` / `primary-foreground` | `#8B5CF6` / `#09090B` |
+| `primary-hover` / `primary-active` | `#A78BFA` / `#A78BFA` |
+| `accent` / `accent-foreground` / `ring` | `#8B5CF614` / `#C4B5FD` / `#A78BFA` |
+| `border` / `border-strong` / `input` | `#27272A` / `#3F3F46` / `#71717A` |
+| `trigger` / `trigger-tint` | `#A78BFA` / `#A78BFA1F` |
+| `condition` or `warning` / matching tint | `#FBBF24` / `#FBBF241F` |
+| `value` or `info` / matching tint | `#60A5FA` / `#60A5FA1F` |
+| `action` or `success` / matching tint | `#34D399` / `#34D3991F` |
+| `destructive` / `destructive-tint` / `destructive-foreground` | `#F87171` / `#F871711F` / `#09090B` |
+
+The proposed dark input boundary is `#71717A`. The reference’s `#52525B` yields about 2.3:1 against a card. The proposed value yields about 3.7:1. The supplied primary fill and label yield about 4.7:1. Verify focus, text and boundaries on the actual composited backgrounds before accepting the tokens, including focus that abuts a button or input.
+
+Expose Geist Sans and Mono as `font-sans` and `font-mono`, with system fallbacks, using the locally bundled `geist` package. Keep Tailwind’s 4px spacing scale and use the proposed radii of 6, 8, 12, 16 and 24px for `sm`, `md`, `lg`, `xl` and `2xl`. Keep focus feedback immediate and respect reduced motion for any new transitions.
+
+### Build loop and acceptance criteria
+
+Run `$implement` after owner approval and present each step with its diff and browser or command evidence. Run `$audit` after implementation and `$complete` after review. Record evidence in `context/handoff.md`. Verify registry and package compatibility before pinning the required dependencies. Keep approval for commit, merge and push explicit.
+
+- [ ] **DS1.1 — Global theme.** Add semantic variables, Tailwind mappings, native color scheme, fonts and radii in `src/app/globals.css` and `src/app/layout.tsx`. Done when rendered app text and technical values resolve to the intended fonts and representative background, border, tint, radius and opacity utilities resolve regardless of OS color preference. Verify a production CSS build without a build-time Google Fonts request. Existing utility-based styling must still compile.
+- [ ] **DS1.2 — shadcn setup and landing adoption.** Add `components.json` with CSS variables enabled, `src/app/globals.css` as the CSS entry and the existing `@/` alias convention. Bring in a compatible shadcn Button and its minimal supporting dependencies and `cn` helper. Use the Button variants for the existing landing CTAs, keeping them native links. Adopt semantic tokens in the landing preview frame, cards and shared builder header. Done when normal, hover, pressed, disabled and keyboard-focus Button states can be verified, the landing CTAs retain their destinations and a shadcn component resolves the theme without its own palette.
+- [ ] **DS1.3 — Workflow, gallery and flow adoption.** Switch the shared renderer’s label and surface styles to semantic utilities and map Trigger → `trigger`, Logic → `condition`, Data → `value` and Action → `action`. Apply semantic styles to editor controls, errors and drop highlights and the existing gallery/run-history sheet surfaces. Done when editor, template/landing preview and deployed read-only rendering use the same category map with visible labels. Verify errors, long technical values, nested blocks and small-screen dialog focus and scrolling against existing behavior.
+- [ ] **DS1.4 — Regression and release evidence.** Run lint, typecheck, tests and the normal production build. Take baseline screenshots before DS1.1 and compare them with the final UI in the dark theme on `/`, `/app`, an editor draft and a flow details view, using verified read-only data or an existing local fixture. Exercise focus, contrast and keyboard navigation at 320, 390, 768 and desktop widths, including 200% zoom and reduced motion. Done when production CSS loads and the guest journeys, My Flows wallet gate, read-only rendering and dialog focus/scroll checks pass in the dark theme. Record blocked checks as pending.
+
+### Files, interfaces and verification
+
+| Area | Work |
+|---|---|
+| `src/app/globals.css`, `src/app/layout.tsx`, `components.json`, pnpm manifest/lockfile | Theme and font wiring, CSS-first configuration and package pins |
+| `src/components/ui/`, `src/lib/utils.ts`, `src/components/layout/BuilderHeader.tsx`, `src/app/page.tsx` | shadcn Button, minimal class merging and adoption on existing landing/shared surfaces |
+| `src/components/blocks/WorkflowBlocks.tsx`, `src/features/{editor,templates,flows}/` | Shared category map and scoped styles for controls, errors and overlays |
+
+The public interface is the CSS role and utility names plus the Button variants. Keep the existing server/client boundaries, DOM semantics, draft schema, block catalog and deploy/read interfaces. Use the installed Next.js docs before changing the layout or CSS pipeline. The repo’s prior Webpack build passed compilation without the normal Tailwind loader, so require a Turbopack build and a browser check of the actual served CSS. Reuse existing tests for behavior, including the shared renderer. Browser checks should include opening and dismissing a preview, cloning it to a draft, reloading the draft and checking that My Flows still gates on connection. No testnet writes are needed for this theme.
+
+**Scoping evidence.** Inspected the main branch, existing CSS and route consumers, and the supplied design system. Checked the proposed key contrast substitutions with an sRGB calculation. Implementation and build/browser verification are pending approval. [shadcn theming](https://ui.shadcn.com/docs/theming) · [shadcn configuration](https://ui.shadcn.com/docs/components-json) · [Vercel Geist](https://github.com/vercel/geist-font)
+
 ## Task Q1 — Final security, QA, demo and submission
 
 - **Type** Release chore
@@ -223,3 +289,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **T2 — Expand the template gallery** - Add five editable Workflow V1 recipes to the builder, with deployment encoding, local execution and guest browser checks (Completed).
 
 - **FIX-03 — Fix wallet hydration on My Flows** - Defer Wagmi hydration and reconnect until after mount so signed-out visitors can open My Flows without the React render warning (Completed).
+
+- **DS1 — Shared Tailwind and shadcn theme** - Centralize When’s tokens and adopt them through shared controls and workflow surfaces (Completed).

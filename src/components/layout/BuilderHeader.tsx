@@ -4,7 +4,7 @@ import { WalletControl } from "@/lib/wallet/WalletControl";
 
 export function BuilderHeader() {
   return (
-    <header className="border-b border-foreground/10">
+    <header className="border-b border-border bg-background">
       <nav aria-label="Builder navigation" className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4">
         <Link href="/" aria-label="When home" className="text-xl font-bold tracking-tight">
           when.

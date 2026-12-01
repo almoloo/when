@@ -6,7 +6,7 @@ import type { DraftOperand } from "@/lib/workflow/draft-schema";
 import { ValueKind } from "@/lib/workflow/schema";
 import type { ValueType } from "@/lib/workflow/validate";
 
-export const fieldControl = "w-full min-w-0 rounded-md border border-foreground/20 bg-background px-2 py-1.5";
+export const fieldControl = "w-full min-w-0 rounded-md border border-input bg-background px-2 py-1.5";
 type Attributes = { id: string; "aria-invalid": boolean; "aria-describedby"?: string };
 
 export function EditorField({ label, error, children }: {
@@ -19,7 +19,7 @@ export function EditorField({ label, error, children }: {
     <div className="min-w-0 space-y-1">
       <label htmlFor={id} className="block font-medium">{label}</label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? `${id}-error` : undefined })}
-      {error && <p id={`${id}-error`} className="text-xs text-red-700 dark:text-red-400">{error}</p>}
+      {error && <p id={`${id}-error`} className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

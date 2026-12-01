@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import { siteConfig } from "@/config/site";
 import { largeTransactionMonitor } from "@/features/templates/large-transaction-monitor";
@@ -44,7 +45,7 @@ export default function Home() {
                   <Link
                     href={href}
                     aria-current={href === "/" ? "page" : undefined}
-                    className="rounded-sm py-2 text-foreground/75 hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500"
+                    className="rounded-sm py-2 text-foreground/75 hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                   >
                     {label}
                   </Link>
@@ -64,15 +65,10 @@ export default function Home() {
             <p className="mt-6 max-w-sm text-base leading-relaxed text-foreground/75 sm:text-lg">
               Build on-chain automations from blocks. Choose a trigger, add actions, and activate your flow on testnet.
             </p>
-            <Link
-              href="/app"
-              className="mt-8 inline-flex min-h-11 items-center gap-3 rounded-lg bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500"
-            >
-              Open builder <span aria-hidden="true">→</span>
-            </Link>
+            <Button asChild className="mt-8"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>
           </div>
 
-          <section aria-labelledby="hero-preview-title" className="min-w-0 rounded-3xl border border-violet-500/20 bg-linear-to-b from-violet-500/10 to-violet-500/3 p-4 sm:p-6">
+          <section aria-labelledby="hero-preview-title" className="min-w-0 rounded-3xl border border-border bg-surface-raised p-4 sm:p-6">
             <div className="mb-5">
               <h2 id="hero-preview-title" className="text-lg font-semibold tracking-tight">{largeTransactionMonitor.title}</h2>
               <p className="mt-1 text-sm leading-relaxed text-foreground/75">{largeTransactionMonitor.summary}</p>
@@ -86,7 +82,7 @@ export default function Home() {
           <ol className="mt-8 grid gap-6 sm:grid-cols-3">
             {workflowSteps.map(({ title, detail }, index) => (
               <li key={title} className="border-t border-foreground/15 pt-4">
-                <span aria-hidden="true" className="font-mono text-sm text-violet-700 dark:text-violet-300">{index + 1}.</span>
+                <span aria-hidden="true" className="font-mono text-sm text-trigger">{index + 1}.</span>
                 <h3 className="mt-2 text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/75">{detail}</p>
               </li>
@@ -101,25 +97,20 @@ export default function Home() {
           <h2 id="landing-templates" className="text-3xl font-semibold tracking-tight sm:text-4xl">Start from a template</h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-3">
             {priorityTemplates.map(({ id, title, summary }) => (
-              <li key={id} className="rounded-2xl border border-foreground/15 p-5">
+              <li key={id} className="rounded-2xl border border-border bg-card p-5">
                 <h3 className="text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/75">{summary}</p>
               </li>
             ))}
           </ul>
-          <Link
-            href="/app#templates-title"
-            className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg border border-foreground/20 px-4 py-2 text-sm font-semibold hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500"
-          >
-            Browse templates <span aria-hidden="true">→</span>
-          </Link>
+          <Button asChild variant="outline" className="mt-6"><Link href="/app#templates-title">Browse templates <span aria-hidden="true">→</span></Link></Button>
         </section>
         <section aria-labelledby="landing-faq" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">
           <h2 id="landing-faq" className="text-3xl font-semibold tracking-tight sm:text-4xl">FAQ</h2>
           <div className="mt-6 max-w-2xl divide-y divide-foreground/10 border-y border-foreground/10">
             {faq.map(({ question, answer }) => (
               <details key={question}>
-                <summary className="cursor-pointer rounded-sm px-1 py-4 font-medium marker:text-violet-600 dark:marker:text-violet-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500">
+                <summary className="cursor-pointer rounded-sm px-1 py-4 font-medium marker:text-trigger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                   {question}
                 </summary>
                 <p className="px-1 pb-4 text-sm leading-relaxed text-foreground/75">{answer}</p>
@@ -128,14 +119,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="build-your-flow" className="mt-16 rounded-3xl border border-violet-500/20 bg-violet-500/8 p-6 sm:mt-24 sm:p-10">
+        <section aria-labelledby="build-your-flow" className="mt-16 rounded-3xl border border-border bg-accent p-6 sm:mt-24 sm:p-10">
           <h2 id="build-your-flow" className="text-3xl font-semibold tracking-tight sm:text-4xl">Build your first flow</h2>
-          <Link
-            href="/app"
-            className="mt-5 inline-flex min-h-11 items-center gap-3 rounded-lg bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-500"
-          >
-            Open builder <span aria-hidden="true">→</span>
-          </Link>
+          <Button asChild className="mt-5"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>
         </section>
       </main>
     </>

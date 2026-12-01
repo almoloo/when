@@ -154,7 +154,7 @@ function History({ flow, onCompletionChange }: Props) {
       <button ref={refreshButton} type="button" className={button} aria-disabled={loading || lookup?.state === "loading"} onClick={() => void scan("refresh")}>Refresh history</button>
     </div>
     <dialog ref={dialog} aria-labelledby="run-detail-title"
-      className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-foreground/15 bg-background text-foreground backdrop:bg-black/50 sm:max-w-xl sm:border-s"
+      className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-border bg-surface-raised text-foreground backdrop:bg-black/50 sm:max-w-xl sm:border-s"
       onClose={(event) => {
         if (event.currentTarget.open) return;
         const button = opener.current;

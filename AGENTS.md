@@ -14,6 +14,7 @@ Current phase: **hackathon MVP, pre-implementation planning**. Fifteen blocks ar
 |---|---|
 | `context/project-overview.md` | Product scope, block semantics, workflows, architecture and constraints |
 | `context/coding-standards.md` | Code, contracts, UI and testing conventions |
+| `context/design-system.md` | Visual, component, content and accessibility rules for UI design |
 | `context/ai-interaction.md` | AI collaboration, branching, commits and review |
 | `context/current-feature.md` | Task board, six-day roadmap, verification evidence and history |
 | `context/technical-decisions.md` | Approved architecture, open protocol questions, verified decisions and evidence |
@@ -38,13 +39,15 @@ src/lib/{workflow,blockchain,storage,wallet,server}/
 src/{stores,hooks,config}/
 contracts/{src,test,script,deployments}/
 contracts/foundry.toml
-context/                                six companion docs
+context/                                project context and design docs
 public/
 ```
 
 Use pnpm, TypeScript, Tailwind, shadcn/ui, Lucide, Motion, dnd-kit, Zustand, Zod, Dexie, Wagmi, Viem, Reown AppKit, TanStack Query, Foundry, Vitest and Playwright where appropriate. Pin compatible versions after inspection. Keep `src/lib/workflow/` pure (no React, wallet, storage or RPC imports). Use one renderer for editor, preview and deployed read-only views. Keep server secrets isolated in `src/lib/server/`.
 
 ## Codex task discipline
+
+Before designing or changing UI, read [the When design system](context/design-system.md) and inspect the shared theme and components. Carry the relevant design rules and visual checks into the feature spec and review.
 
 Read this file and `context/current-feature.md` before work; read relevant portions of the overview and standards. Read `technical-decisions.md` before modifying shared interfaces or network behavior, and `handoff.md` when resuming. Do not repeatedly load unrelated history. Work in small task IDs with observable acceptance criteria. The planned six-day sprint is Nov 29–Dec 4; Dec 5 is submission buffer, not feature time. Parallelize only disjoint work after schema/ABI freeze; one owner per shared interface. Update task evidence and handoff before ending a session. Follow `ai-interaction.md` for approvals; parallel work is proposed until coordinated by owner. No automatic commit, merge, or broadcast without explicit authorization.
 

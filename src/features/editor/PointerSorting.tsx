@@ -39,7 +39,7 @@ export function DropGap({ id, position, disabled, dragging, children }: {
       data-drop-position={id}
       data-drop-active={highlight || undefined}
       className={`min-h-8 rounded-md ${
-        highlight ? "bg-violet-100 ring-2 ring-violet-500 dark:bg-violet-950"
+        highlight ? "bg-accent ring-2 ring-ring"
           : dragging && !disabled ? "bg-foreground/5" : ""
       }`}
     >

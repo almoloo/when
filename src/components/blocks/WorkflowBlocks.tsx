@@ -25,10 +25,10 @@ type WorkflowBlocksProps =
   | { mode: "deployed"; workflow: Workflow };
 
 const categoryStyle = {
-  Trigger: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200",
-  Logic: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  Data: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200",
-  Action: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  Trigger: "bg-trigger-tint text-trigger",
+  Logic: "bg-condition-tint text-condition",
+  Data: "bg-value-tint text-value",
+  Action: "bg-action-tint text-action",
 };
 
 function FieldValue({ value, visible }: { value: Field["value"]; visible: VisibleOutputs }) {
@@ -75,7 +75,7 @@ function BlockCard({ block, draft, event, visible, controls, editableFields, chi
   const { label, category } = blockCatalog[block.kind];
   const fields = blockFields(block, draft, event);
   return (
-    <article data-block-id={block.id} className="min-w-0 space-y-3 rounded-xl border border-foreground/15 bg-background p-3 sm:p-4">
+    <article data-block-id={block.id} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-3 sm:p-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${categoryStyle[category]}`}>{category}</span>

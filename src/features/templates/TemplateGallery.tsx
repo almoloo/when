@@ -34,7 +34,7 @@ export function TemplateGallery() {
       <h2 id="templates-title" className="text-xl font-semibold tracking-tight">Templates</h2>
       <div className="grid gap-3 md:grid-cols-3">
         {templateCatalog.map((item) => (
-          <article key={item.id} className="space-y-3 rounded-xl border border-foreground/15 p-4">
+          <article key={item.id} className="space-y-3 rounded-xl border border-border bg-card p-4">
             <h3 className="font-semibold">{item.title}</h3>
             <p className="text-sm text-foreground/70">{item.summary}</p>
             <button
@@ -60,7 +60,7 @@ export function TemplateGallery() {
         ref={dialog}
         aria-labelledby="template-title"
         aria-describedby="template-summary"
-        className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-foreground/15 bg-background text-foreground backdrop:bg-black/50 sm:max-w-xl sm:border-s"
+        className="fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-border bg-surface-raised text-foreground backdrop:bg-black/50 sm:max-w-xl sm:border-s"
         onCancel={(event) => {
           if (creating.current) event.preventDefault();
         }}

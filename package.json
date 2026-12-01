@@ -13,13 +13,18 @@
   },
   "dependencies": {
     "@dnd-kit/react": "0.5.3",
+    "@radix-ui/react-slot": "1.5.0",
     "@reown/appkit": "2.0.0",
     "@reown/appkit-adapter-wagmi": "2.0.0",
     "@tanstack/react-query": "5.108.4",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
     "dexie": "4.4.7",
+    "geist": "1.9.2",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "tailwind-merge": "3.7.2",
     "viem": "2.58.8",
     "wagmi": "3.7.11",
     "zod": "4.6.7"

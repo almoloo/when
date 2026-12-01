@@ -111,7 +111,7 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
                 </div>
               );
             })}
-            {error("fields") && <p className="text-xs text-red-700 dark:text-red-400">{error("fields")}</p>}
+            {error("fields") && <p className="text-xs text-destructive">{error("fields")}</p>}
             <button type="button" className={button} disabled={trigger.fields.length >= 8}
               onClick={() => onChange({ ...trigger, fields: [...trigger.fields, { kind: null, indexed: false }] })}>
               Add event field
@@ -131,7 +131,7 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
                   })}
                 </div>
               ))}
-              {error("filters") && <p className="text-xs text-red-700 dark:text-red-400">{error("filters")}</p>}
+              {error("filters") && <p className="text-xs text-destructive">{error("filters")}</p>}
             </fieldset>
           )}
         </>
@@ -159,7 +159,7 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
     <fieldset disabled={disabled} className="min-w-0 space-y-3 text-sm">
       <legend className="sr-only">Trigger settings</legend>
       {fields}
-      {error("route") && <p role="status" className="text-sm text-red-700 dark:text-red-400">{error("route")}</p>}
+      {error("route") && <p role="status" className="text-sm text-destructive">{error("route")}</p>}
     </fieldset>
   );
 }
