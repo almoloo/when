@@ -1,8 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { blankDraft } from "../workflow/draft-schema";
-import { newDraftRecord, readDraftRecord, reviseDraftRecord } from "./draft-record";
+import { createDraftId, newDraftRecord, readDraftRecord, reviseDraftRecord } from "./draft-record";
 
 const id = "8c87b704-3cf3-497a-a46c-7d40c70a93bf";
+
+it("creates a valid UUID v4 without crypto.randomUUID", () => {
+  const getRandomValues = vi.fn((bytes: Uint8Array) => {
+    bytes.fill(0xff);
+    bytes[0] = 0;
+    return bytes;
+  });
+  vi.stubGlobal("crypto", { getRandomValues });
+
+  try {
+    const draftId = createDraftId();
+    expect(draftId).toBe("00ffffff-ffff-4fff-bfff-ffffffffffff");
+    expect(newDraftRecord(draftId, 100, blankDraft()).id).toBe(draftId);
+    expect(getRandomValues).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe("draft record revisions", () => {
   it("creates a revision and saves a new snapshot without mutating the previous one", () => {

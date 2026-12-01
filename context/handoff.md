@@ -4,9 +4,30 @@ Last updated December 1, 2026. P0 through T1 are complete. Q1 is in progress.
 
 ## Resume here
 
+FIX-01 and FIX-02 are complete. Q1.5 remains open.
+
 1. Read root `AGENTS.md` and the Q1 spec in `context/current-feature.md`.
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`.
 3. Resume at Q1.5. Confirm demo hosting, public access and the DoraHacks deadline. Obtain explicit authorization before uploading the video or submitting the entry.
+
+## December 1 — FIX-01 specification
+
+- Scoped on `main` at `5bf84b8`. Changes are limited to `context/current-feature.md` and this handoff. The Q1 task and release evidence are preserved.
+- Reproduced both errors in the in-app browser at `http://192.168.88.206:3000/app`. The telemetry stack runs from AppKit initialization through `WagmiAdapter.syncConnections`, Wagmi reconnect, the Base Account connector and `loadTelemetryScript`. `crypto.randomUUID` was unavailable. The second stack shows Next.js handling an unhandled rejection with value `undefined`.
+- Implementation and post-fix verification are pending review. After approval, trace how the disabled connector reaches reconnect, apply the targeted fix and run the checks in the spec.
+
+## December 1 — FIX-02 implementation review
+
+- The owner authorized fixing the LAN draft creation issue found by the FIX-01 audit. Kept the follow-up on the existing uncommitted fix branch. `src/lib/storage/draft-record.ts` generates UUID v4 IDs with `crypto.getRandomValues()`. `src/lib/storage/drafts.ts` uses it before the unchanged IndexedDB insert. The test verifies UUID version, variant, encoding, and acceptance by the persisted record schema with `crypto.randomUUID()` absent.
+- The browser exercised Start Blank and Automatic Savings → Use Template on `http://192.168.88.206:3002/app` while signed out. Both drafts opened and restored on the same URLs after reload. There were no console errors. The pre-existing server on port 3000 still reported a stale Tailwind module lookup. The temporary server was stopped.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (123 Vitest and 77 Foundry passed, 13 fork cases skipped), `pnpm build --webpack`, and `git diff --check` passed. `pnpm build` hit the existing Turbopack CSS worker port restriction. Next, review FIX-02 before completion.
+
+## December 1 — FIX-01 implementation review
+
+- AppKit omitted the Base Account setter from `initializeOptionsController`. The one-line patch in `patches/@reown__appkit@2.0.0.patch` forwards the option before connector registration. `pnpm-workspace.yaml` and `pnpm-lock.yaml` apply it to the pinned release. `pnpm install --frozen-lockfile` passed.
+- Direct load and reload of the patched Webpack production build on LAN port 3002 showed Connect wallet and neither reported console error. The original process on port 3000 reports a stale Tailwind module lookup after pnpm relinking. Restart it before rechecking that port.
+- Localhost opened the wallet picker and restored the signed-out template draft after reload. The preview with the public project ID unset showed Wallet unavailable. An injected wallet was unavailable in the test browser. LAN draft creation still shows a save failure because the existing draft ID generator calls `crypto.randomUUID()`.
+- Lint, typecheck, `pnpm test` (122 Vitest, 77 Foundry, 13 fork skips), Webpack build, and diff checks passed. The default Turbopack build could not bind its CSS worker port. Review the single step before checking it off and moving to `$audit`.
 
 ## December 1 — Q1 release package completion review
 

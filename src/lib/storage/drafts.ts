@@ -1,6 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import { blankDraft, type DraftContent, type DraftRecord } from "../workflow/draft-schema";
-import { newDraftRecord, readDraftRecord, reviseDraftRecord } from "./draft-record";
+import { createDraftId, newDraftRecord, readDraftRecord, reviseDraftRecord } from "./draft-record";
 
 class DraftDatabase extends Dexie {
   readonly drafts: Table<unknown, string>;
@@ -39,7 +39,7 @@ export async function getDraft(id: string) {
 
 export async function createDraft(content: DraftContent = blankDraft()) {
   const db = openDraftDatabase();
-  const record = newDraftRecord(crypto.randomUUID(), Date.now(), content);
+  const record = newDraftRecord(createDraftId(), Date.now(), content);
   await db.transaction("rw", db.drafts, () => db.drafts.add(record));
   return record;
 }

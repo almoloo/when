@@ -2,7 +2,7 @@
 
 ## Status
 
-Q1.1 through Q1.4 are approved. Q1.5 video publication and DoraHacks submission remain open.
+FIX-01 and FIX-02 are complete. Q1.1 through Q1.4 are approved. Q1.5 video publication and DoraHacks submission remain open.
 
 ## Task Q1 — Final security, QA, demo and submission
 
@@ -213,3 +213,7 @@ Copy this section into the active task, preserving roadmap and history.
 - **T1b — Public landing page** - Introduce When and guide signed-out visitors into the builder, template gallery and My Flows (Completed).
 
 - **Q1 — Final security, QA, demo and submission** - Verify the release candidate, package authentic Omni evidence and submit after review (Current).
+
+- **FIX-01 — Stop wallet telemetry errors on `/app`** - Trace and resolve the telemetry failure and possible unhandled rejection while preserving guest and wallet flows (Completed).
+
+- **FIX-02 — Save guest drafts on plain-HTTP LAN** - Generate compatible draft IDs over LAN HTTP so blank and template drafts can be saved (Completed).

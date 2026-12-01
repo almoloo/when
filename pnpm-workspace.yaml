@@ -1,3 +1,6 @@
 # AppKit ships compiled files. Its postinstall only checks package versions.
 allowBuilds:
   '@reown/appkit': false
+# AppKit 2.0.0 drops enableBaseAccount before the Wagmi adapter reads it.
+patchedDependencies:
+  '@reown/appkit@2.0.0': patches/@reown__appkit@2.0.0.patch
