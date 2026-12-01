@@ -221,3 +221,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **FIX-02 — Save guest drafts on plain-HTTP LAN** - Generate compatible draft IDs over LAN HTTP so blank and template drafts can be saved (Completed).
 
 - **T2 — Expand the template gallery** - Add five editable Workflow V1 recipes to the builder, with deployment encoding, local execution and guest browser checks (Completed).
+
+- **FIX-03 — Fix wallet hydration on My Flows** - Defer Wagmi hydration and reconnect until after mount so signed-out visitors can open My Flows without the React render warning (Completed).

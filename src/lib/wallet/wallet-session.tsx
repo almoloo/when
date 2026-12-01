@@ -5,7 +5,7 @@ import { WagmiAdapter } from "@reown/appkit-adapter-wagmi";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { BaseError, UserRejectedRequestError, http } from "viem";
-import { WagmiProvider, useConnection, useSwitchChain } from "wagmi";
+import { Hydrate, WagmiContext, useConnection, useSwitchChain } from "wagmi";
 
 import { testnets } from "../../config/chains";
 import { siteConfig } from "../../config/site";
@@ -21,7 +21,8 @@ function createWalletSession(projectId: string) {
     84532: http(`${origin}/api/rpc/84532`),
     1301: http(`${origin}/api/rpc/1301`),
   };
-  const adapter = new WagmiAdapter({ networks: [...networks], projectId, transports });
+  // The header and route content share this config, so reconnect must run after render.
+  const adapter = new WagmiAdapter({ networks: [...networks], projectId, transports, ssr: true });
   createAppKit({
     adapters: [adapter],
     networks: [...networks],
@@ -51,12 +52,11 @@ function createWalletSession(projectId: string) {
 let session: ReturnType<typeof createWalletSession> | undefined;
 
 export function WalletProviders({ projectId, children }: { projectId: string; children: ReactNode }) {
-  // This module is loaded client-side only so the wallet SDK never runs during prerender.
   session ??= createWalletSession(projectId);
   return (
-    <WagmiProvider config={session.config}>
+    <WagmiContext.Provider value={session.config}>
       <QueryClientProvider client={session.queryClient}>{children}</QueryClientProvider>
-    </WagmiProvider>
+    </WagmiContext.Provider>
   );
 }
 
@@ -128,6 +128,12 @@ function WalletActions() {
       {message && <span role="status" className="text-sm">{message}</span>}
     </div>
   );
+}
+
+export function WalletHydration({ projectId }: { projectId: string }) {
+  // The root layout hydrates the shared config once. Wallet views only consume it.
+  session ??= createWalletSession(projectId);
+  return <Hydrate config={session.config}>{null}</Hydrate>;
 }
 
 export default function ConnectedWalletControl({ projectId }: { projectId: string }) {

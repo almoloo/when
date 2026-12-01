@@ -4,11 +4,32 @@ Last updated December 2, 2026. P0 through T1 and T2 are complete. Q1.5 remains o
 
 ## Resume here
 
-FIX-01 and FIX-02 are complete. Q1.5 remains open.
+FIX-01, FIX-02 and FIX-03 are complete. Q1.5 remains open.
 
 1. Read root `AGENTS.md` and the Q1 spec in `context/current-feature.md`.
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`.
 3. Resume at Q1.5. Confirm demo hosting, public access and the DoraHacks deadline. Obtain explicit authorization before uploading the video or submitting the entry.
+
+## December 2 — FIX-03 audit repair
+
+- On `codex/fix-wallet-hydration`, mounted a single client-only Wagmi `Hydrate` component in the root layout. The wallet header, My Flows, owner controls and deployment review share the config via Wagmi context and no longer hydrate it when mounting.
+- Chromium verified the signed-out prompt and zero render warnings. A read-only injected wallet stayed connected through gallery navigation, opening a blank draft, opening deployment review and returning to My Flows. The browser recorded zero reads of `wagmi.store` during these transitions. Full reload reconnected and loaded the owner view. Disconnect cleared the view and persisted through another reload. No transaction or signature was requested.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build --webpack` passed. Vitest passed 139 tests and Foundry passed 85 with 13 optional fork skips. The audit repair was verified using Webpack. The default Turbopack build remains outstanding after the prior local port failures.
+- The owner approved completion, squash merge and push. Final lint, typecheck, 139 Vitest tests, 85 Foundry tests and the Webpack production build passed. Thirteen optional fork tests skipped. Default Turbopack again hit the local CSS worker port restriction.
+
+## December 2 — FIX-03.1 implementation review
+
+- On `codex/fix-wallet-hydration` from `3246456`, enabled `ssr: true` in the shared Wagmi adapter in `src/lib/wallet/wallet-session.tsx`. Wagmi now hydrates and starts reconnecting after mount. The callers continue to load the wallet SDK client-side.
+- Chromium captured two instances of the reported warning on the baseline. With the fix, direct guest load, reload, and navigation from `/app` showed the wallet gate with zero matching warnings. Connect wallet opened the picker and no error overlay appeared.
+- An injected read-only EIP-1193 wallet fixture connected through the picker, loaded the empty Lasna owner registry, and reconnected automatically after a full reload. Disconnect restored the guest view and stayed disconnected on reload. No signatures or transactions were requested. The local browser harness is `/tmp/when-fix03-browser.mjs`.
+- `pnpm lint`, `pnpm typecheck`, and `pnpm test` passed. Vitest passed 139 tests and Foundry passed 85 with 13 optional fork skips. `pnpm build --webpack` passed with the existing `ox` dependency warning. Default `pnpm build` failed twice with Turbopack's CSS worker unable to bind a local port, including the escalated retry.
+- Review FIX-03.1 before checking off the step and moving to `$audit`. Work is uncommitted. Q1.5 remains with the project owner.
+
+## December 2 — FIX-03 specification
+
+- Added the FIX-03 spec and History entry to `context/current-feature.md` on `main` at `3246456`. Updated this handoff. Proposed using Wagmi’s after-mount hydration path for the client-only wallet adapter.
+- Inspected the shared wallet provider and the installed Wagmi and Reown adapter sources. The local port 3000 refused the HTTP probe. Browser reproduction, reconnect verification and repository gates are pending implementation review. No application changes or on-chain actions were made.
+- Review FIX-03, then run `$implement` for FIX-03.1. Q1.5 remains with the project owner.
 
 ## December 1 — T2 template gallery specification
 
