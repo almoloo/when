@@ -2,7 +2,59 @@
 
 ## Status
 
-No active feature specification. Use `$feature` to scope the next feature or `$fix` for a bug fix or rollback. The project task board and history are below.
+Q1.1 through Q1.4 are approved. Q1.5 video publication and DoraHacks submission remain open.
+
+## Task Q1 — Final security, QA, demo and submission
+
+- **Type** Release chore
+- **Status** In progress. Release package approved for merge and push. Q1.5 is pending.
+- **Dependencies** T1 complete on `main`
+- **Owner / worktree** Codex with the project owner. Release package prepared on `chore/q1-submission` from `769309c` for `main`.
+
+### Goal
+
+Give Set It and Forget It judges a reproducible testnet MVP and a demo under three minutes that shows When executing a real Reactive Omni workflow. Tie the release checks, deployed contract addresses and transaction evidence to the code the judges will see.
+
+### Scope and decisions
+
+- **In scope** Final regression and security review, read-only re-verification of live evidence, setup and architecture documentation, a verified deployment manifest, demo recording and review, and DoraHacks submission after owner authorization.
+- **Release boundary** Freeze the 15-block Workflow V1 MVP and the three shipped templates. Extra templates, networks, adapters and UI features remain deferred. Give release-blocking fixes their own reviewed scope and rerun affected checks before advancing.
+- **Evidence strategy** Use the I2 app-originated Base Sepolia → Lasna → Base Sepolia alert as the primary demo candidate. Confirm it against the release configuration and use the exact run in the video and README. Use C1 scheduled and Unichain proofs as supplemental evidence with their original deployment revisions identified. Consider a new live smoke only if the existing receipts cannot prove the candidate release or a blocking repair affects the execution path. Simulate first and obtain explicit authorization per network for writes and cleanup.
+- **Submission requirements** The organizer confirms a public open-source repository, deployed addresses, full-loop transaction hashes and a demo under three minutes. The DoraHacks detail page returned HTTP 405 during scoping. The portal deadline timezone and any additional form requirements still need direct confirmation. [Reactive organizer brief](https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/) · [DoraHacks event page](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail)
+- **Owner decisions** The owner selected MIT. Confirm any public demo hosting needed and the final public materials before publication. Keep the Dec 5 buffer while the exact portal cutoff is pending.
+
+### Build loop
+
+Review one step at a time. Record the candidate commit, verification results and open items in `context/handoff.md`. Resolve release blockers before publication and rerun affected checks after changes. Run `$audit` against the release candidate after implementation and before `$complete`. Obtain separate authorization for git, hosting, uploads, on-chain writes and submission as applicable.
+
+### Build steps and acceptance criteria
+
+- [x] **Q1.1 — Release baseline and local gates.** Record the candidate commit and tool versions. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `forge build --root contracts --force`, `node contracts/script/export-web-artifacts.mjs --check`, and `pnpm build` with the default production bundler. Done when results include counts, skipped fork cases and exact blockers. If the CSS worker cannot bind locally, record Webpack diagnostics separately and verify a default build for the candidate in an environment that supports it.
+- [x] **Q1.2 — Browser and security review.** Exercise desktop and 390 px guest entry, template preview and cloning, draft persistence, invalid references, wallet gating, rejection or wrong-chain handling, interrupted deployment recovery and disconnected history and permissions. Review all 15 blocks against editor, schema, runtime and test evidence. Review callback identity, replay, pending callbacks after pause, spending caps and revocation, gas bounds, RPC method and size limits, provider quotas and credential isolation. Done when each case has a result, evidence or named blocker and the owner-requested T1a follow-up has a recorded disposition. Use existing regression fixtures and authorized sessions or simulations for negative cases.
+- [x] **Q1.3 — Live evidence and release manifest.** Check the configured Lasna factory and Base Sepolia vault against deployment receipts and pinned runtime hashes. Verify the I2 workflow, its executor, receipts, matched execution ID, destination alert and terminal cleanup readbacks. Verify supplemental C1 evidence before including it. Done when a judge can follow the three explorer links and independently confirm the destination outcome, and deployed address entries identify the chain, role, address, deployment receipt and artifact revision or runtime hash. Keep historical smoke manifests intact.
+- [x] **Q1.4 — Judge-facing README and demo.** Document fresh-clone setup, server and wallet configuration, architecture, testnet-only scope, the three templates, verified routes and known limits. Include the approved license, release manifest and canonical proof links. Record or coordinate capture of a demo showing template-to-editor, the autonomous run and its correlated outcome. Open the recorded file or review link, confirm playback and duration under 3:00, and check that all visible addresses and claims match the verified evidence. Done when a signed-out reviewer can follow the setup and proof links, and the owner can review the finished video.
+- [ ] **Q1.5 — Authorized publication and submission.** Check the portal deadline, timezone and required fields as soon as access is available so they can inform the demo and release package. After release review and explicit owner authorization, verify anonymous access to the repository and video, submit to Set It and Forget It and record the entry link or confirmation and submission time. If portal verification or account access requires the owner, provide the completed fields and track submission as pending until confirmed.
+
+### Files and interfaces
+
+| Area | Work |
+|---|---|
+| `README.md`, approved license file | Judge-facing setup, architecture, scope and proof links |
+| `contracts/deployments/`, `src/config/workflow-release.ts` | Document verified release addresses and receipts. Check app config against pinned artifacts and retain historical smoke records. |
+| `context/current-feature.md`, `context/handoff.md` | Candidate, check results, open issues, approval state and submission confirmation |
+| `src/lib/workflow/`, `contracts/`, wallet, RPC, deployment and flows | Existing contracts and user journeys under verification. Shared interface changes require separate review. |
+
+Workflow V1 ABI, opcodes, deployed config and draft version remain the compatibility baseline. Wallet signing stays client-side. Public read evidence comes from verified receipts and chain-specific reads. RPC credentials stay server-side. The primary evidence record needs the candidate commit, chain IDs, deployed addresses, origin/reaction/destination hashes, execution ID and observed outcome.
+
+### Testing and evidence
+
+- Use the repository test commands for TypeScript and Solidity plus the artifact parity check. Use targeted pinned fork checks where their coverage is needed and report skipped checks explicitly.
+- Exercise the production browser routes against the candidate build. Preserve screenshots or a short trace where useful. Report wallet, history and provider limits as observed.
+- Q1.1 verified the release baseline at `769309c`. Local lint, typecheck, 122 Vitest tests, 77 Foundry tests, forced Solidity build and Workflow V1 artifact parity passed. Thirteen opt-in forks skipped. GitHub Actions passed the default `pnpm build` on this exact commit. Local Webpack diagnostics and the Turbopack port restriction are recorded in [the handoff](handoff.md#december-1--q11-release-baseline). [GitHub Actions run](https://github.com/almoloo/when/actions/runs/46681980570)
+- Q1.2 verified guest, wallet recovery and disconnected history journeys, reviewed all 15 blocks and reran the scoped regression suites and the pinned savings fork. The [Q1.2 handoff](handoff.md#december-1--q12-browser-and-security-review) records the cases, evidence and open public-host quota check.
+- Q1.3 verified the configured release bytecode and the complete I2 alert, C1 Cron10 alert and C1 prefunded transfer through public RPC. The [deployment manifest](../contracts/deployments/workflow-v1-release.json) records the current release contracts and the older C1 deployments. The [Q1.3 handoff](handoff.md#december-1--q13-live-evidence-and-deployment-manifest) records explorer access limits and the public RPC fallback.
+- Q1.4 prepared the [judge-facing README](../README.md), added the owner-approved [MIT license](../LICENSE) and verified the 67.5-second local demo. The [Q1.4 handoff](handoff.md#december-1--q14-readme-license-and-demo) records the file, playback and setup checks.
+- Keep portal confirmation and any necessary access or approval visible as open items. Close Q1 with recorded release evidence and submission confirmation.
 
 ## Verified — P0. Reactive Omni feasibility spike
 
@@ -58,7 +110,7 @@ Dec 5 is emergency/submission buffer. Parallel work is conditional on owner coor
 | I1 | Wallet, RPC proxy, deployment + discovery | F2, C1, U1 | Nov 30–Dec 2 | Complete. Live deployment and lifecycle verified. Recovery repairs passed local regression checks. |
 | I2 | Integrate real runtime, history, permissions | C1, U1, I1 | Dec 2 | Complete. Live callback, cleanup, and audit repairs verified. |
 | T1 | Templates + E2E + landing | I2 (landing may start earlier) | Dec 3 | Complete. Priority templates, guest journeys, and the public landing page verified. |
-| Q1 | Final security/QA, demo and submission | T1 | Dec 4 | Not started |
+| Q1 | Final security/QA, demo and submission | T1 | Dec 4 | Release package approved. Video publication and submission pending. |
 
 ### Day 1 — P0, F1, F2
 
@@ -159,3 +211,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **T1a — Priority templates and end-to-end checks** - Automatic Savings and Cross-chain Payment alongside the existing monitor, with guest journey verification (Completed).
 
 - **T1b — Public landing page** - Introduce When and guide signed-out visitors into the builder, template gallery and My Flows (Completed).
+
+- **Q1 — Final security, QA, demo and submission** - Verify the release candidate, package authentic Omni evidence and submit after review (Current).

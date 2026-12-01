@@ -1,47 +1,97 @@
 # When
 
-When is a no-code builder for personal on-chain automations on Reactive Omni. The current milestone is a testnet feasibility spike.
+**When this happens, do that.** When is a visual builder for personal on-chain
+automations on Reactive Omni. Pick a trigger, arrange typed blocks, and activate
+the workflow from your wallet. Once active, it runs independently of the browser
+and the app server.
 
-## Getting Started
+Built for **Set It and Forget It** at the Reactive Omni Buildathon. This release
+uses testnets and test tokens only.
 
-Use the Node version in `.node-version`, the pnpm version in `package.json`, and Foundry v1.8.1.
+## See a real run
+
+A transfer of one ERC-20 base unit on Base Sepolia triggered a workflow created in When.
+Reactive Lasna matched the event, requested a callback, and ended the one-shot
+workflow. On Base Sepolia the official callback proxy delivered the request, and
+the workflow's executor recorded Alert 42 and completed one action.
+
+To verify the run, follow the three transaction receipts in order.
+
+| Leg | Receipt | Event |
+| --- | --- | --- |
+| Base Sepolia origin | [ERC-20 transfer](https://sepolia.basescan.org/tx/0xcc7854a6749e5496bfa33a007cc781bf4921f25712d8791df50ebf68a43dfd01) | `Transfer`, log 0 |
+| Reactive Lasna reaction | [Callback request](https://lasna.reactscan.net/tx/0x5827ecddf76b38ae2b5b38784b220a0aabc29575a81a34164de88fbc44c486c1) | `CallbackRequested`, log 4 |
+| Base Sepolia destination | [Callback and alert](https://sepolia.basescan.org/tx/0x38ec8d114abd37d796b9c9085ab074bd0f149aacfd210cfa52b84c7701f53b82) | `Alert`, log 47, and `ExecutionCompleted`, log 48 |
+
+The request and completion share execution ID
+`0xca7c1bb71d9966abd37fedac580ef3495427fdefc3c868fc5922f662f04d0e41`.
+The [release manifest](contracts/deployments/workflow-v1-release.json) records
+the workflow and executor addresses, deployment receipts, runtime hashes and
+cleanup. It also links two earlier C1 runs that verified a Lasna Cron10 alert
+and a prefunded payout on Unichain Sepolia.
+
+If an explorer is unavailable, use Foundry and `jq` to read the same receipts
+from the public RPC endpoints in the manifest.
+
+```bash
+jq -r '.publicRpcByChainId as $rpc | .primaryRun |
+  .origin,.reaction,.completion | [.hash, $rpc[(.chainId|tostring)]] | @tsv' \
+  contracts/deployments/workflow-v1-release.json |
+while IFS="$(printf '\t')" read -r hash rpc_url; do
+  cast receipt --rpc-url "$rpc_url" --json "$hash"
+done
+```
+
+## Run locally
+
+Use Node 26.3.0, pnpm 12.3.4 and Foundry 1.8.1. From the repository root:
 
 ```bash
 pnpm install --frozen-lockfile
+cp .env.example .env.local
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000) and choose **Open builder** to start
+blank or **Browse templates** for a recipe. Drafts are stored in this browser.
 
-The Next.js starter is under `src/app/`.
+The guest editor works without wallet or RPC setup. To enable public chain
+reads and deployment review, set these HTTPS upstreams in `.env.local` and
+restart the server.
 
-## Local checks
+| Server-only variable | Testnet | Public endpoint for local testing |
+| --- | --- | --- |
+| `REACTIVE_RPC_URL` | Reactive Lasna (5318007) | `https://lasna-rpc.rnk.dev` |
+| `BASE_SEPOLIA_RPC_URL` | Base Sepolia (84532) | `https://sepolia.base.org` |
+| `UNICHAIN_SEPOLIA_RPC_URL` | Unichain Sepolia (1301) | `https://sepolia.unichain.org` |
 
-```sh
-pnpm typecheck
-pnpm lint
-pnpm build
-pnpm test
-```
+For wallet connection, set `NEXT_PUBLIC_REOWN_PROJECT_ID` to your Reown AppKit
+project ID and allow the app origin in the Reown dashboard. Rebuild when changing
+the public ID for a production deployment. Keep private RPC URLs and credentials
+in server-only variables.
 
-See the [task board](context/current-feature.md) for the spike status and [technical decisions](context/technical-decisions.md) for network evidence.
+To inspect the deployed workflow and its current permissions without connecting
+a wallet, open the [local workflow details](http://localhost:3000/flows/5318007/0xE52e2c061D3CFad7214D23AfDc5a961c550e8F0A).
+**Run history** scans backward from the latest block in bounded ranges. For
+direct access to the recorded run, use the [transaction receipts](#see-a-real-run).
 
-### Workflow V1 contract artifacts
+## Build a workflow
 
-Build the pinned contracts and regenerate the app's typed ABIs, executor creation
-bytecode, and factory and vault runtime hashes with:
+| Template | Trigger and action | Testnet setup |
+| --- | --- | --- |
+| Automatic Savings | Save a percentage of incoming ERC-20 tokens in the Base Sepolia vault. | Configure the owner as recipient, use the listed test USDC and set bounded spending limits. |
+| Large Transaction Monitor | Record an on-chain alert when a Base Sepolia transfer exceeds the threshold and passes cooldown. | Supply the sender, token, threshold and cooldown. |
+| Cross-chain Payment | A Base Sepolia transfer at or above the threshold triggers a fixed ERC-20 payment on Unichain Sepolia. | Configure the recipient and limits, then prefund the destination executor with the payout token. |
 
-```sh
-forge build --root contracts --force
-node contracts/script/export-web-artifacts.mjs
-node contracts/script/export-web-artifacts.mjs --check
-```
+Select **Use Template**, complete the required fields, and choose **Preview
+flow**. Connect a testnet wallet and select **Check deployment readiness** to
+review the required transactions. Creation and activation use Lasna. Executor
+deployment, spending permissions and callback fees use the destination chain.
 
-The release settings live in `src/config/workflow-release.ts`. Populate the
-Lasna factory and optional destination vaults and eligible tokens after
-verifying deployment receipts and matching runtime bytecode to the pinned
-build. Empty entries keep those deployment paths unavailable. Historical smoke
-addresses in `contracts/deployments/` are evidence for the revisions they ran.
+Verified callback routes cover Base Sepolia back to Base Sepolia, Base Sepolia
+to Unichain Sepolia, and native Lasna Cron10 to Base Sepolia. Cross-chain
+payments draw from funds already on the destination. Alerts appear in run
+history as on-chain events.
 
 ### Withdraw Automatic Savings
 
@@ -72,21 +122,40 @@ and the token address from the workflow's deposit policy.
 3. Check the transaction receipt and read the vault balance again. The app's
    **Withdraw executor tokens** action handles tokens still held by the executor.
 
-### RPC proxy setup
+## Architecture
 
-Copy `.env.example` to `.env.local` and set the server-only HTTPS upstreams for
-the testnets you enable. Missing or invalid upstreams return an unavailable
-response for that chain. App reads and simulations use
-`POST /api/rpc/[chainId]`. Wallets submit signed transactions separately.
+The Next.js app saves drafts to IndexedDB and compiles them to the Workflow V1
+ABI. The Lasna factory creates and registers the on-chain workflow. The
+workflow subscribes to an origin event, evaluates conditions, and requests a
+callback to a dedicated executor. The executor verifies the official proxy and
+the bound Lasna workflow, enforces configured spending limits, and records the
+action result. Run history correlates the Lasna request and destination result
+by execution ID.
 
-For a publicly reachable deployment, apply provider quotas and a hosting-level
-rate limit to the route. Its in-process limits are per chain and per instance.
-The route accepts a single request, caps request and response sizes, and
-restricts methods, calldata, simulation gas and log ranges.
+The app's server exposes a bounded, allowlisted RPC route for reads and
+simulations. All signing happens in the wallet. A public deployment needs a
+Next.js server runtime, provider quotas and a hosting-level limit on
+`/api/rpc/[chainId]`. The built-in limits apply per chain and server instance.
 
-### Wallet connection
+## Development checks
 
-Set `NEXT_PUBLIC_REOWN_PROJECT_ID` to the Reown AppKit project ID and allow the
-app's origin in the Reown dashboard. Restart the dev server or rebuild the
-deployed app after changing the public ID. The guest builder remains available
-when the wallet connection is unconfigured.
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+forge build --root contracts --force
+node contracts/script/export-web-artifacts.mjs --check
+pnpm build
+```
+
+The test command runs Vitest and Foundry. Fork cases are opt-in. To regenerate
+the ABI and bytecode exports after changing contracts, run
+`node contracts/script/export-web-artifacts.mjs` after the forced Foundry build.
+Live release addresses are pinned in `src/config/workflow-release.ts`. Check
+deployment receipts and runtime bytecode before changing a pin.
+
+## License
+
+The [MIT license](LICENSE) applies to the source distributed in this repository,
+including Solidity. The deployed contracts were built with `UNLICENSED` SPDX
+headers. The source retains those headers to reproduce the pinned bytecode.

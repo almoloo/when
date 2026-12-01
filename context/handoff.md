@@ -1,14 +1,72 @@
 # Handoff — When
 
-Last updated November 30, 2026. P0, F1, F2, C1, U1 and I1 are complete. The owner approved I1 completion, merge and push.
+Last updated December 1, 2026. P0 through T1 are complete. Q1 is in progress.
 
 ## Resume here
 
-1. Read root `AGENTS.md`, the task board and the latest I2 handoff below.
-2. Review the proposed I2 specification in `context/current-feature.md`; after owner approval, use `$implement` starting with I2.1.
-3. Use the verified C1 release and I1 wallet and recovery paths. Prepare a separate approval for any live writes.
+1. Read root `AGENTS.md` and the Q1 spec in `context/current-feature.md`.
+2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`.
+3. Resume at Q1.5. Confirm demo hosting, public access and the DoraHacks deadline. Obtain explicit authorization before uploading the video or submitting the entry.
 
-## Current task state
+## December 1 — Q1 release package completion review
+
+- The README, MIT license, verified deployment manifest and Q1 evidence are ready for the repository release. The finished demo is at `build/when-demo.mp4` locally. The read-only audit found two README issues and both repairs were verified before merge.
+- The final check passed `pnpm lint`, `pnpm typecheck`, `pnpm test` with 122 Vitest and 77 local Foundry tests, `node contracts/script/export-web-artifacts.mjs --check`, `pnpm build --webpack` and `git diff --check`. Thirteen opt-in fork tests skipped. Local default Turbopack remained blocked by the CSS worker port restriction. CI previously passed the default build for the unchanged application code.
+- Scope the repository commit to Q1. Preserve the pre-existing local `context/ai-interaction.md` edit. Keep Q1 open until the video is hosted and DoraHacks submission is confirmed.
+
+## December 1 — Q1.4 README, license and demo
+
+- Rewrote `README.md` for judging. It explains signed-out setup, supported routes, template requirements, wallet activation, the testnet scope and how to verify the I2 receipts via explorer or public RPC. Preserved the vault withdrawal instructions. Checked receipt links against the manifest and repository links against their target files.
+- The owner chose MIT. The root `LICENSE` grants MIT terms to the distributed source. Contract source headers used to build the pinned bytecode remain in place for reproducibility.
+- Recorded a 67.521-second 1080p demo with captions and narration at `build/when-demo.mp4` (git-ignored). It shows a signed-out template clone, edits and validation, followed by the separate historical I2 run and its permission state. The browser pinned the scan heads near the run and read actual logs and receipts. Checked hashes shown in the run drawer against the manifest. FFmpeg decoded both tracks end to end and AVPlayer played and sought to the receipt section. SHA-256 is `4381e2a55738a039623b879ad19522f307f2b6f795ba78bc696817873929644c`.
+- In a clean checkout export, `pnpm install --frozen-lockfile` completed and Chromium verified landing → gallery → cloned draft with the empty `.env.local` and a Webpack development preview. The Tailwind loader supplied styles for the production browser captures. Lint, typecheck, artifact parity, the Webpack production build, and 122 Vitest and 77 local Foundry tests passed. Thirteen opt-in fork tests skipped. Webpack retained the `ox` dependency warning. Q1.1 records the default Turbopack CI pass for the same application code.
+- The owner authorized both audit fixes. The README directs judges to the receipt links and public RPC fallback for the recorded run, and describes the local app link as workflow and permissions inspection. The license section explicitly covers Solidity and explains the historical SPDX headers.
+- The owner approved the package for merge and push. The video is local. Anonymous repository and video access, portal confirmation and submission remain for Q1.5.
+
+## December 1 — Q1.3 live evidence and deployment manifest
+
+- [Workflow V1 release manifest](../contracts/deployments/workflow-v1-release.json) records deployment receipts, chain IDs and runtime hashes for release candidate `769309cceb3e6ec1dcccb48513bd8fd818e05baf`. Lasna factory and Base Sepolia vault matched the app pins and the Foundry build at their deployment blocks and during this check. Configured Base Sepolia test USDC reported six decimals.
+- The I2 child creation event and owner registry entry matched the release factory. The executor creation input matched the pinned bytecode and one-shot constructor arguments. Lasna and Base agreed on the workflow, owner and config and policy hashes. The Base transfer's mined log matched the Lasna request, the recomputed execution ID, and the Base proxy callback with one completed action and Alert 42. Lasna emitted Unsubscribe and still reports Ended with one request. The executor's disable receipt and current disabled and processed flags agree. [Origin](https://sepolia.basescan.org/tx/0xcc7854a6749e5496bfa33a007cc781bf4921f25712d8791df50ebf68a43dfd01) · [Reaction](https://lasna.reactscan.net/tx/0x5827ecddf76b38ae2b5b38784b220a0aabc29575a81a34164de88fbc44c486c1) · [Completion](https://sepolia.basescan.org/tx/0x38ec8d114abd37d796b9c9085ab074bd0f149aacfd210cfa52b84c7701f53b82)
+- The C1 Cron10 alert and Base → Lasna → Unichain prefunded payout were independently matched through receipts and execution IDs. The latter transferred one destination test-token base unit. Both used the same older C1 factory with a distinct runtime hash. The existing smoke manifests are preserved.
+- Reactscan returned HTTP 200 for the primary reaction link. BaseScan and Uniscan returned HTTP 403 to this environment. Base Sepolia Blockscout's transaction API returned 404 for the primary Base legs. The manifest uses the chain registry's explorer URLs and includes public RPC endpoints. Use `cast receipt --rpc-url <public-rpc> <transaction-hash>` to inspect the receipts independently if an explorer is unavailable.
+- Verification used read-only chain calls. No fresh on-chain writes were required. The owner approved Q1.3 and proceeded to Q1.4.
+
+## December 1 — Q1.2 browser and security review
+
+- Candidate `769309cceb3e6ec1dcccb48513bd8fd818e05baf` on `chore/q1-submission`. Chromium exercised the Webpack production output with styles generated by the repository's Tailwind loader. No product files changed.
+- Guest checks at 1280 and 390 px reached the gallery from the landing page and previewed and dismissed all three templates with visible Use Template controls. Each template cloned into an editable draft. A renamed Savings draft retained its name and a removed producer's unavailable output after reload. The editor showed the inline reference error and the preview showed Changes needed. My Flows stayed wallet-gated when signed out.
+- Disconnected flow details confirmed Ended, Base Sepolia Disabled, the consumed one-shot and no owner controls. The completed I2 run showed alert 42 and all three receipt links at both viewport widths. The browser pinned the two history scan heads near the known run to avoid unrelated paging. The app RPC still supplied the actual logs, receipt and permission readbacks. Prior I2 evidence records the older-window burden with moving heads.
+- A disposable injected wallet on Base Sepolia declined the Lasna switch. The deployment review withheld creation. After reload, an interrupted local journal showed unknown submission status, prompted for a recovery hash and rejected a missing hash. The existing receipt tests covered matching replacements, unrelated senders and nonces, and cancellation. The browser fixture recorded zero send requests.
+- Browser scripts and screenshots are under `/tmp/when-q12-*`. The local preview and browser were stopped after verification.
+
+| Block or control | Review evidence |
+|---|---|
+| Token Received, Token Sent, Token Approval, Scheduled Trigger, Contract Event | Checked editor fields, V1 trigger schema/codec and contract filter/data paths. Foundry runtime, event and schedule tests covered transfer and approval matching, custom topic and field validation, timestamp gates and terminal unsubscribe. |
+| If / Otherwise, Compare Values, Cooldown, Get Event Data, Calculate, Set Variable | Checked editor settings, scoped outputs, V1 instruction mapping and Solidity evaluation. Data tests covered nested branches, comparison operators, cooldown rollback, reference scope and arithmetic. Browser verified an unavailable output survives reload. |
+| Transfer Token, Deposit to Vault, Create Alert, Pause Automation | Checked editor and read-only rendering, V1 actions and runtime effects. Transfer, deposit, executor, scheduling and runtime tests covered bounded spending, vault credit, alert correlation and terminal pause. |
+| Callback identity, replay, permissions and gas | Reviewed system and proxy/child caller checks, config hash, execution ID, one-shot consumption, disabled executor behavior, allowance and prefunding separation and per-run/lifetime caps. Foundry tests covered rollback, duplicate callbacks, queued callbacks after pause, reentrancy and maximum program shapes. |
+| RPC and credential isolation | Nine RPC tests covered fixed forwarding, method/parameter restrictions, bounded requests, logs, simulation gas, response size, timeouts, concurrency and sanitized errors. Private RPC env references are confined to the API route and absent from static chunks. Local rate limits are six in-flight and 120 requests per minute per chain and process. Provider quotas and distributed limits for a public host remain unverified. Confirm them before opening a public proxy. |
+
+- The targeted Vitest run passed 115 cases across 20 files. The targeted Foundry suite passed 71 local cases with 11 opt-in fork cases skipped. `WHEN_BASE_SEPOLIA_FORK_URL=https://sepolia.base.org forge test --root contracts --match-contract SavingsUsdcForkTest -vv` separately passed at the pinned Base Sepolia block 65775544.
+- Final `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build --webpack` and `git diff --check` passed. The full suite passed 122 Vitest and 77 local Foundry tests, with 13 fork cases skipped in the default suite. Webpack retained the `ox` dependency warning. Q1.1 records the default Turbopack CI pass for the same commit.
+- T1a follow-up disposition. The three recipe implementations, deployment assumptions, tests and cited proof were reviewed in this pass. Savings passed the pinned allowance/deposit/withdrawal fork. Cross-chain Payment keeps destination funding and units separate from the origin threshold. The monitor validates an ordinary V1 alert recipe. Q1.3 owns current vault bytecode and canonical receipt verification. The separately requested model-specific review remains open.
+- No release-blocking regression surfaced in the cases exercised. The owner approved Q1.2 and proceeded to Q1.3.
+
+## December 1 — Q1.1 release baseline
+
+- Candidate `769309cceb3e6ec1dcccb48513bd8fd818e05baf` on `chore/q1-submission`. Toolchain: Node 26.3.0, pnpm 12.3.4, Next.js 16.4.6, Vitest 5.1.2, Foundry 1.8.1 and Solidity 0.8.29.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` passed. Vitest passed 122 tests across 22 files. Foundry passed 77 tests with 13 opt-in fork tests skipped.
+- `forge build --root contracts --force` compiled 27 files. `node contracts/script/export-web-artifacts.mjs --check` passed against the fresh output. Foundry emitted lint diagnostics and a sandbox signature-cache warning.
+- Local `pnpm build` failed on both attempts when Turbopack's CSS worker tried to bind a local port. `pnpm build --webpack` compiled, typechecked and generated all eight pages with an `ox` dynamic dependency warning. The existing CI push run on the exact candidate passed its default `pnpm build` step. [GitHub Actions run](https://github.com/almoloo/when/actions/runs/46681980570)
+- Only Q1 task status and handoff evidence changed in this step. The existing `context/ai-interaction.md` edit was preserved. The owner approved Q1.1 and proceeded to Q1.2.
+
+## December 1 — Q1 specification handoff
+
+- Scoped Q1 on `main` at `769309c`. The proposed branch is `chore/q1-submission`. Updated the task board and handoff, preserving the existing local edit to `context/ai-interaction.md`.
+- The organizer brief confirms the required submission artifacts. DoraHacks returned HTTP 405, so the exact portal deadline and form requirements remain open. The I2 alert receipts and T1 build records are prior evidence. Q1 test, browser and live readback checks are pending.
+- The owner-requested T1a follow-up, license choice and publication approvals are tracked in the spec.
+
+## Historical state at I2 scoping
 
 | Item | State |
 |---|---|

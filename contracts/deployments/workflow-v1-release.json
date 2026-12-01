@@ -1,0 +1,244 @@
+{
+  "workflowVersion": 1,
+  "releaseCandidateCommit": "769309cceb3e6ec1dcccb48513bd8fd818e05baf",
+  "contractCompiler": "0.8.29+commit.ab55807c",
+  "verifiedOn": "2026-12-01",
+  "releaseContracts": [
+    {
+      "chainId": 5318007,
+      "role": "WorkflowFactory",
+      "address": "0x0a017abe4CCA584A2474B73916DF5EEB67A67cf0",
+      "deployment": {
+        "chainId": 5318007,
+        "hash": "0x47c91c8a2a01f4b42bf566f4e98e9d846df0af6cf5efdca69b84c940139cbb63",
+        "explorer": "https://lasna.reactscan.net/tx/0x47c91c8a2a01f4b42bf566f4e98e9d846df0af6cf5efdca69b84c940139cbb63",
+        "blockNumber": 9569680
+      },
+      "runtimeCodeHash": "0xa7cb7bf51cc29741a9f3c9b9b076cbe7e0a74061f1a098f50cd2460c068d6522"
+    },
+    {
+      "chainId": 84532,
+      "role": "SavingsVault",
+      "address": "0xBc93D7302967fF55CE66fBEB4F01dC7e6Fd90A8a",
+      "deployment": {
+        "chainId": 84532,
+        "hash": "0x2358ffea8420d4ece0bffd4add43ec7d7b8eec6b5895f12d326dcf7d3f26e92d",
+        "explorer": "https://sepolia.basescan.org/tx/0x2358ffea8420d4ece0bffd4add43ec7d7b8eec6b5895f12d326dcf7d3f26e92d",
+        "blockNumber": 65774616
+      },
+      "runtimeCodeHash": "0xd69b8718d605306d96f6594adb33f849b64062f1b57b23ff314d71741508512a",
+      "eligibleTokens": [
+        {
+          "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "decimals": 6
+        }
+      ]
+    }
+  ],
+  "primaryRun": {
+    "description": "App-created one-shot testnet alert from Base Sepolia through Reactive Lasna back to Base Sepolia",
+    "workflow": {
+      "chainId": 5318007,
+      "role": "Workflow",
+      "address": "0xE52e2c061D3CFad7214D23AfDc5a961c550e8F0A",
+      "deployment": {
+        "chainId": 5318007,
+        "hash": "0x199158cd94b509c1ddf590a91b884b838ffa9ea32fc705881fe4724d9e2bb40c",
+        "explorer": "https://lasna.reactscan.net/tx/0x199158cd94b509c1ddf590a91b884b838ffa9ea32fc705881fe4724d9e2bb40c",
+        "blockNumber": 9611564
+      },
+      "runtimeCodeHash": "0x60bd6b8e11f0fd9cb3d9da086c37cccfad572c43136ed7cf1fbaef59dc470534"
+    },
+    "executor": {
+      "chainId": 84532,
+      "role": "ActionExecutor",
+      "address": "0xa3f80c823e2509817e6e48976c3dcc4451bb9cf6",
+      "deployment": {
+        "chainId": 84532,
+        "hash": "0x35107ac544161428c1cfbffc8051ea45d1034221c73257dd4940aba4578e2e21",
+        "explorer": "https://sepolia.basescan.org/tx/0x35107ac544161428c1cfbffc8051ea45d1034221c73257dd4940aba4578e2e21",
+        "blockNumber": 65585521
+      },
+      "runtimeCodeHash": "0x3e25e1252bf832c13f23b81c1a26bc9c97bf444038c06ba7dafebf46782975c3"
+    },
+    "activation": {
+      "chainId": 5318007,
+      "hash": "0x4640874356f05bacfde4836421618876a3b61e9565e5a1efefea12bc977a1f35",
+      "explorer": "https://lasna.reactscan.net/tx/0x4640874356f05bacfde4836421618876a3b61e9565e5a1efefea12bc977a1f35",
+      "blockNumber": 9612847
+    },
+    "originToken": "0x5803f187B937331a038011B8801cc8E5C9cfC21c",
+    "configHash": "0xfd98a1dca3dea1f45a386daed17687808a33b476b3e3b4add1ca95ebbc7ea843",
+    "executionId": "0xca7c1bb71d9966abd37fedac580ef3495427fdefc3c868fc5922f662f04d0e41",
+    "origin": {
+      "chainId": 84532,
+      "hash": "0xcc7854a6749e5496bfa33a007cc781bf4921f25712d8791df50ebf68a43dfd01",
+      "explorer": "https://sepolia.basescan.org/tx/0xcc7854a6749e5496bfa33a007cc781bf4921f25712d8791df50ebf68a43dfd01",
+      "blockNumber": 65586563,
+      "logIndex": 0
+    },
+    "reaction": {
+      "chainId": 5318007,
+      "hash": "0x5827ecddf76b38ae2b5b38784b220a0aabc29575a81a34164de88fbc44c486c1",
+      "explorer": "https://lasna.reactscan.net/tx/0x5827ecddf76b38ae2b5b38784b220a0aabc29575a81a34164de88fbc44c486c1",
+      "blockNumber": 9612946,
+      "logIndex": 4
+    },
+    "completion": {
+      "chainId": 84532,
+      "hash": "0x38ec8d114abd37d796b9c9085ab074bd0f149aacfd210cfa52b84c7701f53b82",
+      "explorer": "https://sepolia.basescan.org/tx/0x38ec8d114abd37d796b9c9085ab074bd0f149aacfd210cfa52b84c7701f53b82",
+      "blockNumber": 65586570,
+      "logIndex": 48
+    },
+    "outcome": {
+      "type": "alert",
+      "code": 42,
+      "message": "I2 live alert",
+      "logIndex": 47,
+      "actionCount": 1
+    },
+    "cleanup": {
+      "workflowStatus": "Ended",
+      "unsubscribeInReaction": true,
+      "requestedCount": 1,
+      "executorEnabled": false,
+      "processed": true,
+      "disable": {
+        "chainId": 84532,
+        "hash": "0x02f255e5b6acebbe5cdd0b29b3fa72ce14de9e1d7785989a7a4828bd142e07a2",
+        "explorer": "https://sepolia.basescan.org/tx/0x02f255e5b6acebbe5cdd0b29b3fa72ce14de9e1d7785989a7a4828bd142e07a2",
+        "blockNumber": 65604309,
+        "logIndex": 1
+      }
+    }
+  },
+  "historicalC1Factory": {
+    "chainId": 5318007,
+    "role": "WorkflowFactory",
+    "address": "0xA65BbB8a2C8fdb4a1cFe50A59Ae8f552E7e70c1f",
+    "deployment": {
+      "chainId": 5318007,
+      "hash": "0x24f682fb670afc174c63b88a7d713e5df80c9acef3f1bd10cf7ed0a932a76c77",
+      "explorer": "https://lasna.reactscan.net/tx/0x24f682fb670afc174c63b88a7d713e5df80c9acef3f1bd10cf7ed0a932a76c77",
+      "blockNumber": 9529976
+    },
+    "runtimeCodeHash": "0xba0028ba1c0a7b7ffc4712b4b185985b5fc1a5f5b536ce5712878dfbd2ebe07c"
+  },
+  "historicalRuns": [
+    {
+      "sourceManifest": "c1-scheduled-smoke.json",
+      "workflow": {
+        "chainId": 5318007,
+        "role": "Workflow",
+        "address": "0x069E4CDE5f52e18fE0B71B131a80b79041aba876",
+        "deployment": {
+          "chainId": 5318007,
+          "hash": "0xdfff6b7de07f652b50ec8a0769ffa621ceb3a90ddd9b1d4b9d864a6dc0edac3f",
+          "explorer": "https://lasna.reactscan.net/tx/0xdfff6b7de07f652b50ec8a0769ffa621ceb3a90ddd9b1d4b9d864a6dc0edac3f",
+          "blockNumber": 9530088
+        },
+        "runtimeCodeHash": "0x47aac7274005239f9835ed7d230da8028d0b2f2e412d854d52706c34970c7932"
+      },
+      "executor": {
+        "chainId": 84532,
+        "role": "ActionExecutor",
+        "address": "0x2c07ae8332886C624678d9a20cc6a39fD7CCDD20",
+        "deployment": {
+          "chainId": 84532,
+          "hash": "0xd55a2be6aea93322cd94894441eaefe75c03ef900dfff44847eea65e0f1fc768",
+          "explorer": "https://sepolia.basescan.org/tx/0xd55a2be6aea93322cd94894441eaefe75c03ef900dfff44847eea65e0f1fc768",
+          "blockNumber": 65137635
+        },
+        "runtimeCodeHash": "0x3adf5fe25f9185e24f3d3f92628877f73a20d9a9ffbb7bfcb5610a5e142014d0"
+      },
+      "executionId": "0xd2423339f8c2f267f14c4e37e9c53b5cc265f0d69319699bf6cbc6c7aa859712",
+      "origin": {
+        "chainId": 5318007,
+        "hash": "0x07134bf46df1a7c46dd0b5691b4254d9b41a4ebfdfb7ccec5cbf83bc58665084",
+        "explorer": "https://lasna.reactscan.net/tx/0x07134bf46df1a7c46dd0b5691b4254d9b41a4ebfdfb7ccec5cbf83bc58665084",
+        "blockNumber": 9530280,
+        "logIndex": 1
+      },
+      "reaction": {
+        "chainId": 5318007,
+        "hash": "0x262a41200abb0e9c7d62c5d91c58843b4eecd17a23ec8cef2f8db906831dc5b3",
+        "explorer": "https://lasna.reactscan.net/tx/0x262a41200abb0e9c7d62c5d91c58843b4eecd17a23ec8cef2f8db906831dc5b3",
+        "blockNumber": 9530281,
+        "logIndex": 4
+      },
+      "completion": {
+        "chainId": 84532,
+        "hash": "0x0616029c956758deaf9422a72606633c785ca40bcf336017e835aefa1860b625",
+        "explorer": "https://sepolia.basescan.org/tx/0x0616029c956758deaf9422a72606633c785ca40bcf336017e835aefa1860b625",
+        "blockNumber": 65138099,
+        "logIndex": 12
+      },
+      "outcome": {
+        "type": "alert",
+        "code": 7,
+        "logIndex": 11
+      }
+    },
+    {
+      "sourceManifest": "c1-cross-chain-smoke.json",
+      "workflow": {
+        "chainId": 5318007,
+        "role": "Workflow",
+        "address": "0x79EC3c429349Bc39F1cAA4d52C666e2b8635665E",
+        "deployment": {
+          "chainId": 5318007,
+          "hash": "0x18a54f41c7ca8d712e13c170375f60b670643bde1e0d672f2b79d0610d5fec59",
+          "explorer": "https://lasna.reactscan.net/tx/0x18a54f41c7ca8d712e13c170375f60b670643bde1e0d672f2b79d0610d5fec59",
+          "blockNumber": 9530572
+        },
+        "runtimeCodeHash": "0x1da3c553f1e378c654ce69972a84380897636f750b1d3568c9e9b85a129c579f"
+      },
+      "executor": {
+        "chainId": 1301,
+        "role": "ActionExecutor",
+        "address": "0x5F7e4ff6035092f2870bc496b9a32335F0867195",
+        "deployment": {
+          "chainId": 1301,
+          "hash": "0xa81089fa66a3b8ebce627555b539b07efce50cd22d82c57dfc617d801325f26c",
+          "explorer": "https://sepolia.uniscan.xyz/tx/0xa81089fa66a3b8ebce627555b539b07efce50cd22d82c57dfc617d801325f26c",
+          "blockNumber": 69097487
+        },
+        "runtimeCodeHash": "0x95a06a98de81c319c4dd797f577b693bd861d67b9434d6343597d819befbee64"
+      },
+      "executionId": "0x054c9b1f1fdfb618cf09d4f7a97c61bfe4e6661c161e19937cedd65cd4c07840",
+      "origin": {
+        "chainId": 84532,
+        "hash": "0x749c1119e59068264a74c0967940da71c23d3eefb58a00821e37a9c14a0c9dd7",
+        "explorer": "https://sepolia.basescan.org/tx/0x749c1119e59068264a74c0967940da71c23d3eefb58a00821e37a9c14a0c9dd7",
+        "blockNumber": 65141497,
+        "logIndex": 20
+      },
+      "reaction": {
+        "chainId": 5318007,
+        "hash": "0xc00a17d4ffad4a3758a4d0751a9095a2f77783097c51ac90723d05d88cac064c",
+        "explorer": "https://lasna.reactscan.net/tx/0xc00a17d4ffad4a3758a4d0751a9095a2f77783097c51ac90723d05d88cac064c",
+        "blockNumber": 9530915,
+        "logIndex": 4
+      },
+      "completion": {
+        "chainId": 1301,
+        "hash": "0x31959fe3dfc9f1d66153a3819824e9234eabbebc1fcb0e6ff5a0fa08e3546074",
+        "explorer": "https://sepolia.uniscan.xyz/tx/0x31959fe3dfc9f1d66153a3819824e9234eabbebc1fcb0e6ff5a0fa08e3546074",
+        "blockNumber": 69097742,
+        "logIndex": 1
+      },
+      "outcome": {
+        "type": "prefunded test token transfer",
+        "token": "0x0D505B6FaD034Eed8d617095111496B4078069b8",
+        "baseUnits": "1",
+        "logIndex": 0
+      }
+    }
+  ],
+  "publicRpcByChainId": {
+    "5318007": "https://lasna-rpc.rnk.dev",
+    "84532": "https://sepolia.base.org",
+    "1301": "https://sepolia.unichain.org"
+  }
+}
