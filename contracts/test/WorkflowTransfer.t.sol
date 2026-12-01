@@ -325,6 +325,183 @@ contract WorkflowTransferTest is WorkflowRuntimeTestBase {
         require(LocalSystem(SYSTEM).requester() == address(0) && LocalSystem(SYSTEM).subscription(address(child)) == 0);
     }
 
+    function testAutomaticDonationSkipsBelowMinimumAndAcceptsEquality() external {
+        Workflow child = _create(abi.encode(_donationConfig(5)));
+        child.activate(address(0xCAFE));
+        IOmniSystem.LogRecord memory log = _log(4); // Would donate one unit without the minimum.
+        log.topic2 = uint256(uint160(address(this)));
+        _react(child, log);
+        require(child.requestedCount() == 0);
+
+        log.logIndex++;
+        log.data = abi.encode(uint256(5));
+        _react(child, log);
+        require(child.requestedCount() == 1);
+    }
+
+    function testAutomaticDonationRoundsDownAndRespectsAllowanceAndCap() external {
+        WorkflowV1.Config memory config = _donationConfig(1);
+        Workflow child = _create(abi.encode(config));
+        VM.chainId(BASE);
+        ActionExecutor executor =
+            new ActionExecutor(address(this), address(child), child.configHash(), false, config.policies, address(0));
+        token.mint(address(this), 100);
+        VM.chainId(LASNA);
+        child.activate(address(executor));
+
+        IOmniSystem.LogRecord memory log = _log(1); // Meets the minimum, but 25% rounds to zero.
+        log.topic2 = uint256(uint160(address(this)));
+        _react(child, log);
+        require(child.requestedCount() == 0);
+
+        log.logIndex++;
+        log.data = abi.encode(uint256(7)); // 25% rounds down to one base unit.
+        _react(child, log);
+        require(child.requestedCount() == 1);
+        bytes memory payload = LocalSystem(SYSTEM).lastRequest().payload;
+        VM.chainId(BASE);
+        VM.expectRevert(ExactToken.TokenCallFailed.selector);
+        LocalCallbackProxy(payable(PROXY)).deliver(executor, payload, address(child));
+        require(token.balanceOf(TARGET) == 0 && !executor.processed(_executionId(child, log)));
+
+        token.approve(address(executor), 15);
+        LocalCallbackProxy(payable(PROXY)).deliver(executor, payload, address(child));
+        require(token.balanceOf(TARGET) == 1 && executor.processed(_executionId(child, log)));
+
+        VM.chainId(LASNA);
+        log.logIndex++;
+        log.data = abi.encode(uint256(44)); // Rounds to 11, above the 10-unit cap.
+        _react(child, log);
+        require(child.requestedCount() == 2);
+        payload = LocalSystem(SYSTEM).lastRequest().payload;
+        VM.chainId(BASE);
+        VM.expectRevert(ActionExecutor.BudgetExceeded.selector);
+        LocalCallbackProxy(payable(PROXY)).deliver(executor, payload, address(child));
+        require(token.balanceOf(TARGET) == 1 && !executor.processed(_executionId(child, log)));
+        require(token.allowance(address(this), address(executor)) == 14 && executor.remainingBudget(0) == 14);
+    }
+
+    function _donationConfig(uint256 minimumReceipt) private view returns (WorkflowV1.Config memory config) {
+        config = _configWithTransfer(false);
+        config.policies[0].funding = ALLOWANCE;
+        config.instructions = new WorkflowV1.Instruction[](6);
+        uint256[6] memory receipt = [uint256(1), 2, 0, 0, 0, 0];
+        uint256[6] memory comparison = [uint256(1), 3, 0, 0, 0, 0];
+        uint256[6] memory donation = [uint256(1), 5, 0, 0, 0, 0];
+        uint256[6] memory minimum = [uint256(0), 7, minimumReceipt, BASE, uint256(uint160(address(token))), 6];
+        uint256[6] memory percentage = [uint256(0), 6, 2500, 0, 0, 0];
+        config.instructions[0] =
+            _instruction(1, WorkflowV1.TOKEN_RECEIVED, abi.encode(BASE, address(token), uint256(6), address(this)));
+        config.instructions[1] = _instruction(2, WorkflowV1.GET_EVENT_DATA, abi.encode(uint256(2)));
+        config.instructions[2] = _instruction(3, WorkflowV1.COMPARE, abi.encode(uint256(3), receipt, minimum));
+        config.instructions[3] = _instruction(4, WorkflowV1.IF, abi.encode(comparison, uint256(2), uint256(0)));
+        config.instructions[4] = _instruction(5, WorkflowV1.CALCULATE, abi.encode(uint256(4), receipt, percentage));
+        config.instructions[5] = _instruction(6, WorkflowV1.TRANSFER, abi.encode(uint256(0), donation));
+    }
+
+    function testRevenueSplitterPreservesOddAmountAndRollsBackEitherFailedShare() external {
+        WorkflowV1.Config memory config = _splitterConfig(5000);
+        (Workflow child, ActionExecutor executor) = _activateSplitter(config);
+        address second = config.policies[1].target;
+        IOmniSystem.LogRecord memory log = _log(7);
+        log.topic2 = uint256(uint160(address(this)));
+        _react(child, log);
+        require(child.requestedCount() == 1);
+        bytes memory payload = LocalSystem(SYSTEM).lastRequest().payload;
+        bytes32 id = _executionId(child, log);
+        VM.chainId(BASE);
+        LocalCallbackProxy proxy = LocalCallbackProxy(payable(PROXY));
+
+        for (uint256 available = 2; available <= 3; ++available) {
+            // Two units fail the first share. Three units cover the first share and fail the second.
+            token.approve(address(executor), available);
+            VM.expectRevert(ExactToken.TokenCallFailed.selector);
+            proxy.deliver(executor, payload, address(child));
+            require(!executor.processed(id) && token.balanceOf(TARGET) == 0 && token.balanceOf(second) == 0);
+            require(
+                token.balanceOf(address(this)) == 100 && token.allowance(address(this), address(executor)) == available
+            );
+            require(executor.remainingBudget(0) == 15 && executor.remainingBudget(1) == 15);
+        }
+
+        token.approve(address(executor), 7);
+        proxy.deliver(executor, payload, address(child));
+        require(executor.processed(id) && token.balanceOf(TARGET) == 3 && token.balanceOf(second) == 4);
+        require(token.balanceOf(address(this)) == 93 && token.allowance(address(this), address(executor)) == 0);
+        require(executor.remainingBudget(0) == 12 && executor.remainingBudget(1) == 11);
+    }
+
+    function testRevenueSplitterOmitsEitherZeroShare() external {
+        _checkZeroShare(5000, 0);
+        _checkZeroShare(10_000, 1);
+    }
+
+    function _checkZeroShare(uint256 firstShareBasisPoints, uint256 skipped) private {
+        WorkflowV1.Config memory config = _splitterConfig(firstShareBasisPoints);
+        (Workflow child, ActionExecutor executor) = _activateSplitter(config);
+        uint256 paid = 1 - skipped;
+        address target = config.policies[paid].target;
+        address skippedTarget = config.policies[skipped].target;
+        uint256 beforePayment = token.balanceOf(target);
+        uint256 beforeSkipped = token.balanceOf(skippedTarget);
+        IOmniSystem.LogRecord memory log = _log(1);
+        log.topic2 = uint256(uint160(address(this)));
+        _react(child, log);
+        require(child.requestedCount() == 1);
+        bytes memory payload = LocalSystem(SYSTEM).lastRequest().payload;
+        VM.chainId(BASE);
+        token.approve(address(executor), 1);
+        LocalCallbackProxy(payable(PROXY)).deliver(executor, payload, address(child));
+        require(executor.processed(_executionId(child, log)));
+        require(token.balanceOf(target) == beforePayment + 1 && token.balanceOf(skippedTarget) == beforeSkipped);
+        require(executor.remainingBudget(paid) == 14 && executor.remainingBudget(skipped) == 15);
+    }
+
+    function _activateSplitter(WorkflowV1.Config memory config)
+        private
+        returns (Workflow child, ActionExecutor executor)
+    {
+        child = _create(abi.encode(config));
+        VM.chainId(BASE);
+        executor =
+            new ActionExecutor(address(this), address(child), child.configHash(), false, config.policies, address(0));
+        token.mint(address(this), 100);
+        VM.chainId(LASNA);
+        child.activate(address(executor));
+    }
+
+    function _splitterConfig(uint256 firstShareBasisPoints) private view returns (WorkflowV1.Config memory config) {
+        config = _configWithTransfer(false);
+        config.policies = new WorkflowV1.Policy[](2);
+        config.policies[0] = _policy(address(token), TARGET, ALLOWANCE);
+        config.policies[1] = _policy(address(token), address(0x4444), ALLOWANCE);
+        config.instructions = new WorkflowV1.Instruction[](7);
+        uint256[6] memory receipt = [uint256(1), 2, 0, 0, 0, 0];
+        uint256[6] memory total = [uint256(1), 3, 0, 0, 0, 0];
+        uint256[6] memory first = [uint256(1), 4, 0, 0, 0, 0];
+        uint256[6] memory second = [uint256(1), 6, 0, 0, 0, 0];
+        uint256[6] memory percentage = [uint256(0), 6, firstShareBasisPoints, 0, 0, 0];
+        config.instructions[0] =
+            _instruction(1, WorkflowV1.TOKEN_RECEIVED, abi.encode(BASE, address(token), uint256(6), address(this)));
+        config.instructions[1] = _instruction(2, WorkflowV1.GET_EVENT_DATA, abi.encode(uint256(2)));
+        config.instructions[2] =
+            _instruction(3, WorkflowV1.SET_VARIABLE, abi.encode(bytes32("Total received"), receipt));
+        config.instructions[3] = _instruction(4, WorkflowV1.CALCULATE, abi.encode(uint256(4), total, percentage));
+        config.instructions[4] = _instruction(5, WorkflowV1.TRANSFER, abi.encode(uint256(0), first));
+        config.instructions[5] = _instruction(6, WorkflowV1.CALCULATE, abi.encode(uint256(1), total, first));
+        config.instructions[6] = _instruction(7, WorkflowV1.TRANSFER, abi.encode(uint256(1), second));
+    }
+
+    function _instruction(uint16 id, uint8 opcode, bytes memory words)
+        private
+        pure
+        returns (WorkflowV1.Instruction memory)
+    {
+        return WorkflowV1.Instruction(
+            id, opcode, abi.decode(bytes.concat(abi.encode(32, words.length / 32), words), (bytes32[]))
+        );
+    }
+
     function testDecoderRejectsWrongAssetChainTokenOrDecimalsAndUnusedPolicies() external {
         VM.chainId(LASNA);
         WorkflowFactory factory = new WorkflowFactory();

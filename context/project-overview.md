@@ -95,7 +95,7 @@ Templates are static, versioned JSON/TS using the same workflow schema and valid
 | Approval Watchdog | Token Approval → Get Event Data → Compare Values / If → Create Alert | monitors approval amount, not an automatic revocation |
 | Automatic Donation | Token Received → Get Event Data → Compare Values / If → Calculate → Transfer Token | explicit recipient and limits |
 | Revenue Splitter | Token Received → Get Event Data → Set Variable → Calculate → Transfer Token → Calculate → Transfer Token | rounding and total amount invariant, atomic same-chain action batch if supported |
-| One-Time Reward | Contract Event → Get Event Data → Set Variable → Transfer Token → Pause Automation | one-shot enforced at destination, cannot double-pay even with concurrent triggers |
+| One-Time Reward | Contract Event → Transfer Token (fixed payout) → Pause Automation | prefunded destination tokens, fixed recipient and positive amount, one successful payout enforced at the destination |
 
 Demo candidates: Automatic Savings (practical, variables, calculations), Cross-chain Payment (Reactive integration), Approval Watchdog (monitoring). Demonstrate at least one actual full loop, preferably a cross-chain one, with explorer evidence. Do not present mock data as live.
 

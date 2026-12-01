@@ -4,6 +4,8 @@
 
 FIX-01 and FIX-02 are complete. Q1.1 through Q1.4 are approved. Q1.5 video publication and DoraHacks submission remain open.
 
+T2 is complete. The owner will handle Q1.5 publication and submission at the end.
+
 ## Task Q1 — Final security, QA, demo and submission
 
 - **Type** Release chore
@@ -217,3 +219,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **FIX-01 — Stop wallet telemetry errors on `/app`** - Trace and resolve the telemetry failure and possible unhandled rejection while preserving guest and wallet flows (Completed).
 
 - **FIX-02 — Save guest drafts on plain-HTTP LAN** - Generate compatible draft IDs over LAN HTTP so blank and template drafts can be saved (Completed).
+
+- **T2 — Expand the template gallery** - Add five editable Workflow V1 recipes to the builder, with deployment encoding, local execution and guest browser checks (Completed).

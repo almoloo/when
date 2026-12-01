@@ -82,6 +82,11 @@ direct access to the recorded run, use the [transaction receipts](#see-a-real-ru
 | Automatic Savings | Save a percentage of incoming ERC-20 tokens in the Base Sepolia vault. | Configure the owner as recipient, use the listed test USDC and set bounded spending limits. |
 | Large Transaction Monitor | Record an on-chain alert when a Base Sepolia transfer exceeds the threshold and passes cooldown. | Supply the sender, token, threshold and cooldown. |
 | Cross-chain Payment | A Base Sepolia transfer at or above the threshold triggers a fixed ERC-20 payment on Unichain Sepolia. | Configure the recipient and limits, then prefund the destination executor with the payout token. |
+| Approval Watchdog | Record an alert when a Base Sepolia ERC-20 approval exceeds the threshold. | Supply the token, approving wallet and threshold. Optionally filter by spender. The workflow leaves the approval in place. |
+| Automatic Donation | Donate a percentage of eligible incoming tokens on Base Sepolia. | Watch your wallet and enter the minimum receipt, percentage, fixed recipient and spending caps. Authorize a bounded allowance for the same token. |
+| Recurring Payment | A due Lasna schedule requests a fixed ERC-20 payment on Base Sepolia. | Enter the first due time, repeat interval, Cron cadence, recipient, amount and caps. Prefund the executor and maintain fee funds for schedule checks and callbacks. |
+| Revenue Splitter | Send incoming tokens to two recipients on Base Sepolia. The second gets the rounding remainder. | Watch your wallet and enter the first share, two distinct recipients and a cap for each policy. Both use the receipt token and share a bounded allowance. |
+| One-Time Reward | The first matching Base Sepolia contract event requests a fixed payout and ends the Lasna workflow. | Enter the emitter, static event layout and any intended filters. Set a fixed recipient, positive amount and caps, then prefund the executor. |
 
 Select **Use Template**, complete the required fields, and choose **Preview
 flow**. Connect a testnet wallet and select **Check deployment readiness** to
@@ -92,6 +97,14 @@ Verified callback routes cover Base Sepolia back to Base Sepolia, Base Sepolia
 to Unichain Sepolia, and native Lasna Cron10 to Base Sepolia. Cross-chain
 payments draw from funds already on the destination. Alerts appear in run
 history as on-chain events.
+
+Enter matching token addresses and decimals wherever a template reuses a token.
+For Recurring Payment, enter the first due time in Unix seconds. A due check
+requests at most one payment, even if several intervals were missed.
+Revenue Splitter runs both transfers in one destination transaction, so either
+failure rolls back the payout. For One-Time Reward, check the destination
+result in **Run history**. If the payout fails after the workflow ends, you
+may need to clone the workflow and deploy it again.
 
 ### Withdraw Automatic Savings
 

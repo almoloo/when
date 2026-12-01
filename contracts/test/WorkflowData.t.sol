@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
+import {ActionExecutor} from "../src/workflow/ActionExecutor.sol";
 import {IOmniSystem} from "../src/omni/IOmniSystem.sol";
 import {Workflow} from "../src/workflow/Workflow.sol";
 import {WorkflowConfig} from "../src/workflow/WorkflowConfig.sol";
 import {WorkflowFactory} from "../src/workflow/WorkflowFactory.sol";
 import {IActionExecutorV1, WorkflowV1} from "../src/workflow/WorkflowV1.sol";
-import {IOmniForkSystem, LocalSystem} from "./OmniSpike.t.sol";
+import {LocalCallbackProxy} from "./ActionExecutor.t.sol";
+import {IOmniForkSystem, LocalSystem, Vm} from "./OmniSpike.t.sol";
 import {WorkflowRuntimeTestBase} from "./WorkflowRuntime.t.sol";
 
 contract WorkflowDataTest is WorkflowRuntimeTestBase {
@@ -27,6 +29,53 @@ contract WorkflowDataTest is WorkflowRuntimeTestBase {
         VM.etch(SYSTEM, address(new LocalSystem()).code);
         system = LocalSystem(SYSTEM);
         factory = new WorkflowFactory();
+    }
+
+    function testApprovalWatchdogAlertsOnlyAboveThreshold() external {
+        uint256 threshold = 500_000_001;
+        WorkflowV1.Config memory config = _program(5);
+        config.instructions[0] =
+            _step(1, WorkflowV1.TOKEN_APPROVAL, abi.encode(BASE, TOKEN, uint256(6), RECIPIENT, address(0)));
+        config.instructions[1] = _step(2, WorkflowV1.GET_EVENT_DATA, abi.encode(uint256(2)));
+        config.instructions[2] = _operator(3, WorkflowV1.COMPARE, 2, _ref(2, 0), _amount(BASE, TOKEN, 6, threshold));
+        config.instructions[3] = _branch(4, _ref(3, 0), 1, 0);
+        config.instructions[4] =
+            _step(5, WorkflowV1.ALERT, abi.encode(uint256(1), bytes32("Large token approval"), _ref(2, 0)));
+        Workflow child = Workflow(payable(factory.create(abi.encode(config))));
+        VM.chainId(BASE);
+        VM.etch(PROXY, address(new LocalCallbackProxy()).code);
+        ActionExecutor executor =
+            new ActionExecutor(address(this), address(child), child.configHash(), false, config.policies, address(0));
+        VM.chainId(LASNA);
+        child.activate(address(executor));
+
+        IOmniSystem.LogRecord memory log = _log(threshold - 1);
+        log.topic0 = uint256(keccak256("Approval(address,address,uint256)"));
+        log.topic1 = uint256(uint160(RECIPIENT));
+        log.topic2 = 0x3456;
+        _react(child, log);
+        log.logIndex++;
+        log.data = abi.encode(threshold);
+        _react(child, log);
+        require(child.requestedCount() == 0);
+
+        log.logIndex++;
+        log.data = abi.encode(threshold + 1);
+        _react(child, log);
+        require(child.requestedCount() == 1);
+        IOmniSystem.CallbackConfig memory request = system.lastRequest();
+        require(request.chainId == BASE && request.recipient == address(executor));
+        VM.chainId(BASE);
+        VM.recordLogs();
+        LocalCallbackProxy(payable(PROXY)).deliver(executor, request.payload, address(child));
+        Vm.Log[] memory logs = VM.getRecordedLogs();
+        bytes32 id = _executionId(child, log);
+        require(logs.length == 2 && logs[0].emitter == address(executor));
+        require(logs[0].topics[0] == keccak256("Alert(bytes32,uint32,bytes32,uint8,bytes32)"));
+        require(logs[0].topics[1] == id && logs[0].topics[2] == bytes32(uint256(1)));
+        (bytes32 message, uint8 kind, bytes32 amount) = abi.decode(logs[0].data, (bytes32, uint8, bytes32));
+        require(message == bytes32("Large token approval") && kind == AMOUNT && uint256(amount) == threshold + 1);
+        require(executor.processed(id));
     }
 
     function testEventDataVariableAndArithmeticPreserveTokenUnitsAndPorts() external {

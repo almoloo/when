@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
+import {SmokeToken} from "../script/SmokeToken.sol";
 import {IOmniSystem} from "../src/omni/IOmniSystem.sol";
 import {ActionExecutor} from "../src/workflow/ActionExecutor.sol";
+import {ExactToken} from "../src/workflow/ExactToken.sol";
 import {Workflow} from "../src/workflow/Workflow.sol";
 import {WorkflowConfig} from "../src/workflow/WorkflowConfig.sol";
 import {WorkflowFactory} from "../src/workflow/WorkflowFactory.sol";
@@ -69,6 +71,86 @@ contract WorkflowScheduleTest is WorkflowRuntimeTestBase {
         _checkStride(10, uint256(keccak256("Cron10(uint256)")));
         _checkStride(100, uint256(keccak256("Cron100(uint256)")));
         _checkStride(1000, uint256(keccak256("Cron1000(uint256)")));
+    }
+
+    function testRecurringPaymentSkipsMissedIntervalsAndHonorsPrefundingAndBudget() external {
+        uint256 signature = uint256(keccak256("Cron10(uint256)"));
+        VM.chainId(BASE);
+        SmokeToken token = new SmokeToken();
+        VM.etch(PROXY, address(new LocalCallbackProxy()).code);
+        LocalCallbackProxy proxy = LocalCallbackProxy(payable(PROXY));
+
+        WorkflowV1.Config memory config = _recurringPayment(address(token));
+        VM.chainId(LASNA);
+        Workflow child = _create(config);
+        VM.chainId(BASE);
+        ActionExecutor executor =
+            new ActionExecutor(address(this), address(child), child.configHash(), false, config.policies, address(0));
+        require(token.transfer(address(executor), 2));
+        VM.chainId(LASNA);
+        child.activate(address(executor));
+
+        VM.warp(START - 1);
+        _react(child, _tick(signature, 9_523_000));
+        require(child.requestedCount() == 0);
+
+        VM.warp(START);
+        IOmniSystem.LogRecord memory firstTick = _tick(signature, 9_523_010);
+        _react(child, firstTick);
+        require(child.requestedCount() == 1);
+        IOmniSystem.CallbackConfig memory request = system.lastRequest();
+        require(request.chainId == BASE && request.recipient == address(executor));
+        VM.chainId(BASE);
+        proxy.deliver(executor, request.payload, address(child));
+        require(token.balanceOf(RECIPIENT) == 2 && executor.processed(_scheduleExecutionId(child, firstTick)));
+
+        VM.chainId(LASNA);
+        VM.warp(START + 3 * INTERVAL + 7);
+        IOmniSystem.LogRecord memory secondTick = _tick(signature, 9_523_020);
+        _react(child, secondTick);
+        require(child.requestedCount() == 2);
+        request = system.lastRequest();
+        VM.warp(START + 4 * INTERVAL - 1);
+        _react(child, _tick(signature, 9_523_030));
+        require(child.requestedCount() == 2); // The next tick does not backfill the missed intervals.
+
+        bytes32 secondId = _scheduleExecutionId(child, secondTick);
+        VM.chainId(BASE);
+        VM.expectRevert(ExactToken.TokenCallFailed.selector);
+        proxy.deliver(executor, request.payload, address(child));
+        require(!executor.processed(secondId) && token.balanceOf(RECIPIENT) == 2 && executor.remainingBudget(0) == 2);
+        require(token.transfer(address(executor), 4));
+        proxy.deliver(executor, request.payload, address(child));
+        require(executor.processed(secondId) && token.balanceOf(RECIPIENT) == 4 && executor.remainingBudget(0) == 0);
+
+        VM.chainId(LASNA);
+        VM.warp(START + 4 * INTERVAL);
+        IOmniSystem.LogRecord memory thirdTick = _tick(signature, 9_523_040);
+        _react(child, thirdTick);
+        require(child.requestedCount() == 3);
+        request = system.lastRequest();
+        VM.chainId(BASE);
+        VM.expectRevert(ActionExecutor.BudgetExceeded.selector);
+        proxy.deliver(executor, request.payload, address(child));
+        require(!executor.processed(_scheduleExecutionId(child, thirdTick)));
+        require(token.balanceOf(RECIPIENT) == 4 && token.balanceOf(address(executor)) == 2);
+    }
+
+    function _recurringPayment(address token) private pure returns (WorkflowV1.Config memory config) {
+        config = _schedule(10, false, false);
+        WorkflowV1.Instruction memory trigger = config.instructions[0];
+        config.destinationChainId = uint64(BASE);
+        config.policies = new WorkflowV1.Policy[](1);
+        config.policies[0] = WorkflowV1.Policy(1, 2, token, 6, RECIPIENT, 2, 4);
+        config.instructions = new WorkflowV1.Instruction[](2);
+        config.instructions[0] = trigger;
+        bytes32[] memory args = new bytes32[](7);
+        args[2] = bytes32(uint256(7)); // Token amount literal with Base Sepolia asset identity.
+        args[3] = bytes32(uint256(2));
+        args[4] = bytes32(BASE);
+        args[5] = bytes32(uint256(uint160(token)));
+        args[6] = bytes32(uint256(6));
+        config.instructions[1] = WorkflowV1.Instruction(2, WorkflowV1.TRANSFER, args);
     }
 
     function testLocalTerminalPauseEndsWithoutAnExecutorOrCallback() external {

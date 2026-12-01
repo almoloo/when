@@ -1,6 +1,6 @@
 # Handoff — When
 
-Last updated December 1, 2026. P0 through T1 are complete. Q1 is in progress.
+Last updated December 2, 2026. P0 through T1 and T2 are complete. Q1.5 remains open.
 
 ## Resume here
 
@@ -9,6 +9,70 @@ FIX-01 and FIX-02 are complete. Q1.5 remains open.
 1. Read root `AGENTS.md` and the Q1 spec in `context/current-feature.md`.
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`.
 3. Resume at Q1.5. Confirm demo hosting, public access and the DoraHacks deadline. Obtain explicit authorization before uploading the video or submitting the entry.
+
+## December 1 — T2 template gallery specification
+
+- Drafted T2 for owner review in `context/current-feature.md`. The plan covers Approval Watchdog, Automatic Donation, Recurring Payment, Revenue Splitter and One-Time Reward, with one build step per recipe and a final gallery regression step.
+- Workflow V1 requires Transfer amounts to carry the spending policy’s token identity. Custom event uint fields cannot supply that type. The proposed One-Time Reward uses the first matching event as its trigger and a fixed token payout.
+- The owner reviewed the spec and authorized T2.1 before Q1.5. The owner will handle publication and submission at the end.
+
+## December 1 — T2.1 implementation review
+
+- On `codex/t2-template-gallery` from `1f7350d`, added the Approval Watchdog recipe and its deployment codec tests, switched the builder gallery to a separate catalog, and added a local Foundry case for the threshold and destination alert. The landing uses its existing list of three templates.
+- Lint, typecheck, diff and formatting checks passed. `pnpm test` passed 126 Vitest and 78 Foundry tests, with 13 optional fork cases skipped. The normal Turbopack build failed because the CSS worker could not bind a local port, including on the escalated retry. The Webpack production build passed with the existing dependency warning.
+- Headless Chromium checked the Webpack production output with loader-generated Tailwind CSS applied in the browser fixture. At 1280 and 390 px the landing showed the original three templates and the signed-out gallery opened the Watchdog preview with its full block sequence. At 390 px Use Template opened the named draft with the Token Approval trigger. Screenshots are `/tmp/when-t21-watchdog-1280.png` and `/tmp/when-t21-watchdog-390.png`.
+- The owner approved T2.1 and asked to proceed without a checkpoint commit.
+
+## December 1 — T2.2 implementation review
+
+- On `codex/t2-template-gallery` added Automatic Donation and registered it as the fifth builder template. It uses a Base Sepolia receipt threshold, percentage calculation, fixed recipient and bounded allowance policy. No runtime contract changes.
+- Lint, typecheck, diff and formatting checks passed. The suite passed 128 Vitest and 80 Foundry tests, with 13 optional fork cases skipped. The donation fixture verified the minimum boundary, exact base-unit rounding, a skipped zero donation, and no movement on insufficient allowance or an exceeded cap. The default Turbopack build reproduced the previously recorded CSS worker port restriction. The Webpack production build passed with the existing dependency warning.
+- Headless Chromium checked the Webpack production output with loader-generated Tailwind CSS applied in the browser fixture. At 1280 and 390 px the landing showed the original three templates and the signed-out gallery opened the full donation preview. At 390 px Use Template opened the named draft with its Token Received trigger. Screenshots are `/tmp/when-t22-donation-1280.png` and `/tmp/when-t22-donation-390.png`.
+- The owner approved T2.2 and asked to proceed without a checkpoint commit.
+
+## December 1 — T2.3 implementation review
+
+- On `codex/t2-template-gallery` added Recurring Payment and registered it as the sixth builder template. It uses Lasna Cron checks and a fixed, prefunded Base Sepolia token payment. Preview copy covers schedule parameters, the missed-interval behavior, caps and fee funding.
+- Deployment encoding and round trip passed for a filled fixture. The local execution fixture completed two scheduled transfers, skipped an early tick and missed intervals, and showed that insufficient funding and exhausted budget block the payout after Lasna accepts the request. Retrying the underfunded delivery was driven by the local fixture. No live delivery or automatic retry was verified.
+- Lint, typecheck, diff and formatting checks passed. `pnpm test` passed 133 Vitest and 81 Foundry tests, with 13 optional fork cases skipped. The default build hit the already documented CSS worker port restriction. The Webpack production build passed with the existing dependency warning.
+- Headless Chromium checked the Webpack production output with loader-generated Tailwind CSS applied in the browser fixture. At 1280 and 390 px the landing showed the original three templates and the signed-out gallery opened the full recurring payment preview. At 390 px Use Template opened the named draft with its Scheduled Trigger. Screenshots are `/tmp/when-t23-recurring-1280.png` and `/tmp/when-t23-recurring-390.png`.
+- The owner approved T2.3 and asked to proceed without a checkpoint commit.
+
+## December 1 — T2.4 implementation review
+
+- On `codex/t2-template-gallery` added Revenue Splitter as the seventh builder template after the focused checks passed. It watches a Base Sepolia receipt, calculates the first share and sends the remainder to the second fixed recipient. Both bounded allowance policies use the receipt token. There are no runtime contract changes.
+- The filled draft round-tripped through deployment encoding, both transfer blocks used their intended policy, and a mismatched asset in either policy blocked compilation. The Foundry fixture split seven base units into three and four, skipped a zero share on either side, and verified that failed shares leave both recipient balances, the owner’s balance, the allowance and both budgets intact.
+- Lint, typecheck, diff and formatting checks passed. `pnpm test` passed 135 Vitest and 83 Foundry tests, with 13 optional fork cases skipped. The default build hit the already documented CSS worker port restriction. The Webpack production build passed with the existing dependency warning.
+- Headless Chromium checked the Webpack production output with loader-generated Tailwind CSS applied in the browser fixture. At 1280 and 390 px the landing showed the original three templates and the signed-out gallery opened the splitter preview with both transfers. At 390 px Use Template opened the named draft with its Token Received trigger. Screenshots are `/tmp/when-t24-splitter-1280.png` and `/tmp/when-t24-splitter-390.png`.
+- The owner approved T2.4 and asked to proceed without a checkpoint commit.
+
+## December 1 — T2.5 implementation review
+
+- On `codex/t2-template-gallery` added One-Time Reward as the eighth builder template. It uses a Base Sepolia contract event, fixed prefunded payout and terminal Pause Automation. Setup requires a positive amount and explains that ending the Lasna workflow is separate from success at the destination.
+- The filled draft round-tripped through deployment encoding. App validation rejected a dynamic event signature and a zero literal payout. In Foundry, the event filter ignored the wrong indexed account and malformed data. One valid event ended and unsubscribed the workflow. Underfunding left the reward and budget intact, and a fixture-driven retry paid once. Duplicate delivery and a different execution ID were both rejected. A raw zero-value V1 config ended without requesting a payout. No generic validation or runtime behavior changed.
+- `pnpm test` passed 139 Vitest and 85 Foundry tests, with 13 optional fork cases skipped. Lint, typecheck, diff and formatting checks passed. The default build hit the already documented CSS worker port restriction. The Webpack production build passed with the existing dependency warning.
+- Headless Chromium checked the Webpack production output with loader-generated Tailwind CSS applied in the browser fixture. At 1280 and 390 px the landing showed the original three templates and the signed-out gallery opened the full reward preview. At 390 px Use Template opened the named draft with its Contract Event trigger. Screenshots are `/tmp/when-t25-reward-1280.png` and `/tmp/when-t25-reward-390.png`.
+- The owner approved T2.5 and asked to proceed without a checkpoint commit.
+
+## December 2 — T2.6 implementation review
+
+- On `codex/t2-template-gallery` updated the README template list and setup notes for all eight recipes, including fee funding and missed intervals, atomic splits, and the difference between ending a workflow and receiving its payout. The landing still features the original three.
+- Headless Chromium exercised all eight signed-out previews at widths of 1280 and 390 px against Webpack production output with loader-generated Tailwind CSS applied in the fixture. The test verified ordered blocks, scrolling, a reachable Use Template button, keyboard focus, Escape dismissal, returned focus, and no drafts after dismissal. It created two distinct drafts for each of the five new templates, verified incomplete setup in the editor preview, and checked that edits persisted on reopen and reload while the second clone kept its original name. Ten unique drafts remained. The browser fixture is `/tmp/when-t26-browser.mjs`, and screenshots are `/tmp/when-t26-splitter-1280.png` and `/tmp/when-t26-splitter-390.png`.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `git diff --check` passed. The suite passed 139 Vitest and 85 Foundry tests, with 13 optional fork cases skipped. The default `pnpm build` reproduced the local Turbopack CSS worker port restriction. `pnpm exec next build --webpack` passed with the existing dependency warning. No live recipe smoke was authorized or run.
+- The owner advanced T2.6 to audit. No commit or merge.
+
+## December 2 — T2 audit fixes
+
+- The read-only audit found a gap in the Automatic Donation template test and a stale One-Time Reward sequence in the overview. The owner authorized both fixes.
+- The donation test now asserts the decoded deployment instructions for the inclusive minimum, conditional percentage and allowance-backed transfer. The overview documents the fixed prefunded reward followed by terminal pause. Application and contract code did not change.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `git diff --check` passed. The suite passed 139 Vitest and 85 Foundry tests, with 13 optional fork cases skipped. The prior Webpack build and browser evidence still cover the same application code. The default Turbopack build remains unverified for the previously recorded local port restriction.
+- The owner approved completion, merge and push after reviewing the fixes.
+
+## December 2 — T2 completion
+
+- The builder gallery includes eight templates. To try the additions, run `pnpm dev`, open `/app`, preview one of the five new recipes, and select **Use Template**.
+- Final validation passed lint, the Webpack production build, artifact parity and 139 Vitest plus 85 Foundry tests. Thirteen optional fork cases were skipped. The default Turbopack build still could not bind a CSS worker port in the agent environment. The existing GitHub Actions workflow runs the default build on pushes to `main`.
+- The owner will handle Q1.5 publication and submission. No new live testnet transactions were sent for T2.
 
 ## December 1 — FIX-01 specification
 

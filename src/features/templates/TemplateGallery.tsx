@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import { createDraft } from "@/lib/storage/drafts";
-import { priorityTemplates } from "./priority-templates";
+import { templateCatalog } from "./template-catalog";
 
 export function TemplateGallery() {
   const router = useRouter();
@@ -12,7 +12,7 @@ export function TemplateGallery() {
   const previewBody = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const creating = useRef(false);
-  const [template, setTemplate] = useState<(typeof priorityTemplates)[number]>(priorityTemplates[0]);
+  const [template, setTemplate] = useState<(typeof templateCatalog)[number]>(templateCatalog[0]);
   const [status, setStatus] = useState<"idle" | "creating" | "failed">("idle");
 
   async function useTemplate() {
@@ -33,7 +33,7 @@ export function TemplateGallery() {
     <section aria-labelledby="templates-title" className="space-y-3">
       <h2 id="templates-title" className="text-xl font-semibold tracking-tight">Templates</h2>
       <div className="grid gap-3 md:grid-cols-3">
-        {priorityTemplates.map((item) => (
+        {templateCatalog.map((item) => (
           <article key={item.id} className="space-y-3 rounded-xl border border-foreground/15 p-4">
             <h3 className="font-semibold">{item.title}</h3>
             <p className="text-sm text-foreground/70">{item.summary}</p>

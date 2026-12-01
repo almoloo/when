@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
+import {SmokeToken} from "../script/SmokeToken.sol";
 import {IOmniSystem} from "../src/omni/IOmniSystem.sol";
+import {ActionExecutor} from "../src/workflow/ActionExecutor.sol";
+import {ExactToken} from "../src/workflow/ExactToken.sol";
 import {Workflow} from "../src/workflow/Workflow.sol";
 import {WorkflowConfig} from "../src/workflow/WorkflowConfig.sol";
 import {WorkflowFactory} from "../src/workflow/WorkflowFactory.sol";
 import {IActionExecutorV1, WorkflowV1} from "../src/workflow/WorkflowV1.sol";
+import {LocalCallbackProxy} from "./ActionExecutor.t.sol";
 import {LocalSystem} from "./OmniSpike.t.sol";
 import {WorkflowRuntimeTestBase} from "./WorkflowRuntime.t.sol";
 
 contract WorkflowEventTest is WorkflowRuntimeTestBase {
     uint256 private constant APPROVAL = uint256(keccak256("Approval(address,address,uint256)"));
+    uint256 private constant REWARD_ELIGIBLE = uint256(keccak256("RewardEligible(address,uint256)"));
     uint256 private constant CUSTOM =
         uint256(keccak256("Custom(uint256,address,bool,bool,bytes32,address,bytes32,uint256)"));
     address private constant EMITTER = address(0x1234);
@@ -71,6 +76,101 @@ contract WorkflowEventTest is WorkflowRuntimeTestBase {
         _checkCustomPorts(config, log, [uint256(1), 2, 3, 3], [uint256(7), ACCOUNT, 0, 1]);
         config.instructions = _alerts(config.instructions[0], 4, 4);
         _checkCustomPorts(config, log, [uint256(4), 2, 4, 1], [IGNORE, SPENDER, uint256(bytes32("text")), 9]);
+    }
+
+    function testOneTimeRewardEndsOnRequestAndPaysAtMostOnce() external {
+        VM.chainId(BASE);
+        SmokeToken token = new SmokeToken();
+        VM.etch(PROXY, address(new LocalCallbackProxy()).code);
+        LocalCallbackProxy proxy = LocalCallbackProxy(payable(PROXY));
+        WorkflowV1.Config memory config = _oneTimeReward(address(token), 2);
+
+        VM.chainId(LASNA);
+        Workflow child = Workflow(payable(factory.create(abi.encode(config))));
+        VM.chainId(BASE);
+        ActionExecutor executor =
+            new ActionExecutor(address(this), address(child), child.configHash(), true, config.policies, address(0));
+        require(token.transfer(address(executor), 1)); // Underfund the fixed payout by one unit.
+        VM.chainId(LASNA);
+        child.activate(address(executor));
+        _expectFilter(child, REWARD_ELIGIBLE, ACCOUNT, IGNORE, IGNORE);
+
+        IOmniSystem.LogRecord memory log = _log(REWARD_ELIGIBLE, 2, SPENDER, 0, 0, abi.encode(uint256(99)));
+        _ignore(child, log);
+        log.topic1 = ACCOUNT;
+        log.data = hex"01"; // Matching topics with an invalid static field layout.
+        _ignore(child, log);
+        require(child.status() == WorkflowV1.Status.Active);
+
+        log.data = abi.encode(uint256(99));
+        VM.prank(SYSTEM);
+        child.react(log);
+        require(child.requestedCount() == 1 && child.status() == WorkflowV1.Status.Ended);
+        require(system.subscription(address(child)) == 0);
+        IOmniSystem.CallbackConfig memory request = system.lastRequest();
+        require(request.chainId == BASE && request.recipient == address(executor));
+        bytes32 id = _executionId(child, log);
+        log.logIndex++;
+        VM.prank(SYSTEM);
+        child.react(log);
+        require(child.requestedCount() == 1);
+        bytes32 secondId = _executionId(child, log);
+
+        VM.chainId(BASE);
+        VM.expectRevert(ExactToken.TokenCallFailed.selector);
+        proxy.deliver(executor, request.payload, address(child));
+        require(token.balanceOf(address(executor)) == 1 && token.balanceOf(RECIPIENT) == 0);
+        require(!executor.processed(id) && executor.remainingBudget(0) == 2);
+
+        require(token.transfer(address(executor), 3));
+        proxy.deliver(executor, request.payload, address(child));
+        require(executor.processed(id) && token.balanceOf(RECIPIENT) == 2 && executor.remainingBudget(0) == 0);
+        VM.expectRevert(ActionExecutor.DuplicateExecution.selector);
+        proxy.deliver(executor, request.payload, address(child));
+
+        WorkflowV1.Action[] memory actions = new WorkflowV1.Action[](1);
+        actions[0] = WorkflowV1.Action(WorkflowV1.TRANSFER, 0, 2, 0, 0, 0, 0);
+        bytes memory second =
+            abi.encodeCall(IActionExecutorV1.execute, (address(0), secondId, child.configHash(), true, actions));
+        VM.expectRevert(ActionExecutor.OneShotConsumed.selector);
+        proxy.deliver(executor, second, address(child));
+        require(!executor.processed(secondId) && token.balanceOf(RECIPIENT) == 2);
+        require(token.balanceOf(address(executor)) == 2);
+    }
+
+    function testOneTimeRewardZeroAmountEndsWithoutRequestInRawV1() external {
+        Workflow child = _activate(_oneTimeReward(address(0x5678), 0));
+        IOmniSystem.LogRecord memory log = _log(REWARD_ELIGIBLE, 2, ACCOUNT, 0, 0, abi.encode(uint256(99)));
+        _ignore(child, log);
+        require(child.status() == WorkflowV1.Status.Ended && system.subscription(address(child)) == 0);
+        require(system.requester() == address(0));
+    }
+
+    function _oneTimeReward(address token, uint256 payout) private pure returns (WorkflowV1.Config memory config) {
+        config.version = WorkflowV1.VERSION;
+        config.destinationChainId = uint64(BASE);
+        config.policies = new WorkflowV1.Policy[](1);
+        config.policies[0] = WorkflowV1.Policy(1, 2, token, 6, RECIPIENT, 2, 2);
+        config.instructions = new WorkflowV1.Instruction[](3);
+
+        bytes32[] memory trigger = new bytes32[](9);
+        trigger[0] = bytes32(BASE);
+        trigger[1] = bytes32(uint256(uint160(EMITTER)));
+        trigger[2] = bytes32(REWARD_ELIGIBLE);
+        trigger[3] = bytes32(uint256(1)); // Match the first indexed field.
+        trigger[4] = bytes32(ACCOUNT);
+        trigger[7] = bytes32(uint256(18)); // Indexed address.
+        trigger[8] = bytes32(uint256(1)); // Non-indexed uint256.
+        config.instructions[0] = WorkflowV1.Instruction(1, WorkflowV1.CONTRACT_EVENT, trigger);
+
+        bytes32[] memory transfer = new bytes32[](7);
+        transfer[2] = bytes32(uint256(7)); // Literal token amount.
+        transfer[3] = bytes32(payout);
+        transfer[4] = bytes32(BASE);
+        transfer[5] = bytes32(uint256(uint160(token)));
+        transfer[6] = bytes32(uint256(6));
+        config.instructions[1] = WorkflowV1.Instruction(2, WorkflowV1.TRANSFER, transfer);
+        config.instructions[2] = WorkflowV1.Instruction(3, WorkflowV1.PAUSE, new bytes32[](0));
     }
 
     function testContractEventRejectsWrongSourceTopicsAndMalformedWords() external {
