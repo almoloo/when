@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, Repeat } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActivationReviewPreview, AutomaticSavingsPreview, TriggerPickerPreview } from "@/components/landing/HowItWorksPreviews";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
@@ -107,6 +107,35 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <footer className="border-t border-border bg-background text-sm">
+        <div className="mx-auto flex min-h-20 max-w-7xl flex-col items-center justify-center gap-2 px-4 py-5 sm:flex-row-reverse sm:justify-between sm:py-4 md:px-6">
+          <a
+            href="https://github.com/almoloo/when"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="When on GitHub (opens in a new tab)"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-[18px]">
+              <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.09c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1.01 1.73 2.64 1.23 3.28.94.1-.73.39-1.23.71-1.51-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.16a10.8 10.8 0 0 1 5.64 0c2.15-1.46 3.1-1.16 3.1-1.16.61 1.55.23 2.7.11 2.98.72.79 1.16 1.8 1.16 3.03 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z" />
+            </svg>
+            GitHub
+            <ArrowUpRight aria-hidden="true" className="-ml-1 size-3" />
+          </a>
+          <p className="flex min-h-11 flex-wrap items-center justify-center gap-x-1 text-muted-foreground sm:justify-start">
+            Developed by
+            <a
+              href="https://github.com/almoloo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="almoloo on GitHub (opens in a new tab)"
+              className="inline-flex min-h-11 min-w-11 items-center rounded-sm font-medium text-foreground transition-colors duration-150 ease-out hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-reduce:transition-none"
+            >
+              almoloo
+            </a>
+          </p>
+        </div>
+      </footer>
     </>
   );
 }

@@ -10,6 +10,34 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task FTR1 — Homepage footer
+
+- **Status** Completed; verification limits recorded below.
+- **Owner / base** Codex after approval, from `main`.
+- **Design reference** [Supplied footer handoff and layout schematics](../../../Downloads/when-footer-design.md) and [When design system](design-system.md). This is an original design specified by the supplied schematic and measurements.
+
+### Goal and scope
+
+Add a minimal semantic footer immediately after the homepage CTA. Show “Developed by” with only `almoloo` linked to `https://github.com/almoloo`, and link GitHub to the owner-confirmed repository `https://github.com/almoloo/when`. Keep the existing CTA, other sections, shared theme and navigation unchanged.
+
+### Build loop
+
+After review, use `$implement` in small steps and read the installed Next.js guidance before editing. Review the rendered result and record evidence before `$audit`.
+
+- [x] **FTR1.1 — Footer and links.** Added the homepage-only semantic footer and owner-confirmed links with GitHub-first DOM order and desktop row reversal. The installed Lucide version does not export a GitHub mark, so a decorative inline SVG replaces that icon; the external arrow is Lucide.
+- [x] **FTR1.2 — Acceptance evidence.** Inspected desktop and 320px screenshots, confirmed no overflow at either width, correct ordering, 44px-high links, author keyboard focus, link destinations and decorative icon semantics. Rendered text colors against the background calculate to 7.76:1 muted and 19.06:1 foreground; hover and focus token contrast is 7.31:1. Actual 200% zoom, reduced-motion emulation, repository link focus and saved screenshots were not verified; screenshots were inspected in the browser. Reduced-motion CSS and matching focus styles are present.
+- [x] **FTR1.3 — Validation.** `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` passed; 152 Vitest and 85 Foundry tests passed, with 13 optional fork tests skipped. Typecheck and build ran sequentially. `git diff --check` passed.
+
+**Audit:** Reviewed the current feature against `main` merge base `8492edcc47a611c113467ce300f20a671a35850f`, including the homepage, theme tokens, design system, spec and verification evidence. No actionable findings. The browser verification limits above remain.
+
+### Files, interfaces and data
+
+Mount in `src/app/page.tsx`, with a small component in `src/components/layout/` if helpful. Use existing Geist Sans, `border`, `background`, `foreground`, `muted-foreground`, `primary-hover` and focus tokens. Keep desktop minimum height 80px, 16px/24px gutters, 14px type, and 20px mobile / 16px desktop vertical padding. There is no state, storage, API, contract or dependency change.
+
+### Scope and notes
+
+No additional navigation, branding, social links, wallet controls or copyright. Honor reduced motion and preserve natural keyboard order, visible focus, adequate contrast and practical 44px targets. The current owner preference waives 200% zoom and reduced-motion *verification*, but the supplied footer checklist explicitly requests zoom verification for this task, so attempt it. Do not commit or merge without explicit authorization.
+
 ## Task CTA1 — Closing homepage CTA redesign
 
 - **Status** Completed with owner-accepted verification limits.
@@ -490,3 +518,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **T3 — Homepage featured templates redesign** - Show source-derived compact workflows and remove the homepage FAQ (Completed).
 
 - **CTA1 — Closing homepage CTA redesign** - Centered invitation to the guest builder with violet lighting and decorative workflow fragments (Completed).
+
+- **FTR1 — Homepage footer** - Minimal attribution and owner-confirmed project repository link (Completed).

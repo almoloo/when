@@ -2,6 +2,13 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — FTR1 footer specification
+
+- Owner authorized `$complete`, merge and push after reviewing the recorded verification limits. FTR1 is complete; see the task evidence in `current-feature.md`. Preserve the existing task board and Q1.5 submission handoff.
+- Owner supplied both GitHub destinations and directed continuation through review. FTR1 is implemented and audited on `feature/homepage-footer`; no actionable findings. Desktop and 320px screenshots inspected; no overflow, correct order, 44px-high targets and author keyboard focus observed. Text and focus token contrast calculated above AA thresholds. Actual 200% zoom, reduced-motion emulation, repository link focus and saved screenshot artifacts remain unverified. `pnpm lint`, `pnpm typecheck`, `pnpm test` (152 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build` and `git diff --check` passed. GitHub icon uses a decorative inline SVG because the installed Lucide package lacks its brand icon. Ready for `$complete`; no commit or merge made.
+- FTR1.1 is implemented on `feature/homepage-footer` and awaits review. The homepage-only footer shows the verified author profile; the repository link remains omitted because public availability is unverified. Desktop dev preview and accessibility tree showed the attribution and link. `pnpm lint` and `pnpm test` passed (152 Vitest, 85 Foundry, 13 optional fork skips). `pnpm build` remained at production compilation without further output and was interrupted; its gate is unverified. Mobile, focus, contrast and remaining acceptance checks are pending. No commit was made.
+- Drafted FTR1 for review on `main`; no implementation or validation commands run. The supplied schematic defines the original footer design. The author profile is publicly accessible; the Git remote points to `almoloo/when`, but public repository availability could not be verified. Omit the project link until verified, as the handoff directs. Next: review the spec, then implement and validate the approved work. No commit, merge or deployment made.
+
 ## December 3 — CTA1 completion
 
 - Owner authorized the work commit, merge and push. The closing CTA is implemented and audited with no actionable findings. The owner-run Turbopack build, lint, typecheck and tests passed; the production guest route and responsive previews were checked. Desktop and mobile screenshots were inspected in the browser but are not stored as files. The owner waived actual 200% zoom and reduced-motion checks for this and future features.
