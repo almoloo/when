@@ -10,6 +10,34 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task T3 — Homepage featured templates redesign
+
+- **Status** Completed with owner-accepted verification gaps.
+- **Owner / base** Codex after approval, from `main`.
+- **Related work** Revises the featured cards within completed T1b. HOW1 and HERO1 remain separate. Existing product architecture and catalog scope cover this revision.
+- **Design reference** [Owner-supplied design brief and desktop schematic](../../../Downloads/when-template-section-design.md), especially sections 4–12 and 15, interpreted through the [When design system](design-system.md).
+
+### Goal and scope
+
+Show three real, configurable starting points in a curated template library on `/`. Keep its divider, gutters and `landing-templates` heading ID. The section follows How it works and leads into the existing closing CTA. Remove the homepage FAQ and its private copy as directly requested. That removal supersedes the attached brief's FAQ placement and preservation instructions. On approval, remove only `FAQ and CTA` in the landing route description in [project overview](project-overview.md), replacing it with `and CTA` and adjusting the list punctuation.
+
+Change `src/app/page.tsx` and, if useful, add a section-local server component and CSS module under `src/components/landing/`. Preserve header, hero, How it works, closing CTA, shared theme, gallery and template definitions. No dependencies, client state, API, schema, persistence, wallet or contract changes.
+
+### Decisions for approval
+
+- Use the exact proposed section heading, eyebrow, supporting copy, card summaries, category labels and footer notes from brief §4. Use **Customize your flow before activation** and **No wallet needed to explore**, which describe the guest experience without implying every template parameter is editable.
+- Use the shared outline `Button` composed with a Next.js link to `/app#templates-title`. The current shared UI folder exposes Button. Compose cards, labels and separators locally with semantic tokens. Use the existing Lucide outlined icon family.
+- Read titles and order from `priorityTemplates`. Key any section-only summaries and category metadata by stable template ID. Resolve networks from the actual drafts via the chain registry. Keep both names for the cross-chain route, visible Testnet labels and the approved caveats.
+- Derive the compact preview from real draft nodes and `blockCatalog`. The shared renderer has full preview mode, so use a section-local thumbnail projection for the three-block design. View models stay private to the section.
+- Savings shows Token Received → Calculate → Deposit to Vault, marking the omitted Get Event Data and the direct final connection. Monitor shows Token Sent → Compare Values → Create Alert. Payment shows Token Received → Compare Values → Transfer Token. Mark omitted steps and explicitly label the monitor and payment actions as conditional. Show no invented values or execution state.
+
+### Build and verification
+
+- [x] **Shell and FAQ removal.** Read the relevant installed Next.js guide first. Put the approved heading and outline CTA above the three cards, with a violet period and CTA on the right at desktop. Remove the homepage FAQ markup and unused copy. Verify section placement, anchor and guest gallery navigation.
+- [x] **Cards and previews.** Build the brief's three zones: category icon and description, subtle dotted inset with three readable blocks, and network footer. Use green, violet and blue card accents respectively and preserve independent block category colors. Keep cards noninteractive, align insets and footers on desktop, and allow content to grow. Verify real labels, omission markers, conditional notes, full network names and footer caveats against the templates.
+- [x] **Visual and browser review (owner accepted gaps).** Follow the sizing and typography targets in brief §6. Check one column below 1024px and three at sufficient desktop width. Inspect 320, 375, 640, 768, 1024, 1280 and 1440px and actual 200% zoom. Verify no overflow or clipping, readable contrast, logical reading order, visible focus, meaningful preview labels and reduced motion. Capture desktop and mobile screenshots. Exercise signed-out CTA, gallery preview, dismissal and local draft creation, and review existing save-error behavior.
+- [x] **Repository checks and audit (owner accepted gaps).** Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`, keeping type generation and build sequential. Audit the scoped diff against all brief §15 acceptance criteria with the approved FAQ exception. Record actual results, screenshots, deviations and verification gaps in the handoff. Follow project approval gates for completion, commit and merge.
+
 ## Task HOW1 — Homepage “How it works” redesign
 
 - **Status** Completed with owner-accepted verification gaps.
@@ -428,3 +456,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **FIX-04 — Align page content with the header** - Match outer page containers to the shared header width and gutters (Completed).
 
 - **HOW1 — Homepage “How it works” redesign** - Three static Automatic Savings previews with responsive layout and accessible product copy (Completed).
+
+- **T3 — Homepage featured templates redesign** - Show source-derived compact workflows and remove the homepage FAQ (Completed).

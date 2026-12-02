@@ -6,27 +6,12 @@ import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import previewStyles from "@/components/landing/HowItWorksPreviews.module.css";
 import { siteConfig } from "@/config/site";
 import { largeTransactionMonitor } from "@/features/templates/large-transaction-monitor";
-import { priorityTemplates } from "@/features/templates/priority-templates";
+import { FeaturedTemplates } from "@/components/landing/FeaturedTemplates";
 
 const workflowSteps = [
   { category: "THE TRIGGER", title: "Start with a when.", detail: "Choose an event or schedule that tells your flow when to begin." },
   { category: "THE FLOW", title: "Decide what happens.", detail: "Connect blocks to check conditions, work with values, and take action." },
   { category: "THE ACTIVATION", title: "Make it happen.", detail: "Connect your wallet, review funding and permissions, then activate on testnet." },
-] as const;
-
-const faq = [
-  {
-    question: "Do I need a wallet?",
-    answer: "You can browse templates and build drafts without a wallet. Connect one to activate and manage flows on-chain.",
-  },
-  {
-    question: "Can I use mainnet funds?",
-    answer: "When currently runs on testnets only. Use testnet tokens for fees and for any actions that move tokens.",
-  },
-  {
-    question: "What runs after I activate a flow?",
-    answer: "Your flow can react to matching events while your browser is closed. Actions still depend on your conditions, funding, and permissions.",
-  },
 ] as const;
 
 export default function Home() {
@@ -96,31 +81,16 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="landing-templates" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">
-          <h2 id="landing-templates" className="text-3xl font-semibold tracking-tight sm:text-4xl">Start from a template</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-            {priorityTemplates.map(({ id, title, summary }) => (
-              <li key={id} className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/75">{summary}</p>
-              </li>
-            ))}
-          </ul>
-          <Button asChild variant="outline" className="mt-6"><Link href="/app#templates-title">Browse templates <span aria-hidden="true">→</span></Link></Button>
-        </section>
-        <section aria-labelledby="landing-faq" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">
-          <h2 id="landing-faq" className="text-3xl font-semibold tracking-tight sm:text-4xl">FAQ</h2>
-          <div className="mt-6 max-w-2xl divide-y divide-foreground/10 border-y border-foreground/10">
-            {faq.map(({ question, answer }) => (
-              <details key={question}>
-                <summary className="cursor-pointer rounded-sm px-1 py-4 font-medium marker:text-trigger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                  {question}
-                </summary>
-                <p className="px-1 pb-4 text-sm leading-relaxed text-foreground/75">{answer}</p>
-              </details>
-            ))}
+          <div className="flex flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-primary-hover">START WITH AN IDEA</p>
+              <h2 id="landing-templates" className="mt-3 text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">Skip the blank canvas<span className="text-primary-hover">.</span></h2>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">Start with a ready-made flow. Make it work your way.</p>
+            </div>
+            <Button asChild variant="outline" className="min-h-11"><Link href="/app#templates-title">Browse templates <span aria-hidden="true">→</span></Link></Button>
           </div>
+          <FeaturedTemplates />
         </section>
-
         <section aria-labelledby="build-your-flow" className="mt-16 rounded-3xl border border-border bg-accent p-6 sm:mt-24 sm:p-10">
           <h2 id="build-your-flow" className="text-3xl font-semibold tracking-tight sm:text-4xl">Build your first flow</h2>
           <Button asChild className="mt-5"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>

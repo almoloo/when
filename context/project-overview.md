@@ -26,7 +26,7 @@ The organizer's November brief confirms that Set It and Forget It accepts any Re
 
 | Route | Purpose | Access |
 |---|---|---|
-| `/` | Informative, eye-catching landing: hero with reusable workflow visuals, how it works, templates, capabilities, FAQ and CTA | Public |
+| `/` | Informative, eye-catching landing: hero with reusable workflow visuals, how it works, templates, capabilities and CTA | Public |
 | `/app` | Start blank, preview templates, resume local drafts | Public |
 | `/app/[draftId]` | Full visual editor; activation wizard/dialog | Public until signing |
 | `/flows` | My Flows: deployed workflow list, statuses and funding warnings | Prompt wallet connection first; no message signature for reads |

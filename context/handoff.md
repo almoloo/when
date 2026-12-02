@@ -2,6 +2,78 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 2 — T3 completion
+
+- Owner accepted the remaining verification gaps and authorized commit, merge and push. Actual 200% zoom, reduced-motion emulation and a simulated save failure remain unverified. The gallery failure path and reduced-motion override were reviewed in source.
+- The redesign and FAQ removal passed lint, typecheck, the Turbopack production build and tests (152 Vitest, 85 Foundry, 13 fork skips). Styled desktop and mobile captures are at `/private/tmp/when-t3-desktop.jpg` and `/private/tmp/when-t3-mobile.jpg`. The template preview regression test addresses the audit finding.
+- Open `/` and choose Browse templates to try the signed-out gallery journey. Q1.5 submission remains with the owner.
+
+## December 2 — T3 repair review
+
+- Reviewed the audit repair against the three current priority drafts and rendered-card assertions. The test verifies exact trigger and branch structure and checks the corresponding omission and conditional labels in each card. The prior P2 drift finding is addressed; later draft-structure changes will require a deliberate preview/test update.
+- The latest lint, typecheck, 152 Vitest tests, 85 Foundry tests and Turbopack build passed; 13 opt-in fork tests skipped. No application changes were needed in this review pass.
+- The visual checklist stays open for actual 200% zoom and reduced-motion emulation. Gallery save-failure retry was inspected in source but not simulated. The supplied browser tooling did not provide these controls or a usable Firefox window. The user can review the existing screenshots and decide whether to accept these gaps.
+
+## December 2 — T3 audit finding repaired
+
+- Added `FeaturedTemplates.test.tsx` to check the actual priority drafts' trigger, ordered steps and branches against the abbreviated previews, including omission and conditional labels per card. A change to those draft structures now fails the check and prompts the preview to be reviewed. Component imports use relative paths so the existing Vitest setup can load it.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (152 Vitest, 85 Foundry, 13 fork skips) and `pnpm build` passed. The build used access to local worker ports.
+- The previous audit's preview-drift finding is addressed. Actual 200% zoom, reduced-motion emulation and a simulated save failure remain unverified as recorded below. Next: review the repair and decide how to handle these outstanding evidence gaps.
+
+## December 2 — T3 final audit
+
+- Audited the active T3 scope against `main` (merge base `c8db0c0c67089e9b2de235c508605039df0949ba`), including the untracked section component, homepage, shared priority templates, block catalog and gallery. Third-party and generated files were excluded.
+- P2: The abbreviated previews select nodes from drafts but hard-code omission and conditional labels by template identity. If a priority draft's steps or branches change, the preview can silently become inaccurate; there is no focused test guarding this relationship. Add a test against the actual priority drafts or derive these labels from structure before feature closure.
+- Existing verification: lint, typecheck, Turbopack build and tests passed; 13 opt-in fork tests skipped. Styled screenshots and gallery navigation were checked. Actual 200% zoom, reduced-motion emulation and a simulated save failure remain unverified. Next: review the finding, repair and verify it, then finish the open review checks.
+
+## December 2 — T3 remaining verification review
+
+- Reviewed the gallery failure path: a rejected IndexedDB draft write reaches the catch handler, clears the in-flight guard, and presents the existing alert with retry available. This was source inspection, not a simulated failure.
+- Section-local decoration has no animation. The shared CTA uses a reduced-motion transition override. Reduced-motion emulation was not available.
+- A native Firefox zoom attempt failed because the automation session could not find a browser window. Actual 200% zoom remains unverified. The earlier viewport-width checks and screenshots remain valid at normal zoom.
+- No new application changes in this pass. Owner review of these remaining evidence gaps is needed before checking off T3 visual review and closing the feature.
+
+## December 2 — T3 build and contrast follow-up
+
+- `pnpm build` passed with Turbopack outside the sandbox. `pnpm test` passed after the final visual repair: 151 Vitest, 85 Foundry, 13 fork skips. Lint and typecheck passed in the prior repair pass.
+- Checked computed text colors against rendered solid backgrounds. Muted, trigger, data, action and logic text on the darkest block surface measure 6.91:1, 6.51:1, 6.97:1, 9.22:1 and 10.61:1 respectively. The faint preview background gradients were not separately sampled.
+- Actual 200% zoom, reduced-motion emulation and a simulated save failure remain unverified. Section-specific decoration has no animation. Next: review these gaps with the owner before marking the visual and audit checklist complete.
+
+## December 2 — T3 preview alignment follow-up
+
+- Fixed the two reported visual deviations. The development browser showed all three preview panels at the same top coordinate and 280px height, with action, trigger and value token glows respectively. Refreshed desktop and mobile captures at `/private/tmp/when-t3-desktop.jpg` and `/private/tmp/when-t3-mobile.jpg`.
+- The configured CSS loader produced undefined CSS module class names in the development browser. The section now uses local inline background styles and existing utilities, without a new global style. Lint and typecheck passed after the repair. Tests passed immediately before the final presentation-only adjustment (151 Vitest, 85 Foundry, 13 fork skips). Webpack production build passed after it with the existing dependency warning.
+- Actual 200% zoom, detailed contrast, reduced-motion emulation, simulated save failure, and default Turbopack build remain unverified. Next: review the repair and decide how to resolve those verification gaps before completion.
+
+## December 2 — T3 accessibility and audit follow-up
+
+- The styled browser confirmed the Browse templates focus ring and that the section has one interactive element. The accessibility tree exposes ordered blocks, omitted steps, conditional labels and networks. Section-local CSS has no animation. Gallery save-error handling remains present in source; failure was not simulated.
+- Browser zoom shortcuts did not change viewport width or device pixel ratio. Actual 200% zoom, detailed composited contrast and reduced-motion emulation remain unverified. A new default build attempt remained at compilation and was interrupted; the earlier Webpack build passed.
+- Read-only review found that preview top edges differ slightly between cards and the dot glow is shared violet rather than category-specific. Other acceptance checks remain subject to the above evidence gaps. Next: owner review of these deviations and gaps, then complete visual review and final audit.
+
+## December 2 — T3 visual review in progress
+
+- The existing development server on port 3000 produced a styled preview. Browser measurements at 320, 375, 640, 768, 1024, 1280 and 1440px showed document width equal to viewport width and all three cards present. Captured full-page screenshots at `/private/tmp/when-t3-desktop.jpg` and `/private/tmp/when-t3-mobile.jpg`.
+- Browse templates reached the gallery. Automatic Savings preview opened, dismissal restored focus, and Use Template created a local draft and navigated to its editor. This created a local browser draft.
+- Actual 200% zoom, detailed contrast, reduced-motion and focus inspection, save-error behavior and final audit remain open. Next: review the screenshots and finish these checks. Do not mark visual review complete yet.
+
+## December 2 — T3 cards awaiting review
+
+- Added `FeaturedTemplates.tsx` and its local CSS, using the priority templates, actual draft nodes, catalog labels and chain registry. The homepage mounts the new cards. Conditional actions and omitted steps are identified in the accessible content.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (151 Vitest, 85 Foundry, 13 fork skips) and `pnpm exec next build --webpack` passed. Webpack retained the dependency warning. The browser accessibility tree showed all three cards and network labels; the Webpack page did not load Tailwind styling, so visual fidelity and screenshots remain unverified.
+- Next: owner review of cards, then styled responsive, accessibility and navigation checks, screenshots and final audit. Default build remains unverified after the previous stall.
+
+## December 2 — T3 shell awaiting review
+
+- Branch `feature/homepage-template-redesign`. The homepage has the new section heading, supporting text and gallery CTA, and the FAQ has been removed. The overview route description reflects that removal. Existing cards are retained for the next step.
+- `pnpm test` passed 151 Vitest and 85 Foundry tests, with 13 fork tests skipped. `pnpm build` stalled during compilation and was interrupted; `pnpm exec next build --webpack` passed with the existing dependency warning. Browser navigation and screenshots remain unverified.
+- Next: owner review of the shell, then implement the cards and previews. No commit was made.
+
+## December 2 — T3 ready for spec review
+
+- On `main`, drafted T3 in `context/current-feature.md` against the supplied sectional schematic. The direct FAQ removal request controls the scope. The spec records the corresponding proposed overview edit and the more precise customization reassurance.
+- Next: owner review of T3 and proposed copy, then use `$implement` from the first checklist item. Browser screenshots, app validation and audit belong to the implementation pass. No application changes or live actions in this pass.
+
 ## December 2 — HOW1 preview step in progress
 
 - Branch `feature/how-it-works-redesign`. Owner approved the shell, trigger and activation steps. Added the Automatic Savings preview in `src/components/landing/HowItWorksPreviews.tsx` from the actual template sequence and catalog. It awaits owner review. Visual effects, browser and accessibility checks remain.
