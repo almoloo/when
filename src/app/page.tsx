@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import { siteConfig } from "@/config/site";
@@ -27,27 +28,44 @@ const faq = [
 ] as const;
 
 export default function Home() {
+  const taglineParts = siteConfig.tagline.match(/^(When this) (happens,) (do that\.)$/);
+
   return (
     <>
-      <main className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-18 lg:py-24">
-        <section aria-labelledby="landing-title" className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
-          <div className="lg:pt-14">
-            <h1 id="landing-title" className="max-w-[13ch] text-5xl leading-[0.98] font-semibold tracking-[-0.06em] sm:text-7xl">
-              {siteConfig.tagline}
+      <main className="mx-auto w-full max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pb-18 md:pt-10 lg:pb-24 lg:pt-12">
+        <section aria-labelledby="landing-title" className="grid gap-8 lg:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] lg:items-center lg:gap-16">
+          <div className="min-w-0">
+            <p className="mb-5 text-xs font-semibold tracking-widest text-primary-hover">ON-CHAIN AUTOMATION / TESTNET</p>
+            <h1 id="landing-title" className="text-[clamp(2.5rem,10vw,3rem)] leading-[1.08] font-bold tracking-[-0.06em] md:text-[3.5rem] lg:text-[clamp(3.75rem,5.3vw,4.75rem)] lg:leading-[1.04]">
+              {taglineParts ? <>{taglineParts[1]}<br className="hidden lg:block" /><span className="lg:hidden"> </span>{taglineParts[2]}<br className="hidden lg:block" /><span className="lg:hidden"> </span><span className="text-primary-hover">{taglineParts[3]}</span></> : siteConfig.tagline}
             </h1>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-foreground/75 sm:text-lg">
+            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-foreground/75 sm:text-base">
               Build on-chain automations from blocks. Choose a trigger, add actions, and activate your flow on testnet.
             </p>
-            <Button asChild className="mt-8"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>
+            <Button asChild className="mt-6 h-12"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>
+            <p className="mt-3 text-xs text-muted-foreground">No wallet needed to start building.</p>
           </div>
 
-          <section aria-labelledby="hero-preview-title" className="min-w-0 rounded-3xl border border-border bg-surface-raised p-4 sm:p-6">
-            <div className="mb-5">
-              <h2 id="hero-preview-title" className="text-lg font-semibold tracking-tight">{largeTransactionMonitor.title}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-foreground/75">{largeTransactionMonitor.summary}</p>
+          <div className="relative isolate min-w-0 before:pointer-events-none before:absolute before:-inset-x-4 before:-top-6 before:bottom-0 before:-z-10 before:bg-[radial-gradient(ellipse_at_50%_32%,color-mix(in_srgb,var(--primary)_12%,transparent),transparent_68%)]">
+            <div className="relative h-[300px] overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:top-[55%] after:bg-gradient-to-b after:from-transparent after:to-background supports-[mask-image:linear-gradient(black,transparent)]:[mask-image:linear-gradient(to_bottom,black_0%,black_55%,transparent_100%)] supports-[mask-image:linear-gradient(black,transparent)]:after:hidden md:h-[360px] lg:h-[420px]">
+              <section aria-labelledby="hero-preview-title" className="min-w-0 rounded-2xl border border-border-strong bg-surface-raised p-4 shadow-xl sm:p-5 lg:rounded-[20px]">
+                <div className="mb-4 flex items-center gap-3">
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary-hover"><Activity className="size-5" /></span>
+                  <div>
+                    <h2 id="hero-preview-title" className="font-semibold tracking-tight">{largeTransactionMonitor.title}</h2>
+                    <p className="text-xs text-muted-foreground">Example flow</p>
+                  </div>
+                </div>
+                <p className="mb-4 text-sm leading-relaxed text-foreground/75">{largeTransactionMonitor.summary}</p>
+                <div aria-hidden="true" className="min-w-0 rounded-xl bg-background p-2 sm:p-3">
+                  <WorkflowBlocks mode="preview" draft={largeTransactionMonitor.draft} />
+                </div>
+              </section>
             </div>
-            <WorkflowBlocks mode="preview" draft={largeTransactionMonitor.draft} />
-          </section>
+            <p className="sr-only">
+              This incomplete example starts when a token is sent on Base Sepolia, then gets the event amount and compares it with a threshold. If the condition matches, it applies a cooldown and records an alert with the transaction amount. The Otherwise branch is empty. The token address, sender address, token decimals, threshold and cooldown are required.
+            </p>
+          </div>
         </section>
 
         <section aria-labelledby="how-it-works" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">

@@ -10,6 +10,60 @@ FIX-01, FIX-02 and FIX-03 are complete. DS1 is complete. The project owner is ha
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`. Q1.5 remains tracked in the Q1 spec.
 3. HDR1 is complete with owner-accepted verification gaps. Q1.5 remains with the project owner.
 
+## December 2 — HERO1 completion
+
+- The owner authorized completion, merge and push after reviewing the recorded verification gaps. Reduced-motion preference emulation and a full cross-browser breakpoint matrix remain unverified. The desktop height target is exceeded slightly when counting both top and bottom spacing.
+- The owner supplied a successful Turbopack production build. Lint, typecheck and tests passed in the implementation session, with 151 Vitest and 85 Foundry passes and 13 fork tests skipped.
+
+## December 2 — HERO1 implementation audit
+
+- Reviewed the HERO1 diff and adjacent renderer, template, shared Button, design rules and acceptance evidence against local `main` merge base `c6e62269ca5875d32415dbbf62903702500334a8`. No committed branch delta or actionable code findings. `git diff --check` passed.
+- Validation evidence is recorded below. Reduced-motion preference emulation and a full cross-browser breakpoint matrix remain unverified. The hero contains no decorative animations, and the shared Button includes a reduced-motion transition override.
+- Implementation is ready for owner review with these stated verification gaps. No commit or merge was made.
+
+## December 2 — HERO1 cross-browser follow-up
+
+- Opened the local development app in native Firefox and Safari. At desktop width both showed the real trigger and a gradual fade without a visible bottom edge. Firefox at 200% zoom stacked the copy and preview with readable content and no observed overlap. Browser zoom was restored.
+- Calculated approximate composited supporting text contrast as 10.70:1 against the page and 10.37:1 against the raised surface. The example label measured 7.36:1 against the raised surface and focus ring 7.31:1 against the page. These calculations use the rendered theme colors and alpha.
+- The hero has no decorative CSS animations. Reduced-motion preference emulation was not available, and a full cross-browser breakpoint matrix was not performed. The desktop content height at 1440px is 475px plus 48px top spacing, slightly above the 520px target when counting both top and bottom spacing. The target is not a fixed height.
+
+## December 2 — HERO1 accessibility follow-up
+
+- Confirmed the hero CTA has a visible keyboard focus ring in the in-app browser. The hero subtree has no CSS animations in its computed styles.
+- Calculated contrast for rendered solid colors against the page background: accent 7.31:1 and muted text 7.76:1. The primary CTA label against its fill is 4.70:1. Other composited text and focus boundaries remain unmeasured.
+- The available browser inventory contains the in-app browser only. Firefox and Safari checks remain open. The browser zoom shortcuts did not produce observable enlargement, so 200% zoom remains unverified. Reduced-motion emulation remains unverified.
+
+## December 2 — HERO1 owner build evidence
+
+- The owner supplied a successful `next build` output for Next.js 16.4.6 using Turbopack. Compilation, TypeScript, page generation and finalization passed. This supersedes the earlier sandbox port-binding failure for the production build.
+- The accessibility tree exposes the hero heading, example title, description and full textual workflow equivalent. Firefox, Safari, 200% zoom, reduced motion and measured contrast remain unverified.
+
+## December 2 — HERO1 responsive verification
+
+- Replaced the CSS module with hero-local Tailwind styles after observing that the configured CSS loader did not apply module classes. The running Turbopack development app shows the bounded fade and real renderer.
+- Browser checks at 320, 375, 768, 1024 and 1440px found no horizontal overflow. Preview heights were 300, 300, 360, 420 and 420px. At 1440px the hero content measures 475px plus 48px top padding. The 320px and 1440px appearances were inspected. The visual preview contains no focusable controls, and Enter on the hero link opened the guest builder.
+- Lint, typecheck and tests passed after the change (151 Vitest, 85 Foundry, 13 fork tests skipped). Default build still fails when the loader attempts to bind a port, including an escalated retry. Firefox, Safari, 200% zoom, reduced motion and measured contrast remain unverified. Checklist remains open pending those checks and review.
+- Next action is verify the default build in an environment permitting the loader to bind and complete remaining visual/accessibility checks.
+
+## December 2 — HERO1 preview implemented
+
+- Added `src/app/hero.module.css` and the real preview wrapper in `src/app/page.tsx`, with responsive mask, glow and accessible text equivalent.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` pass. Webpack build passes with a dependency warning, but its rendered page lacks Tailwind utilities in this project, so it cannot serve as visual evidence. Default Turbopack build remains blocked by local port permissions.
+- Browser accessibility tree shows one headline, the example heading and the complete text equivalent. Responsive screenshots, keyboard activation, fade quality, contrast and cross-browser checks remain unverified. Checklist stays open.
+- Next action is obtain a working Turbopack server, inspect at specified widths, repair any visual or accessibility defects, and run the default build.
+
+## December 2 — HERO1 implementation started
+
+- Branch `codex/compact-homepage-hero`. The first composition and copy change is in `src/app/page.tsx`; all HERO1 checklist items remain open pending rendered evidence and review.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` passed (151 Vitest, 85 Foundry, 13 fork tests skipped). `pnpm build` failed twice because Turbopack could not bind a local port, including the escalated retry.
+- Next action is resolve build environment access, inspect the first step in a browser and complete the preview fade and accessibility work.
+
+## December 2 — HERO1 spec review
+
+- Worktree on `main`. Added the HERO1 scope, checklist and review evidence requirements to `context/current-feature.md`.
+- Inspected the homepage, renderer interface, template data, design tokens and package scripts. Browser and validation checks are pending implementation.
+- Next action is owner review of HERO1, then `$implement` from the first checklist item.
+
 ## December 2 — HDR1 completion
 
 - The owner authorized commit, merge and push and waived the outstanding zoom, reduced-motion, account-change, connection-rejection, connection-error visual and saved comparison screenshot checks. These remain unverified.

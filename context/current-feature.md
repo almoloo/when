@@ -10,6 +10,37 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task HERO1 — Compact homepage hero
+
+- **Status** Completed with owner-accepted verification gaps recorded below.
+- **Owner / worktree** Codex after spec approval. Scoped from `main`.
+- **Dependencies** T1b public landing page and the existing When design system. This revises only the hero within the completed T1b landing page. Q1 and HDR1 retain their existing scope.
+
+### Goal and design reference
+
+Introduce When and its guest builder in a compact, dark hero that shows the start of the actual Large Transaction Monitor workflow. Use the owner-supplied [Compact Flow design brief and desktop schematic](../../../Downloads/when-hero-design.md) and the [When design system](design-system.md). The schematic supplies the composition and the actual renderer governs block dimensions and fields. The overview's existing public landing scope covers this revision.
+
+### Scope, files and interfaces
+
+- Edit the hero in `src/app/page.tsx` and add a colocated hero CSS module if needed for masking and fallback styles. Keep the existing centered container and preserve the spacing of subsequent sections when accounting for its existing top padding.
+- Keep the existing `siteConfig.tagline`, shared Button and Link to `/app`, `largeTransactionMonitor` title, summary and draft, and `WorkflowBlocks mode="preview"`. Keep metadata, root header, shared components, global theme, template definitions, wallet integration and remaining homepage sections out of the diff. No stored data, API or contract changes. Keep the hero server-rendered.
+- Use semantic dark theme tokens, Geist, the existing right arrow and a decorative Lucide activity icon. Use a restrained primary-token radial glow. Omit the optional dots so the preview remains the visual focus.
+
+### Build loop and acceptance checklist
+
+Implement in order, review each small diff, and record measured evidence in this task and the handoff.
+
+- [x] **Composition and copy.** Place copy first in a stack below 1024px and vertically center it in a roughly 48:52 grid with a 64px gap at desktop. Target 32/40/48px vertical padding at mobile/tablet/desktop, counting existing wrapper spacing once. Measure roughly 480–520px at wide desktop excluding the header, with room for wrapping and zoom. Derive the exact headline from `siteConfig.tagline`, keeping accessible spacing, a violet final phrase, and the three intended wide-screen lines. Allow natural wraps on narrow screens and for a changed tagline. Preserve supporting copy and testnet disclosure, add “ON-CHAIN AUTOMATION / TESTNET” and “No wallet needed to start building.” Keep one 48px hero CTA, and verify keyboard activation opens `/app` as a guest.
+- [x] **Preview and fade.** Add a raised card, strong neutral border, 16px mobile and roughly 20px desktop corners, the real template title and summary, and the “Example flow” label. Show the real preview at native scale in a 300/360/420px clipped viewport at mobile/tablet/desktop. Mask the viewport so the border, blocks and connectors fade to transparent without a scrollbar, abrupt edge or visible bottom border. Keep the glow outside the mask. Verify the heading, summary and trigger remain legible, with truthful Required indicators on visible fields. Tune the opaque stop against the rendered preview. Provide a hero-local page-background gradient fallback if masking is unavailable. Use no animated fade or live status.
+- [ ] **Accessibility.** Verify one logical H1, a visible keyboard focus state on the CTA, and zero focus stops in the clipped renderer. Give assistive technology the full Token Sent → Get Event Data → Compare Values → If/Otherwise sequence, including Cooldown and Create Alert in Then, the empty Otherwise branch, and the template’s required parameters. Keep the visual-only workflow subtree out of the accessibility tree and expose the preview heading and summary once. Check actual composited contrast, reading order, reduced motion and 200% zoom.
+- [ ] **Rendered review and repository gates.** Capture representative desktop/mobile evidence and check 320, 375, 768, 1024 and 1440px for overflow, overlap, height and fade. Check current Chromium, Firefox and Safari where available and record browser gaps. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` (Vitest and Foundry), and `pnpm build`, with type generation and build sequential to avoid shared output conflicts. Review the diff for scope and report actual results, deviations and blockers.
+
+### Review notes
+
+The owner supplied a successful Turbopack production build. Lint, typecheck and tests passed in the implementation session. Firefox and Safari desktop rendering and Firefox at 200% zoom were inspected. The CTA focus ring and text contrast were checked. Reduced-motion preference emulation and a full cross-browser breakpoint matrix remain unverified.
+
+The complete accessible sequence is an explicit requirement because the mask intentionally conceals lower steps. Height checks distinguish the main wrapper's existing top spacing from hero padding, and visual checks take precedence over forcing a fixed count of visible blocks.
+
 ## Task HDR1 — Shared application header
 
 - **Type** Feature
@@ -344,3 +375,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **DS1 — Shared Tailwind and shadcn theme** - Centralize When’s tokens and adopt them through shared controls and workflow surfaces (Completed).
 
 - **HDR1 — Shared application header** - Use one responsive root header with shared navigation and wallet controls across all pages (Completed).
+
+- **HERO1 — Compact homepage hero** - Responsive hero with a bounded real workflow preview and gradual fade (Completed).
