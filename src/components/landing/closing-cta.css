@@ -1,0 +1,99 @@
+.closingCta-panel {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 75%, var(--primary) 25%);
+  border-top-color: color-mix(in srgb, var(--border-strong) 70%, var(--primary-hover) 30%);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 50% -15%, rgb(139 92 246 / 17%), transparent 65%),
+    radial-gradient(ellipse at 50% 110%, rgb(139 92 246 / 10%), transparent 58%),
+    var(--surface-raised);
+}
+
+.closingCta-dots {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(167 139 250 / 25%) 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse at center, transparent 14%, black 85%);
+}
+
+@media (min-width: 1024px) {
+  .closingCta-panel { border-radius: 1.5rem; }
+}
+
+.closingCta-ornaments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.closingCta-flow {
+  display: none;
+  position: absolute;
+  width: 220px;
+}
+
+.closingCta-left {
+  left: 10px;
+  top: 10%;
+  transform: rotate(-9deg);
+  mask-image: linear-gradient(to right, black 5%, rgb(0 0 0 / 53%) 40%, transparent 100%);
+}
+
+.closingCta-right {
+  right: 10px;
+  top: 32%;
+  transform: rotate(9deg);
+  mask-image: linear-gradient(to left, black 5%, rgb(0 0 0 / 53%) 40%, transparent 100%);
+}
+
+.closingCta-step:not(:last-child)::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 12px;
+  margin: 0 auto;
+  background: var(--border-strong);
+}
+
+.closingCta-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.closingCta-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.closingCta-trigger { color: var(--trigger); background: var(--trigger-tint); }
+.closingCta-data { color: var(--value); background: var(--value-tint); }
+.closingCta-action { color: var(--action); background: var(--action-tint); }
+
+@supports (mask-image: linear-gradient(black, transparent)) {
+  @media (min-width: 768px) {
+    .closingCta-flow { display: block; width: 185px; opacity: 0.6; }
+    .closingCta-left { left: -50px; }
+    .closingCta-right { right: -50px; }
+  }
+  @media (min-width: 1024px) {
+    .closingCta-flow { width: 220px; opacity: 1; }
+    .closingCta-left { left: 10px; }
+    .closingCta-right { right: 10px; }
+  }
+}

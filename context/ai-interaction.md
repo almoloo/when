@@ -13,6 +13,10 @@
 
 The committed scope is 15 blocks, a no-auth guest editor with wallet-based deployment, local drafts, on-chain deployed-workflow discovery, templates and real Reactive callbacks. Factory/shared executor are proposed until tested. Do not claim feature completion or network support based on a prior assistant answer.
 
+## UI verification preference
+
+- The owner waives 200% zoom checks and reduced-motion preference testing for this and future features. Continue to implement existing accessibility requirements and perform the other relevant UI checks.
+
 ## Verify, don't recall
 
 Reactive Omni is evolving; legacy Reactive Network / ReactVM examples may be incompatible. Before using an API, verify current official docs and track rules. Check supported origin/destination chain IDs, RPCs, subscription registration, event filters, scheduling, callback authentication and origin identity, funding/fees, gas limits and actual deployment pattern. Record source/date and test evidence. Verify current library versions/APIs as needed. Never invent addresses, chain IDs, transaction hashes, faucet balances, or results. If docs are ambiguous, design a minimal test and report the outcome.

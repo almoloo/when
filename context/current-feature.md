@@ -10,6 +10,36 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task CTA1 — Closing homepage CTA redesign
+
+- **Status** Completed with owner-accepted verification limits.
+- **Owner / base** Codex after approval, from the approved homepage baseline.
+- **Related work** Revises the closing panel from T1b. T3 addresses the preceding featured templates section. This revision fits the existing product overview.
+- **Design reference** [Supplied design handoff and composition schematic](../../../Downloads/when-final-cta-design.md), especially §§3–10 and 13, and the [When design system](design-system.md). The schematic and CSS targets are the visual reference supplied for this original design.
+
+### Goal and scope
+
+Give visitors one clear invitation to open the builder after the featured templates. Preserve the existing homepage container, gutters, position and `build-your-flow` heading ID. Limit runtime changes to the closing panel and section-local files. Preserve the shared theme and primitives, neighboring sections, navigation, templates, wallet and deployment behavior.
+
+### Build loop
+
+Use the approved spec with `$implement`, one reviewable step at a time. Read the relevant installed Next.js guide before editing. Inspect the result in the running app and record acceptance evidence and deviations before audit.
+
+- [x] **CTA1.1 — Content and link.** Render centered `when.`, “Ready when you are.”, “Start with a template or turn your own idea into an on-chain automation.”, “Open builder” with an aria-hidden Lucide ArrowRight, and “No wallet needed to start · Testnet only”. Reuse the established wordmark styling as static text and the shared primary Button with Next.js Link. Done when the section has one named link to `/app`, signed-out activation reaches the builder, and the H2 reads as one sentence with a violet period and the wide-screen split “Ready when” / “you are.”
+- [x] **CTA1.2 — Panel and lighting.** Align to the existing shell. Use a dark raised surface, subtle top border highlight, stronger upper and softer lower radial lighting, and an 18px dotted canvas masked away from the copy. Match the brief’s nominal desktop/mobile dimensions (420px desktop minimum, approximately 340px content-driven mobile, 24/16px radii, 80/48px preceding gap). Use Geist Sans, 72px desktop and approximately 44px mobile heading, 420px maximum description measure, and a 48px primary link. Count surrounding spacing once. Done when the panel reflows naturally and decorative clipping leaves content and focus visible.
+- [x] **CTA1.3 — Workflow fragments.** Verify labels against the catalog and reuse category styling and icons where practical. Show Token Received → Get Event Data → Calculate → Deposit to Vault on the left and Scheduled Trigger → Transfer Token on the right, with vertical connectors. Use static compact markup, category tints and neutral cards. Rotate whole stacks at the periphery and fade toward the center. Reduce or offset decorations at tablet widths and hide below 768px or if masking is unavailable. Done when no decoration intersects the content, shows invented run data or exposes any pointer, focus or accessibility targets.
+- [x] **CTA1.4 — Acceptance evidence.** Inspect the final page at 320px, representative mobile, tablet and desktop widths. Capture desktop and mobile screenshots. Check heading and reading order, visible unclipped focus, keyboard navigation to the guest builder, rendered AA contrast including button states and muted text, link target size and absence of overlap or horizontal overflow. Compare the diff against the CTA boundary and record any departures from the handoff or unavailable checks.
+
+**Evidence.** The owner ran the default Turbopack production build successfully. The resulting production page rendered the CTA at 1280px and 390px without horizontal overflow, and its link reached `/app` signed out. The owner waived 200% zoom and reduced-motion verification. Desktop and mobile captures were inspected in the browser but are not saved as files. See [handoff](handoff.md#december-2--cta1-production-build-verified) for the full verification record.
+
+### Files, interfaces and data
+
+Replace the existing section mount in `src/app/page.tsx`. If useful, colocate a server component and CSS module in `src/components/landing/`. Existing Button, catalog, icons and semantic tokens are inputs. Preserve the public route `/app` and section ID. The decorations carry no runtime data, and there are no client state, persistence, dependency, API or contract changes.
+
+### Validation and implementation notes
+
+Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` as configured. Sequence generated Next.js types and build to avoid competing writes. Capture screenshots from the actual rendered app and report commands, results, viewport sizes and deviations. Favor a static, quieter layout if effects impair legibility. Keep visual adjustments local and use the paired primary foreground token.
+
 ## Task T3 — Homepage featured templates redesign
 
 - **Status** Completed with owner-accepted verification gaps.
@@ -458,3 +488,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **HOW1 — Homepage “How it works” redesign** - Three static Automatic Savings previews with responsive layout and accessible product copy (Completed).
 
 - **T3 — Homepage featured templates redesign** - Show source-derived compact workflows and remove the homepage FAQ (Completed).
+
+- **CTA1 — Closing homepage CTA redesign** - Centered invitation to the guest builder with violet lighting and decorative workflow fragments (Completed).

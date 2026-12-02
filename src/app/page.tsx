@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { Activity, Repeat } from "lucide-react";
+import { Activity, ArrowRight, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ActivationReviewPreview, AutomaticSavingsPreview, TriggerPickerPreview } from "@/components/landing/HowItWorksPreviews";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import previewStyles from "@/components/landing/HowItWorksPreviews.module.css";
+import "@/components/landing/closing-cta.css";
+import { ClosingCtaOrnaments } from "@/components/landing/ClosingCtaOrnaments";
 import { siteConfig } from "@/config/site";
 import { largeTransactionMonitor } from "@/features/templates/large-transaction-monitor";
 import { FeaturedTemplates } from "@/components/landing/FeaturedTemplates";
@@ -91,9 +93,18 @@ export default function Home() {
           </div>
           <FeaturedTemplates />
         </section>
-        <section aria-labelledby="build-your-flow" className="mt-16 rounded-3xl border border-border bg-accent p-6 sm:mt-24 sm:p-10">
-          <h2 id="build-your-flow" className="text-3xl font-semibold tracking-tight sm:text-4xl">Build your first flow</h2>
-          <Button asChild className="mt-5"><Link href="/app">Open builder <span aria-hidden="true">→</span></Link></Button>
+        <section aria-labelledby="build-your-flow" className="closingCta-panel mt-12 text-center lg:mt-20">
+          <div className="closingCta-dots" aria-hidden="true" />
+          <ClosingCtaOrnaments />
+          <div className="relative z-10 mx-auto flex min-h-[340px] max-w-lg flex-col items-center justify-center px-6 py-8 lg:min-h-[420px] lg:py-16">
+            <p className="text-xl font-bold tracking-[-0.05em] sm:text-2xl">when<span className="text-trigger">.</span></p>
+            <h2 id="build-your-flow" className="mt-5 text-[2.75rem] font-bold leading-[1.04] tracking-[-0.06em] sm:text-5xl lg:text-7xl">
+              <span className="lg:block">Ready when</span>{" "}<span className="lg:block">you are<span className="text-trigger">.</span></span>
+            </h2>
+            <p className="mx-auto mt-5 max-w-[420px] text-sm leading-relaxed text-muted-foreground sm:text-base">Start with a template or turn your own idea into an on-chain automation.</p>
+            <Button asChild className="mt-6 min-h-12 rounded-lg px-6"><Link href="/app">Open builder <ArrowRight aria-hidden="true" className="size-4" /></Link></Button>
+            <p className="mt-4 text-xs text-muted-foreground">No wallet needed to start · Testnet only</p>
+          </div>
         </section>
       </main>
     </>

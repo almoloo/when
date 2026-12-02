@@ -2,6 +2,63 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — CTA1 completion
+
+- Owner authorized the work commit, merge and push. The closing CTA is implemented and audited with no actionable findings. The owner-run Turbopack build, lint, typecheck and tests passed; the production guest route and responsive previews were checked. Desktop and mobile screenshots were inspected in the browser but are not stored as files. The owner waived actual 200% zoom and reduced-motion checks for this and future features.
+- Preserve the unrelated untracked `template-section-handoff.md`. Q1.5 submission remains with the owner.
+
+## December 3 — CTA1 completion review
+
+- Owner continued after the audit and review of the screenshot limitation. CTA1.1–CTA1.4 are recorded as reviewed. Desktop and mobile production screenshots were captured and inspected in the browser tool, but are not available as saved files. The owner waived actual 200% zoom and reduced-motion preference checks for this and future features.
+- CTA1 is implemented and audited with no actionable findings. `pnpm lint`, `pnpm typecheck`, `pnpm test` (152 Vitest, 85 Foundry, 13 optional fork skips), and the owner-run default Turbopack build passed. Production browser checks covered the CTA at 1280px and 390px, guest navigation and keyboard focus; earlier isolated preview checks included 320px and 768px. The original untracked `template-section-handoff.md` is unrelated and must not be staged.
+- Next: obtain explicit authorization for the CTA1 work commit. Merge and push each require separate authorization. Preserve the active Q1 submission records and unrelated feature history; do not reset the project task board to a generic stub.
+
+## December 2 — CTA1 audit and owner verification preference
+
+- The owner waived 200% zoom and reduced-motion preference checks for this and future features. This waives verification, not the existing accessibility behavior. Recorded the preference in `ai-interaction.md`.
+- Read-only audit of CTA1 against `main` (merge base `e64fd91bbbc38001b3d01a9339f3cae39a57f252`) found no actionable code findings. Reviewed the homepage change, static ornament component, scoped stylesheet, shared button and catalog, relevant standards and the production browser evidence. Latest lint, typecheck, tests and owner-supplied Turbopack build passed; 13 optional fork tests skipped.
+- Desktop and mobile captures were shown in the browser tool, but no screenshot files could be saved through its available API. CTA1.4 remains unchecked pending owner review of this evidence and the missing persistent captures. No commit, merge or deployment was made.
+
+## December 2 — CTA1 production build verified
+
+- The owner supplied a successful `next build` using Next.js 16.4.6 and Turbopack: compilation, TypeScript and all eight generated pages completed. The owner build resolves the earlier worker-port build blocker for this revision.
+- Served that output locally and inspected the production CTA at 1280px and 390px. The dark panel, violet lighting, peripheral desktop workflows and mobile layout rendered, with no horizontal overflow at either width. The closing link opened the signed-out `/app` Drafts page. Captures were displayed in the browser but could not be saved to files; actual 200% zoom and emulated reduced motion remain open. CTA1.4 remains unchecked.
+
+## December 2 — CTA1 desktop build retry
+
+- Attempted to use the desktop Terminal for an unrestricted production build, but computer-use policy denied access to the Terminal app. The earlier escalated shell build still failed to bind the CSS worker port. The owner needs to run `pnpm build` in their terminal or provide an environment with accessible worker ports. Saved screenshots and actual 200% zoom remain unverified as recorded below.
+
+## December 2 — CTA1 remaining checks retry
+
+- Reopened the isolated preview and captured desktop and 390px mobile images in the browser tool. They were displayed for inspection but the browser API still provided no file-saving operation. Its available capabilities expose viewport sizing, not browser zoom or reduced-motion emulation. Firefox, Safari and System Settings did not expose a controllable window. Stopped the isolated preview after the retry. CTA1.4 remains open for saved artifacts and actual 200% zoom; the default Turbopack build still needs a successful unrestricted run.
+
+## December 2 — CTA1 contrast verification
+
+- The rendered primary button uses `rgb(9,9,11)` on `rgb(139,92,246)`, a 4.70:1 contrast ratio. Its hover token gives 7.31:1. A conservative calculation compositing the maximum strengths of both violet gradients over the raised surface gives muted text 5.53:1 and focus color 5.21:1; this is a bound rather than pixel sampling. The panel is static and the shared Button has a reduced-motion transition override, though preference emulation was unavailable.
+- Captured desktop and mobile images in the browser session, but the available capture API has no file-saving operation. The browser ignored zoom shortcuts and Safari had no accessible window, so saved screenshot artifacts and actual 200% zoom remain open. Stopped the isolated preview server after inspection. CTA1.4 and the default Turbopack build remain open.
+
+## December 2 — CTA1 keyboard verification
+
+- Continued CTA1.4 in the isolated styled preview. Keyboard Tab from Browse templates reached the sole closing CTA, showing an unclipped 2px violet focus outline; Enter reached the signed-out `/app` Drafts page. The link measured 158 × 48px. The accessibility tree omitted the decorative workflows and exposed one CTA link. The panel reports no CSS animation; the shared Button disables transitions under reduced motion.
+- Desktop and mobile screenshots were displayed for inspection but could not be saved as files with the available browser interface. Actual 200% browser zoom, emulated reduced motion and rendered contrast across the gradient and hover states remain unverified. The standard Turbopack build remains blocked by local worker port restrictions. CTA1.4 remains open.
+
+## December 2 — CTA1 visual verification
+
+- Owner continued after CTA1.3. In a clean isolated dev preview, the CSS module exported undefined classes under the configured loader. Replaced it with a section-prefixed stylesheet, then verified the panel, lighting and ornaments render. At 320, 390 and 768px the page had no horizontal overflow and the CTA was readable; the 1280px preview showed both peripheral flows. Guest CTA navigation to `/app` was verified previously. Browser screenshots were viewed but not saved as files.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (152 Vitest, 85 Foundry, 13 fork skips) and `pnpm exec next build --webpack` passed. The normal Turbopack build still failed binding its CSS worker port even on escalated retry. Actual 200% zoom, rendered contrast, reduced motion, focus ring and saved screenshots remain unverified. CTA1.4 stays open.
+- Preview setup temporarily disrupted the shared dependency installation. Restored it successfully with `pnpm install --frozen-lockfile` and reran the above checks. The user-owned existing dev server was not stopped.
+
+## December 2 — CTA1 workflow ornaments
+
+- Owner continued after CTA1.2. Added static catalog-derived Savings and Recurring Payment fragments, category-tinted icons and connectors, with peripheral masks and responsive hiding. CTA1.3 awaits review and visual verification.
+- `pnpm lint`, `pnpm test` (152 Vitest, 85 Foundry, 13 fork skips) and `pnpm exec next build --webpack` passed. The standard Turbopack build again failed binding its CSS worker port in the sandbox. The existing dev server requires a clean restart before reliable CSS module and responsive screenshots can be checked. CTA1.4 remains open.
+
+## December 2 — CTA1 panel review
+
+- On `codex/closing-homepage-cta`, the owner continued after CTA1.1. The signed-out closing link opened `/app`; the content step is approved. CTA1.2 adds a section-local surface, radial lighting and masked dots and awaits review and visual verification.
+- `pnpm lint`, `pnpm test` (152 Vitest, 85 Foundry, 13 fork skips) and `pnpm exec next build --webpack` passed. The normal Turbopack build failed in the prior step because its worker could not bind a port, including an escalated retry.
+- The existing development server showed the new content but resolved the new CSS module class as undefined after the separate build, so the visual panel could not be verified. Restart a clean dev server before checking responsive appearance. CTA1.3 ornaments and CTA1.4 acceptance evidence remain open.
+
 ## December 2 — T3 completion
 
 - Owner accepted the remaining verification gaps and authorized commit, merge and push. Actual 200% zoom, reduced-motion emulation and a simulated save failure remain unverified. The gallery failure path and reduced-motion override were reviewed in source.
