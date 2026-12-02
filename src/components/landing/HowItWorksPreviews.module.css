@@ -1,0 +1,29 @@
+.preview {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0d0d10;
+}
+
+.preview::before,
+.preview::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.preview::before {
+  background: radial-gradient(ellipse at 50% 45%, rgb(139 92 246 / 9%), transparent 75%);
+}
+
+.flow::before {
+  background: radial-gradient(ellipse at 50% 45%, rgb(96 165 250 / 7%), transparent 75%);
+}
+
+.preview::after {
+  background-image: radial-gradient(rgb(113 113 122 / 28%) 0.7px, transparent 0.7px);
+  background-size: 15px 15px;
+  mask-image: radial-gradient(ellipse, black 10%, transparent 78%);
+}

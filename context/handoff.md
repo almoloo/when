@@ -2,7 +2,44 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 2 — HOW1 preview step in progress
+
+- Branch `feature/how-it-works-redesign`. Owner approved the shell, trigger and activation steps. Added the Automatic Savings preview in `src/components/landing/HowItWorksPreviews.tsx` from the actual template sequence and catalog. It awaits owner review. Visual effects, browser and accessibility checks remain.
+- `pnpm test` passed 151 Vitest and 85 Foundry tests, with 13 fork tests skipped. Default build failed twice when the CSS worker could not bind a local port; `pnpm exec next build --webpack` passed with a dependency warning. No browser evidence yet. Next: review the workflow preview, then complete visual and accessibility checks.
+
+## December 2 — HOW1 visual review
+
+- Added local static dot grids and violet/blue glows. At 320, 375 and 768px the cards stack without document overflow; at 1024 and 1440px the three cards align and have equal heights. The accessibility tree exposes preview text and the section contains no focusable preview controls. Inspected 320px and 1440px screenshots in the browser, but did not save them.
+- `pnpm lint`, `pnpm typecheck`, and `pnpm test` passed (151 Vitest, 85 Foundry, 13 fork skips). Default `pnpm build` again failed to bind a CSS worker port in the sandbox; `pnpm exec next build --webpack` passed with a dependency warning. Actual 200% zoom, reduced-motion emulation, composited contrast and saved screenshots remain unverified. The review and repository gate checklist items remain open. Next: owner review and complete remaining verification.
+
+## December 2 — HOW1 accessibility follow-up
+
+- Browser accessibility tree shows the selected trigger, four ordered workflow blocks and activation requirements. The section has no focusable preview controls. Browser zoom shortcuts did not change the viewport or pixel ratio, so actual 200% zoom remains unverified. No screenshots were saved.
+- Checked rendered theme colors against their card backgrounds: muted 6.91:1, trigger 6.51:1, data 6.97:1, action 9.22:1, activation text 4.70:1, and trigger text on its tint 5.42:1. The section-specific CSS has no animation or transitions; preference emulation remains unverified. Browser viewport override was reset.
+- Next: obtain actual zoom and reduced-motion browser evidence and save screenshots, then finish the review checklist. Default Turbopack build remains blocked by local worker port restrictions as recorded above.
+
+## December 2 — HOW1 native browser attempt
+
+- Opened the local page in Firefox and the zoom menu reported 200%. The computer-use session then lost its window during the visual inspection, so readability and overflow at that zoom were not verified. Attempted to restore zoom, but the session did not confirm the reset; Firefox may retain 200% zoom for localhost. Screenshots and reduced-motion emulation remain outstanding.
+
+## December 2 — HOW1 owner waived zoom
+
+- Owner waived the 200% zoom check. The local preview effects are static and contain no animation, transitions or transforms. Reduced-motion preference emulation and saved screenshots were not available in the browser session; visual inspection at 320px and 1440px was completed in the earlier review.
+- The current implementation is ready for owner review with the documented default build and visual evidence gaps. The source-derived compact workflow preview avoids changing the shared renderer and template. No commit was made.
+
+## December 2 — HOW1 implementation review
+
+- Reviewed the section and its new preview component and CSS against HOW1, the design system and product constraints. No actionable code finding identified. The reviewed diff is uncommitted on `feature/how-it-works-redesign`, based on `f281152eae09d523ef59438f3d6bcded37142ff9`; unrelated untracked handoff document was preserved.
+- Retried `pnpm build` with elevated execution; the CSS worker still failed to bind a local port. The Webpack production build, lint, typecheck and tests passed in the previous review. Owner waived zoom; saved screenshots and reduced-motion preference emulation remain unverified. Next: owner review of these gaps and implementation; do not mark the remaining checks complete without evidence.
+
+## December 2 — HOW1 completion
+
+- Owner reported a successful default Turbopack production build on the current work. Lint, typecheck, 151 Vitest tests and 85 Foundry tests passed in the implementation session, with 13 fork tests skipped. Owner waived zoom verification. Saved screenshots and reduced-motion preference emulation remain unverified; preview effects are static. The previously recorded audit found no actionable code findings.
+- Owner authorized merge and push. The implementation uses a section-local compact projection of the Automatic Savings template and catalog, with 320px preview regions for legibility. The existing page container and template defaults are unchanged.
+
 ## Resume here
+
+HOW1 is proposed on `main` in [the feature spec](current-feature.md#task-how1--homepage-how-it-works-redesign). The current page container takes precedence over the brief’s outdated width. Next: owner review, then $implement from the first checklist item. This is a documentation pass. Browser checks and project validation are pending implementation.
 
 FIX-01, FIX-02 and FIX-03 are complete. DS1 is complete. The project owner is handling Q1.5.
 

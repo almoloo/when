@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { Activity } from "lucide-react";
+import { Activity, Repeat } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ActivationReviewPreview, AutomaticSavingsPreview, TriggerPickerPreview } from "@/components/landing/HowItWorksPreviews";
 import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
+import previewStyles from "@/components/landing/HowItWorksPreviews.module.css";
 import { siteConfig } from "@/config/site";
 import { largeTransactionMonitor } from "@/features/templates/large-transaction-monitor";
 import { priorityTemplates } from "@/features/templates/priority-templates";
 
 const workflowSteps = [
-  { title: "Choose a trigger", detail: "Pick the on-chain event that should start your flow." },
-  { title: "Assemble your actions", detail: "Add blocks to check conditions, move tokens, or record an on-chain alert." },
-  { title: "Activate with your wallet", detail: "Review the testnet transactions and any funding or permissions your flow needs." },
+  { category: "THE TRIGGER", title: "Start with a when.", detail: "Choose an event or schedule that tells your flow when to begin." },
+  { category: "THE FLOW", title: "Decide what happens.", detail: "Connect blocks to check conditions, work with values, and take action." },
+  { category: "THE ACTIVATION", title: "Make it happen.", detail: "Connect your wallet, review funding and permissions, then activate on testnet." },
 ] as const;
 
 const faq = [
@@ -68,20 +70,29 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="how-it-works" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">
-          <h2 id="how-it-works" className="text-3xl font-semibold tracking-tight sm:text-4xl">How it works</h2>
-          <ol className="mt-8 grid gap-6 sm:grid-cols-3">
-            {workflowSteps.map(({ title, detail }, index) => (
-              <li key={title} className="border-t border-foreground/15 pt-4">
-                <span aria-hidden="true" className="font-mono text-sm text-trigger">{index + 1}.</span>
-                <h3 className="mt-2 text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/75">{detail}</p>
+        <section aria-labelledby="how-it-works" className="mt-16 border-t border-foreground/10 pt-12 lg:pt-20">
+          <div className="text-center">
+            <p className="text-xs font-semibold tracking-widest text-trigger">HOW IT WORKS</p>
+            <h2 id="how-it-works" className="mx-auto mt-3 max-w-2xl text-4xl leading-[1.1] font-semibold tracking-[-0.045em] lg:text-[3.5rem]">From an idea to an <span className="text-trigger">automation.</span></h2>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">Three simple steps. No code required.</p>
+          </div>
+          <ol className="mt-10 grid gap-4 lg:grid-cols-3">
+            {workflowSteps.map(({ category, title, detail }, index) => (
+              <li key={title} className="overflow-hidden rounded-2xl border border-border bg-surface-raised">
+                <div className={`${previewStyles.preview} ${index === 1 ? previewStyles.flow : ""} flex min-h-[320px] items-center justify-center border-b border-border p-4`}>{index === 0 ? <TriggerPickerPreview /> : index === 1 ? <AutomaticSavingsPreview /> : <ActivationReviewPreview />}</div>
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-center gap-3 text-xs font-semibold tracking-widest text-muted-foreground"><span aria-hidden="true" className="font-mono text-trigger">{String(index + 1).padStart(2, "0")}</span><span aria-hidden="true" className="h-px w-5 bg-border-strong" />{category}</div>
+                  <h3 className="mt-3 text-[22px] leading-tight font-semibold tracking-tight">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+                </div>
               </li>
             ))}
           </ol>
-          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-foreground/75">
-            Once your flow is active, Reactive Omni reacts to matching events, checks your conditions, and requests on-chain actions even when your browser is closed.
-          </p>
+          <div className="mt-6 flex items-start gap-4 rounded-xl border border-border bg-surface-raised p-5">
+            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-trigger"><Repeat className="size-5" /></span>
+            <div><p className="font-semibold">Your flow can keep going, even when you’re away.</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Powered by Reactive Omni. Active flows can react with your browser closed, subject to conditions, funding and permissions.</p></div>
+          </div>
+          <p className="mt-3 text-center text-xs text-muted-foreground">Illustrative workflow · 10% is an example value.</p>
         </section>
 
         <section aria-labelledby="landing-templates" className="mt-16 border-t border-foreground/10 pt-12 sm:mt-24 sm:pt-16">

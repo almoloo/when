@@ -10,6 +10,34 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task HOW1 — Homepage “How it works” redesign
+
+- **Status** Completed with owner-accepted verification gaps.
+- **Owner / base** Codex after spec approval, from `main`.
+- **Dependencies** T1b landing layout, DS1 design tokens and the Automatic Savings template. This is a new revision to one section of the completed T1b page. HERO1, FIX-04 and the outstanding Q1 submission work retain their scope.
+
+### Goal and design reference
+
+Replace the three text steps with a product walkthrough for one Automatic Savings example. Follow the [supplied design brief and inline composition schematic](../../../Downloads/when-how-it-works-design.md), especially sections 3–10 and the acceptance checklist in section 16. Use the [When design system](design-system.md) and actual product UI to resolve component details. This is a new composition using the supplied schematic, with no separate pixel reference supplied.
+
+The brief calls the existing page container `max-w-6xl`. The current page uses `max-w-7xl`. Preserve the current container and gutters per FIX-04 and the owner's section-only requirement.
+
+### Scope, files and interfaces
+
+Replace only the existing section and its private step copy in `src/app/page.tsx`. Colocate section-specific components and CSS if helpful. Preserve the `how-it-works` anchor and its position between hero and templates. Keep the hero, header, neighboring sections, global theme, template defaults, wallet integration and shared product behavior outside the change.
+
+Render on the server with static HTML and CSS. Reuse semantic tokens, existing shadcn styles where suitable, Geist and Lucide. Use the block catalog and original Automatic Savings template as read-only sources. The shared renderer exposes preview mode but no compact mode. Prefer it if all four blocks fit legibly, or use a section-local compact projection derived from the same draft and catalog. Use illustrative 10% text only in this section. No changes to draft shape, contracts, routing or persisted data, and no wallet, network or transaction side effects.
+
+### Build loop and acceptance checklist
+
+Implement in order and review each diff before moving on. Use the brief's exact copy and keep the acceptance items open until verified.
+
+- [x] **Section shell and copy.** Preserve placement and anchor, add the centered eyebrow, H2 with only “automation.” accented, subtitle and ordered three-card layout with H3 step titles. Add the exact Reactive Omni panel and visible 10% disclosure. Target 48px mobile and 80px desktop section padding, 16px gaps and card radii, 20px mobile and 24px desktop copy padding, and typography per the brief. Verify neighboring layout remains intact.
+- [x] **Trigger selection and activation review.** Match a coherent product window style. Show static search and a visibly selected Token Received row alongside Token Sent and Scheduled Trigger. Show the Automatic Savings activation preview with Base Sepolia, Testnet, token permissions, funding review and the labelled illustrative control. Verify keyboard focus skips the preview UI and the content reports review requirements without fabricated results.
+- [x] **Automatic Savings workflow.** Show Token Received → Get Event Data → Calculate → Deposit to Vault with readable labels, category colors and vertical connectors. Confirm the illustrative value is disclosed and template defaults are unchanged. Provide accessible text for meaningful preview details and record the renderer choice.
+- [ ] **Visual and accessibility review.** Align preview dividers and equal desktop card heights. Target 280px preview height and let content grow if needed. Add subtle masked dots and violet/blue/violet glows locally. Static effects satisfy the motion brief. Check 320, 375, 768, 1024 and 1440px plus actual 200% zoom, reduced motion, WCAG AA text contrast, reading order and tab order. Capture representative mobile and desktop screenshots. Verify all four workflow blocks remain visible and no page-wide overflow occurs. Use one column below desktop if needed for legibility.
+- [ ] **Repository gates and scope review.** Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`, keeping type generation and build sequential. Inspect the final diff and record actual results, skipped checks, screenshots, deviations and renderer choice in the handoff.
+
 ## Task FIX-04 — Align page content with the header
 
 - **Type** Fix
@@ -398,3 +426,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **HERO1 — Compact homepage hero** - Responsive hero with a bounded real workflow preview and gradual fade (Completed).
 
 - **FIX-04 — Align page content with the header** - Match outer page containers to the shared header width and gutters (Completed).
+
+- **HOW1 — Homepage “How it works” redesign** - Three static Automatic Savings previews with responsive layout and accessible product copy (Completed).
