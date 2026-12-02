@@ -32,7 +32,7 @@ export default function Home() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-6xl px-5 pb-12 pt-8 sm:px-8 sm:pb-18 md:pt-10 lg:pb-24 lg:pt-12">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 sm:pb-18 md:px-6 md:pt-10 lg:pb-24 lg:pt-12">
         <section aria-labelledby="landing-title" className="grid gap-8 lg:grid-cols-[minmax(0,0.48fr)_minmax(0,0.52fr)] lg:items-center lg:gap-16">
           <div className="min-w-0">
             <p className="mb-5 text-xs font-semibold tracking-widest text-primary-hover">ON-CHAIN AUTOMATION / TESTNET</p>

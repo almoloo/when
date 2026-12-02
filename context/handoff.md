@@ -10,6 +10,28 @@ FIX-01, FIX-02 and FIX-03 are complete. DS1 is complete. The project owner is ha
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`. Q1.5 remains tracked in the Q1 spec.
 3. HDR1 is complete with owner-accepted verification gaps. Q1.5 remains with the project owner.
 
+## December 2 — FIX-04 completion
+
+- The owner supplied a successful Next.js 16.4.6 Turbopack production build for the current revision and authorized merge and push. Lint, typecheck and tests passed in the implementation session.
+- The outer layouts for Home, App and My Flows aligned with the header at 320, 768 and 1440px. Nested routes use those same layouts, but their loaded data-dependent content was not observed because the browser remained in loading states.
+
+## December 2 — FIX-04 completion safety check
+
+- The owner requested merge and push. A fresh `pnpm build` retry with escalated permissions failed because the Turbopack CSS worker could not bind a local port (`EPERM`).
+- The current revision still needs a successful production build and loaded nested-route verification before completion under the explicitly invoked `$complete` workflow. No commit, merge or push was made.
+
+## December 2 — FIX-04 implementation
+
+- Branch `codex/fix-page-alignment`. Updated the outer main classes in `src/app/page.tsx`, `src/app/app/layout.tsx` and `src/app/flows/layout.tsx` to match the shared header width and gutters.
+- On Home, App and My Flows, browser measurements at 320, 768 and 1440px matched the header container edges and padding with no document overflow. Nested editor and flow-detail routes rendered their loading states; their data-dependent content and guest draft creation remain unverified in this browser session.
+- `pnpm lint`, `pnpm typecheck` and `pnpm test` passed (151 Vitest, 85 Foundry, 13 fork tests skipped). `pnpm build` failed in both sandbox and escalated retry when Turbopack could not bind a local port. User previously ran the production build successfully outside this environment for the prior revision, but this revision needs its own build.
+- Next action is obtain the current production build result and verify the loaded nested states, then review the change. No commit was made.
+
+## December 2 — FIX-04 scope
+
+- Scoped header and page container alignment in `context/current-feature.md`. The shared header uses `max-w-7xl px-4 md:px-6`; the homepage, builder layout and flows layout currently use narrower widths and different gutters.
+- Next action is owner review of FIX-04, followed by `$implement`. No application code was changed.
+
 ## December 2 — HERO1 completion
 
 - The owner authorized completion, merge and push after reviewing the recorded verification gaps. Reduced-motion preference emulation and a full cross-browser breakpoint matrix remain unverified. The desktop height target is exceeded slightly when counting both top and bottom spacing.

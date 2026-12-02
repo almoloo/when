@@ -10,6 +10,25 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task FIX-04 — Align page content with the header
+
+- **Type** Fix
+- **Status** Completed with loaded nested-route verification outstanding.
+- **Owner / worktree** Codex after owner approval.
+
+### Problem
+
+The shared header uses a centered `max-w-7xl` container with `px-4 md:px-6`. The homepage uses `max-w-6xl` with different gutters, and the `/app` and `/flows` layouts use `max-w-4xl`. Their outer content edges therefore do not align with the header across viewport widths.
+
+### Fix and scope
+
+Use the header's existing centered width and responsive horizontal padding for the outer main containers in `src/app/page.tsx`, `src/app/app/layout.tsx`, and `src/app/flows/layout.tsx`. This covers Home, the gallery, draft editor, My Flows and flow details. Keep the header itself and each page's vertical spacing, content, functionality and intentionally narrower inner text or controls unchanged. Preserve responsive stacking and the compact hero's bounded workflow fade. No shared theme, data, wallet or contract changes.
+
+### Build and verification
+
+- [ ] **Align outer containers.** Apply `mx-auto w-full max-w-7xl px-4 md:px-6` to the three existing main containers while retaining their vertical padding. Done when their content edges match the header container's padded edges at mobile, tablet and desktop widths, including pages nested under both layouts.
+- [ ] **Verify and review.** Inspect the five routes at 320, 768 and 1440px where route data is available, comparing left and right container edges with the header and checking no horizontal overflow, overlap, clipped controls or hero fade regression. Exercise guest builder navigation and relevant wallet-gated or public read-only states without signing. Record inaccessible data-dependent states as gaps. Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` sequentially where generated files may conflict. Record actual results and representative screenshots in the handoff.
+
 ## Task HERO1 — Compact homepage hero
 
 - **Status** Completed with owner-accepted verification gaps recorded below.
@@ -377,3 +396,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **HDR1 — Shared application header** - Use one responsive root header with shared navigation and wallet controls across all pages (Completed).
 
 - **HERO1 — Compact homepage hero** - Responsive hero with a bounded real workflow preview and gradual fade (Completed).
+
+- **FIX-04 — Align page content with the header** - Match outer page containers to the shared header width and gutters (Completed).
