@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 const ConnectedWalletControl = dynamic(() => import("./wallet-session"), {
   ssr: false,
-  loading: () => <span className="text-sm">Loading wallet…</span>,
+  loading: () => <button type="button" disabled className="min-h-11 rounded-md border border-border px-3 text-sm text-muted-foreground" aria-label="Loading wallet">Loading…</button>,
 });
 
 export function WalletControl() {

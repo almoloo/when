@@ -5,12 +5,6 @@ import { siteConfig } from "@/config/site";
 import { largeTransactionMonitor } from "@/features/templates/large-transaction-monitor";
 import { priorityTemplates } from "@/features/templates/priority-templates";
 
-const navigation = [
-  { label: "Home", href: "/" },
-  { label: "App", href: "/app" },
-  { label: "My Flows", href: "/flows" },
-] as const;
-
 const workflowSteps = [
   { title: "Choose a trigger", detail: "Pick the on-chain event that should start your flow." },
   { title: "Assemble your actions", detail: "Add blocks to check conditions, move tokens, or record an on-chain alert." },
@@ -35,27 +29,6 @@ const faq = [
 export default function Home() {
   return (
     <>
-      <header className="border-b border-foreground/10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <span className="text-xl font-bold tracking-tight">when.</span>
-          <nav aria-label="Primary">
-            <ul className="flex items-center gap-4 text-sm sm:gap-8">
-              {navigation.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={href === "/" ? "page" : undefined}
-                    className="rounded-sm py-2 text-foreground/75 hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      </header>
-
       <main className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-18 lg:py-24">
         <section aria-labelledby="landing-title" className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
           <div className="lg:pt-14">

@@ -8,6 +8,116 @@ FIX-01, FIX-02 and FIX-03 are complete. DS1 is complete. The project owner is ha
 
 1. Read root `AGENTS.md` and the active task in `context/current-feature.md`.
 2. Q1.1 through Q1.4 are approved. The owner authorized merging and pushing the release package to `main`. Q1.5 remains tracked in the Q1 spec.
+3. HDR1 is complete with owner-accepted verification gaps. Q1.5 remains with the project owner.
+
+## December 2 — HDR1 completion
+
+- The owner authorized commit, merge and push and waived the outstanding zoom, reduced-motion, account-change, connection-rejection, connection-error visual and saved comparison screenshot checks. These remain unverified.
+- The default Turbopack build, lint and tests passed in the completion session. Tests passed 151 Vitest and 85 Foundry cases with 13 fork tests skipped. Audit repairs and their browser evidence are recorded below.
+
+## December 2 — HDR1 audit repairs
+
+- Constrained mobile connection errors to the viewport with fixed side insets and made the mobile navigation sheet vertically scrollable. At 320×180, the sheet reported 256px of scrollable content, and keyboard focus reached My Flows with the sheet scrolled to reveal it. The connection failure itself was not reproduced in the browser.
+- Lint, typecheck, 151 Vitest tests, 85 Foundry tests, and the Webpack build passed, with 13 fork tests skipped. Initial typecheck conflicted with the concurrently running build; rerunning it after the build passed. Default Turbopack build remains unverified for this revision.
+
+## December 2 — HDR1 rendered contrast review
+
+- Inspected the desktop editor header and calculated contrast from its rendered colors. Inactive navigation measured 7.76:1, active navigation 14.27:1, and the Connect wallet label 4.70:1. The App section was visibly active on the nested draft route.
+- Actual 200% zoom, reduced-motion rendering, account changes, connection rejection, and saved comparison screenshots remain unverified. The local Header verification draft remains in the browser.
+
+## December 2 — HDR1 navigation regression checks
+
+- Added seven Vitest cases for the root and nested App/Flows active-link logic, including nonmatching path-segment prefixes. Lint, typecheck, 151 Vitest tests, 85 Foundry tests, and the Webpack build passed, with 13 fork tests skipped.
+- The owner’s successful normal Turbopack build preceded this behavior-preserving extraction. Actual 200% zoom, reduced-motion rendering, account changes, connection rejection and screenshots remain unverified.
+
+## December 2 — HDR1 draft preservation verification
+
+- Created a local draft named Header verification, connected a testnet wallet, disconnected it from the header, navigated to App and reopened the same draft with its name intact. Focus returned to Connect wallet after disconnect. The test draft remains in the browser. No transaction or signature was requested.
+- Actual 200% zoom, reduced-motion rendering, connected account changes, connection rejection and screenshots remain unverified.
+
+## December 2 — HDR1 supported wallet and disconnect verification
+
+- The owner switched the connected wallet from the unsupported chain to Base Sepolia using the header. The trigger reported Base Sepolia as supported, and the menu displayed the network and Testnet label. Arrow Down selected Disconnect wallet. Activating it showed Disconnecting before the Connect wallet button returned with keyboard focus.
+- After disconnect, the guest gallery remained usable and the Automatic Savings preview opened and dismissed with Escape and focus returned. The browser contained no drafts, so draft preservation was not directly verified in this run. No transaction or signature was requested.
+- Actual 200% zoom, reduced-motion rendering, connected account changes, connection rejection, screenshots and populated-draft preservation remain unverified.
+
+## December 2 — HDR1 connected wallet verification
+
+- The owner connected a wallet on an unsupported chain in the development browser. The header showed the actual account and unsupported status. The dropdown showed the account, connection status, chain ID, warning, configured testnet choices and disconnect action. Arrow Down focused the first switch action. At 320px the menu fit with an 8px viewport margin and no page-wide overflow. Escape closed it and returned focus to the wallet trigger.
+- Supported-chain switching, disconnect, connected zoom/reduced-motion and screenshot checks remain pending. No wallet switch, transaction or signature was requested during this check.
+
+## December 2 — Development server recovery
+
+- The user reported the dev server’s missing Tailwind loader error. The loader file existed and resolved from the current installation. Restarted the stale server process and confirmed the homepage and Connect wallet button render at localhost:3000. No application files were changed for this recovery.
+
+## December 2 — HDR1 accessibility follow-up
+
+- Inspected the production mobile header at 390px. A browser zoom shortcut did not change the viewport or device pixel ratio, so actual 200% zoom remains unverified. The browser reported reduced motion disabled. The production stylesheet contains reduced-motion rules, but their behavior under the preference remains unverified.
+- Remaining checks require a connected wallet or an injectable read-only wallet fixture, plus actual zoom and reduced-motion testing. The in-app browser does not expose a fixture-injection API.
+
+## December 2 — HDR1 production build and layout verification
+
+- The owner ran the default `pnpm build` successfully on this revision using Turbopack, including TypeScript and eight generated pages.
+- On that production output, the disconnected header measured 64px at 320px and 390px and 72px at 768px. The checked pages had no document-wide overflow at those widths. The mobile dialog opened with focus on Close, Tab moved to Home, and Escape returned focus to the menu trigger. Navigation reached App and My Flows, and the latter showed its disconnected wallet gate. The production primary button resolved to foreground #09090B on #8B5CF6, previously calculated at 4.70:1.
+- Connected wallet, network switching and disconnect interaction, connected dropdown behavior, actual 200% zoom, reduced motion and screenshots remain unverified. HDR1 acceptance remains open.
+
+## December 2 — HDR1 pending-action review
+
+- Disabled network switching while disconnecting and disabled disconnect while a network switch is pending. Added an accessible description to the mobile navigation dialog.
+- Lint, typecheck, 144 Vitest tests, 85 Foundry tests, and the Webpack build passed, with 13 fork tests skipped.
+- The existing development server holds the project lock and requires restart after the dependency reinstall. Normal Turbopack build remains blocked by local worker port restrictions. Connected-wallet interaction, visual and zoom checks remain outstanding.
+
+## December 2 — HDR1 unknown-network handling
+
+- Missing chain IDs now show Network unknown instead of Unsupported network. Known testnet IDs use configured metadata if the wallet provider has not supplied a chain object. Added mocked render checks for both states.
+- Lint, typecheck, 144 Vitest tests, 85 Foundry tests, and the Webpack build passed, with 13 fork tests skipped. Connected-wallet browser interactions, zoom, contrast, screenshots and normal Turbopack build remain unverified.
+
+## December 2 — HDR1 wallet state regression checks
+
+- Added three server-rendered Vitest checks using mocked wallet and menu primitives. They cover the actual connected address and testnet label, an unsupported chain with explicit switch choices, and suppression of repeated connection requests while the picker is open. They do not prove browser interactions or a real wallet connection.
+- Lint, typecheck, 142 Vitest tests, 85 Foundry tests, and the Webpack build passed. Thirteen fork tests skipped. Normal Turbopack build and connected-wallet browser checks remain unverified.
+- Correction to the earlier entry: the dependency versions are resolved in the lockfile but the manifest uses caret ranges. An attempt to pin exact versions triggered package verification that could not finish, so the prior manifest and installation were restored.
+
+## December 2 — HDR1 code review continuation
+
+- Reviewed the header and wallet changes against the design brief. Moved switch and disconnect errors into the open Radix menu so the modal accessibility tree can expose them.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and the Webpack build passed. Tests passed 139 Vitest and 85 Foundry cases with 13 fork skips.
+- Remaining acceptance gates require a working Turbopack build and a connected wallet or an injectable read-only wallet fixture. The available browser control cannot install the existing fixture, and this environment cannot bind the Turbopack CSS worker port. Menu focus, chain changes, disconnect, connected mobile overflow, zoom, contrast and screenshots remain unverified. HDR1 remains open.
+
+## December 2 — HDR1 accessibility continuation
+
+- Exposed the connecting state through the wallet button’s accessible name and busy state. Made the root header fallback match the mobile height and constrained the wallet dropdown to the available viewport height.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and the Webpack build passed. Tests passed 139 Vitest and 85 Foundry cases with 13 fork skips. The normal Turbopack build still failed to bind a local CSS worker port, including an escalated retry.
+- Connected-wallet and supported-network interaction, menu keyboard behavior with a provider, zoom, contrast, screenshots and normal Turbopack build remain unverified. HDR1 acceptance stays open.
+
+## December 2 — HDR1 wallet verification continuation
+
+- The production Webpack build opened the Reown picker from the header. The trigger stayed disabled while the picker was open and became available after Escape. The read-only injected-wallet fixture requires a browser-debugging API unavailable in this session, so actual connected, unsupported-chain and disconnect behavior remain unverified.
+- Replaced the network select inside the wallet menu with keyboard-navigable Radix menu items and use AppKit picker state to suppress repeated requests. Pinned header dependencies. Lint, typecheck, 139 Vitest and 85 Foundry tests, and Webpack build passed. Thirteen fork tests skipped. The default Turbopack build still failed to bind a CSS worker port.
+- Reinstalling dependencies left the already-running development server with stale module references. Its owner can restart that server to clear its current build error. No server process owned by the user was stopped.
+
+## December 2 — HDR1 verification continuation
+
+- Checked disconnected header widths at 320, 390 and 768px. Header heights were 64px at mobile widths and 72px at 768px, with no document overflow on the checked pages. Mobile menu navigation reached App and My Flows, and the menu closed.
+- Improved the loading control footprint, short address on narrow screens and focus restoration after disconnect. Lint, typecheck, 139 Vitest tests, 85 Foundry tests and the Webpack build passed. Thirteen fork tests skipped.
+- Connected wallet, account/chain changes, disconnect, supported-network switching, full keyboard flow, zoom, contrast, screenshots and normal Turbopack build remain unverified. HDR1 acceptance steps remain unchecked.
+
+## December 2 — HDR1 responsive header progress
+
+- Added responsive navigation and a Radix dialog, plus a provider-backed wallet menu with unsupported-network selection and disconnect. Installed Radix dialog and dropdown primitives and Lucide icons.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` and the Webpack build passed. Tests passed 139 Vitest and 85 Foundry cases with 13 fork skips. The existing development server showed the mobile menu at 320px, and Escape returned focus to its trigger.
+- Default Turbopack build remains blocked by local worker port restrictions. Real wallet states, 390px/desktop layout, overflow, zoom, contrast, full keyboard flow and acceptance checklist remain unverified. HDR1 steps remain unchecked pending review and evidence.
+
+## December 2 — HDR1 implementation started
+
+- Branch `codex/shared-header`. Mounted the existing header at the root and updated desktop navigation. Mobile navigation and wallet menu remain to implement.
+- `pnpm test` passed 139 Vitest and 85 Foundry tests, with 13 fork skips. Lint and typecheck passed. Webpack build passed with the existing dependency warning. Default Turbopack build failed to bind its CSS worker port, including an escalated retry. Browser verification remains pending. HDR1.1 remains unchecked.
+
+## December 2 — HDR1 header specification
+
+- Drafted on `main` at `1eefd6a`. Reviewed the supplied header brief, existing landing and nested layouts, DS1 tokens, shadcn Button, wallet hydration/session modules and chain configuration.
+- The task spec in `context/current-feature.md` covers the root header, responsive navigation, real wallet states and accessibility verification. It calls for adding the missing shadcn Sheet and DropdownMenu with the dependencies needed by those controls.
+- Pending owner approval. Changes are limited to the task board and handoff. Implementation, acceptance checklist, validation commands and browser verification are pending.
 
 ## December 2 — DS1 theme specification
 

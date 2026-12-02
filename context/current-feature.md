@@ -8,6 +8,57 @@ T2 is complete. The owner will handle Q1.5 publication and submission at the end
 
 DS1 is complete. The owner accepted the recorded verification gaps.
 
+HDR1 is complete with owner-accepted verification gaps.
+
+## Task HDR1 — Shared application header
+
+- **Type** Feature
+- **Status** Completed with owner-accepted verification gaps. Implementation and review evidence are recorded in the handoff.
+- **Dependencies** T1b landing navigation, I1 wallet integration, FIX-03 wallet hydration and DS1 dark theme
+- **Owner / worktree** Codex after owner approval. Scoped from `main` at `1eefd6a`.
+
+### Goal and scope
+
+Render one persistent header from the Next.js root layout on Home, App, draft editor, My Flows, and flow details. Keep Home and the draft builder accessible without a wallet, and preserve the existing My Flows wallet gate. Remove the landing header and the two nested header mounts while retaining each route’s main content wrapper, spacing, CTAs and footer. Scope wallet changes to the header control and its existing session integration. Route handlers, draft storage, deployment, RPC, contracts, and public flow discovery keep their existing behavior.
+
+T1b introduced the landing navigation and DS1 styled the existing headers. HDR1 covers the shared layout and its interactions. The handoff mentions an HDR1 draft, but the current task board, history and available branches contain no earlier HDR1 spec. This feature fits the existing route and wallet architecture.
+
+### Design reference
+
+Use the supplied `when-header-design.md` wireframes and acceptance checklist with the [When design system](design-system.md). The desktop reference puts `when.` at left and groups Home, App, My Flows, separator and wallet at right. The mobile reference puts `when.` at left and groups wallet and hamburger at right. The connected menu contains the account identity, current network and disconnect action, in that order. Use the existing Geist fonts and shared semantic tokens, including the dark foreground paired with violet primary fill. Keep any header-specific styling local.
+
+### Layout and wallet contracts
+
+| Area | Behavior |
+|---|---|
+| Root layout | Mount the header once alongside the existing wallet bootstrap. Use Next.js links and one route list for both navigation surfaces. Match `/` exactly and match `/app` and `/flows` on segment boundaries. Set `aria-current="page"` for the active section. |
+| Responsive shell | Sticky top placement, solid near-black background and thin bottom border. Use a 1280px maximum content width, 72px total height and 24px side padding on desktop, with 24px gaps between nav, decorative separator and wallet. Use 64px height, 16px side padding, 8px control gap and 44px touch targets on mobile. Start the desktop layout at 768px and verify it fits. Use a right-side shadcn Sheet that closes on navigation, including selection of the current route. |
+| Wallet source | Continue using the client-only Reown AppKit/Wagmi session and the single root hydration path. Read the actual address and connected chain from the provider. Use the existing registry and chain configuration for support and testnet classification. For unverified metadata, show the available chain name or ID with an explicit unsupported or unknown status. Show a Testnet badge only for known testnet metadata. |
+| Connect and restore | Keep the control footprint stable during client load and reconnect. Missing project configuration shows an unavailable state. Connect opens the existing picker on user action. The button reads “Connect wallet” on desktop and “Connect” on mobile with the full accessible name. Suppress duplicate picker opens and connector requests, show real pending status, and allow retry after cancellation, rejection or failure. Use the established inline status pattern without changing header height. |
+| Connected menu | Show the actual shortened address in an outline button with status indicator and chevron. Expose the full address, network and support status to assistive technology. Open the menu on request, align it to the trigger’s right edge with 8px offset and viewport collision padding, and cap the 280px menu width to the viewport. Let long network names wrap. Show a stable wallet icon fallback, account connection status, actual network and textual warnings. Keep informational rows outside the menu’s action sequence. |
+| Network switch and disconnect | For an unsupported network, offer the current Wagmi switching path using an explicit choice from configured testnets. Preserve the observed provider state during pending or failed actions and surface errors. Await the existing disconnect action and close the menu on success. Return focus to Connect when disconnect replaces the focused trigger. Disconnect is a wallet-session action and requires no transaction. |
+
+### Build loop and acceptance checklist
+
+Use `$implement` after owner approval. Read the installed Next.js layout and routing guides before editing. Review each step with its diff and acceptance evidence. Use `$audit` for the implementation review and `$complete` after review. Record command and browser evidence in the handoff.
+
+- [ ] **HDR1.1 — Shared desktop header.** Mount the header at the root and retire the page-specific headers. Reuse the shadcn Button and existing tokens. Done when all five page types display the same sticky dark header, the desktop cluster is grouped at the right edge, active paths use a neutral fill, and the existing landing, builder and flow content remain intact. Navigation stays usable during wallet actions.
+- [ ] **HDR1.2 — Mobile navigation and overlays.** Add only the missing shadcn Sheet and necessary compatible primitives. Use the shared routes and place the wallet and hamburger at right. Done when at 320px and 390px the wallet stays visible, the Sheet is titled and dismissible, Tab stays inside it while open, and Escape, close, and link selection each dismiss it with appropriate focus behavior. Verify 64px height, no overflow and stacking with AppKit and existing page dialogs.
+- [ ] **HDR1.3 — Wallet control and menu.** Add the missing shadcn DropdownMenu primitive and adapt the existing header wallet control. Done when configured disconnected, restoring, connecting, connected closed/open, disconnecting, error, unavailable and unsupported/unknown states follow actual provider signals. Verify menu alignment and viewport padding, keyboard selection and Escape/outside dismissal, status text, account and chain updates, rejection and retry, optional supported-network switching through the existing API, and focus after disconnect. A local draft still reopens after disconnect. The control issues no transactions and includes no example wallet data.
+- [ ] **HDR1.4 — Acceptance and validation.** Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and the default `pnpm build`. Check the spec’s full acceptance list in a browser on desktop, at the breakpoint, at 390px and 320px, and at 200% zoom. Capture representative screenshots and verify accessible names, keyboard and focus order, target sizes, reduced motion, rendered AA contrast and no horizontal overflow with the menu open. Check direct load and client navigation to both nested route types, an existing template preview, and the signed-out My Flows gate. Use the existing read-only injected-wallet approach where available and distinguish fixture results from real wallet verification. Record specific failures or unavailable checks.
+
+### Files, interfaces and non-goals
+
+| Area | Planned work |
+|---|---|
+| `src/app/layout.tsx`, landing header markup and the `/app` and `/flows` layouts | Single root mount and removal of duplicate headers. Preserve route wrappers. |
+| `src/components/layout/`, `src/components/ui/` | Shared header and navigation, reuse Button, supply shadcn Sheet and DropdownMenu. Reuse existing icon patterns or add compatible Lucide icons, with supporting package pins limited to the requested controls. |
+| `src/lib/wallet/WalletControl.tsx`, `src/lib/wallet/wallet-session.tsx` | Header presentation and provider-derived actions. Preserve the exported session providers used by route content, cache cleanup and existing wallet configuration. |
+
+No persisted data shape, public route, network allowlist, server interface or contract change is needed. Balances, copy-address, account management and changes to other overlays are outside this feature. Use existing browser and wallet fixtures for integration checks. If path matching or wallet-state logic is extracted into a pure helper with an otherwise untested branch, add focused Vitest coverage for that branch.
+
+**Scoping evidence.** Inspected the landing and nested layouts, Button, theme, wallet module, chain registry and prior handoff. The repository has no Sheet, DropdownMenu or toast primitive. Scope review added missing-config handling, stable reconnect behavior, focus return after trigger replacement and explicit checks for nested routes. Implementation and acceptance evidence are pending owner approval.
+
 ## Task DS1 — Shared Tailwind and shadcn theme
 
 - **Type** Feature
@@ -291,3 +342,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **FIX-03 — Fix wallet hydration on My Flows** - Defer Wagmi hydration and reconnect until after mount so signed-out visitors can open My Flows without the React render warning (Completed).
 
 - **DS1 — Shared Tailwind and shadcn theme** - Centralize When’s tokens and adopt them through shared controls and workflow surfaces (Completed).
+
+- **HDR1 — Shared application header** - Use one responsive root header with shared navigation and wallet controls across all pages (Completed).
