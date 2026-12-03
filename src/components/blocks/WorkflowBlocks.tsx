@@ -135,15 +135,13 @@ function StepList({
                     <p className="text-sm font-semibold">Then</p>
                     <StepList {...shared} steps={block.then} label="Then branch" branch={{ parentId: block.id, branch: "then" }} />
                   </div>
-                  {(block.otherwise.length > 0 || renderInsertion) && (
-                    <div className="space-y-2">
+                  <div className="space-y-2">
                       <p className="text-sm font-semibold">Otherwise</p>
                       <StepList
                         {...shared} steps={block.otherwise} label="Otherwise branch"
                         branch={{ parentId: block.id, branch: "otherwise" }}
                       />
-                    </div>
-                  )}
+                  </div>
                 </div>
               )}
             </BlockCard>

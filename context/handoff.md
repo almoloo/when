@@ -2,6 +2,60 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — TPS1 completion
+
+- Owner reported `next build` with Turbopack completed successfully, including compilation, TypeScript and static generation, and accepted remaining verification gaps. Latest agent-run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `git diff --check` passed; 13 optional fork tests skipped.
+- The owner accepted the recorded unverified checks, including saved screenshots, narrow Safari, save failure, busy dismissal guards, full responsive and accessibility matrix. The two audit findings were fixed and checked in Safari as recorded below. No on-chain transaction was performed.
+
+## December 3 — TPS1 audit fixes
+
+- Addressed both audit findings. Requirements now have explicit list and list-item roles, and release-backed setup addresses use labelled read-only wrapping text areas. The focus cycle includes these fields.
+- Safari exposed a list with three separate items and both labelled address fields. Tab moved through both fields and back to Close, and Command-A selected the entire first address. Desktop rendering was inspected; actual screen-reader speech and narrow wrapping remain unverified.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (157 Vitest, 85 Foundry, 13 fork tests skipped) and `git diff --check` passed. The existing Turbopack build and broader acceptance gaps below remain open.
+
+## December 3 — TPS1 Safari verification
+
+- Opened all eight previews in Safari. Confirmed monitor empty Otherwise, cross-chain and scheduled routes, reward pause and requirements, visible Close, and return focus. Safari initially let Tab leave the dialog; added explicit focus cycling and verified Tab and Shift-Tab wrap between Close and Use Template. Escape dismissed and returned focus.
+- Safari created two local Large Transaction Monitor test drafts. The first revealed Back restored a busy dialog. Closing and resetting the sheet after successful creation fixed the issue; a second creation and Back returned to a usable gallery. Busy label and disabled Close were observed.
+- Zoomed Safari three increments and reached the footer by scrolling the whole dialog; exact 200% was not confirmed. Desktop screenshots were inspected but not saved. Narrow Safari, simulated save failure, busy Escape/double-click, exact breakpoints, contrast, screen-reader announcements and full zoom/reduced-motion checks remain unverified.
+- After fixes, `pnpm lint`, `pnpm typecheck`, `pnpm test` (157 Vitest, 85 Foundry, 13 fork tests skipped) and `git diff --check` passed. Turbopack build remains blocked as recorded below; prior Webpack build predates these fixes.
+
+## December 3 — TPS1 additional review
+
+- Inspected Revenue Splitter including both transfers and confirmed reopening resets the scroll. Inspected Recurring Payment’s Lasna to Base route, Automatic Savings release-backed setup addresses and Approval Watchdog’s optional spender and empty Otherwise branch. Desktop and mobile screenshots were inspected in the browser, but could not be saved with the available browser interface.
+- `pnpm exec next build --webpack` passed with a dependency warning. This is supplementary evidence only: the required Turbopack build remains blocked by port binding and Webpack does not establish Tailwind output correctness. The earlier dev browser inspection used actual Turbopack CSS.
+- Reviewed the changed source, shared renderer and focused test against the active spec and standards. No additional actionable code finding was identified in the inspected paths. This review is incomplete while the full browser matrix, save failure, busy dismissal guards, saved screenshot evidence and production Turbopack build remain unverified.
+
+## December 3 — TPS1 guest flow verification
+
+- In the running app, Large Transaction Monitor displayed its empty Otherwise branch. Use Template showed the busy state with Close disabled and navigated to a saved editable guest draft. The test created a local draft in the browser.
+- Stopped the development server and retried `pnpm build` with escalation. Turbopack again failed on local port binding. Saved screenshots, complete responsive and template matrix, save failure, busy dismissal guards and audit remain pending.
+
+## December 3 — TPS1 shared renderer follow-up
+
+- Owner approved the targeted shared renderer change. Empty Otherwise branches now show “No blocks yet” in read-only views. The focused renderer test passed. `pnpm lint`, `pnpm typecheck`, `pnpm test` (157 Vitest, 85 Foundry, 13 fork tests skipped) and `git diff --check` passed.
+- Production build remains blocked by Turbopack port binding after escalated retries. Saved screenshots, complete browser matrix, busy/error verification and full audit remain pending. No TPS1 acceptance steps are marked complete.
+
+## December 3 — TPS1 verification update
+
+- At 320×700, Cross-chain Payment showed its full-width sheet, wrapped requirements, correct network route and persistent footer. Close returned focus to its opener. Screenshot inspected in browser but not saved.
+- Fresh `pnpm test` passed 156 Vitest and 85 Foundry tests, 13 fork tests skipped. `pnpm build` again failed because Turbopack could not bind a port, including escalated execution.
+- The existing shared renderer suppresses empty Otherwise branches in preview mode (`WorkflowBlocks.tsx`), conflicting with TPS1.2 and the attachment. Shared renderer changes are explicitly outside scope. Owner decision needed before changing it. The remaining matrix, saved screenshots, busy/error checks and audit are pending.
+
+## December 3 — TPS1 sheet implementation in progress
+
+- Updated the sheet header, numbered requirements, optional setup, workflow frame and footer. Desktop Large Transaction Monitor was visually inspected in the browser and Escape returned focus to its opener. Screenshot was inspected but not saved. Mobile, full template matrix, save error/busy and draft creation checks remain open.
+- `pnpm lint` and `pnpm typecheck` passed. Previous `pnpm test` passed 156 Vitest and 85 Foundry tests with 13 fork tests skipped before the latest visual edits. `pnpm build` failed because Turbopack could not bind a port, including after an escalated retry. Re-run test and build and complete browser evidence before checking off TPS1 steps.
+
+## December 3 — TPS1 header in progress
+
+- Branch `codex/template-preview-sheet` contains the first sheet/header changes in `src/features/templates/TemplateGallery.tsx`. `pnpm test` passed 156 Vitest and 85 Foundry tests, with 13 fork tests skipped. `pnpm build` was still running when last checked. Browser visual verification and the remainder of TPS1 remain pending. Resume at TPS1.1 and inspect the build before requesting review.
+
+## December 3 — TPS1 preview sheet spec
+
+- Prepared the TPS1 spec on `main` at `0687be2`. It revises the completed APP1.3 sheet using the supplied design and keeps the existing guest and draft interfaces. Spec and handoff are the only files changed for this step.
+- Next action is owner review of TPS1, including the proposed helper copy and numbered requirements. After approval, use `$implement` starting at TPS1.1. Browser checks, screenshots, validation commands and audit are pending implementation.
+
 ## December 3 — APP1 completion
 
 - Owner accepted remaining verification limits and authorized completion, merge and push. Final `pnpm build` passed and `pnpm test` passed 156 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. Earlier lint and typecheck passed. Guest, template, Safari zoom, reduced motion and wallet verification are recorded below.

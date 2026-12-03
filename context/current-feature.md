@@ -10,6 +10,33 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+## Task TPS1 — Template preview sheet redesign
+
+- **Status** Completed; owner accepted the remaining verification gaps and reported a successful Turbopack build.
+- **Owner and base** Codex on `codex/template-preview-sheet` from `main` at `0687be2`.
+- **Related work** Revises the completed APP1.3 drawer presentation. The approved product overview still covers this guest flow.
+- **Design reference** [Supplied preview sheet design](../../../Downloads/when-template-preview-sheet-design.md), particularly §§3–11 and §16, and the [When design system](design-system.md). The attachment supplies an annotated layout schematic, dimensions and copy. Its referenced inline concept was not included as a separate rendered image.
+
+### Goal and scope
+
+Help a guest understand a template’s purpose, networks, setup requirements and complete workflow before using it. Update only the modal opened from the `/app` gallery. Preserve the gallery cards and entry points, editor, workspace drafts, shared header, wallet integration, global theme, shared renderer, catalog content, release data and draft behavior.
+
+### Build loop and acceptance checklist
+
+After owner approval, use `$implement` in the order below and review the result with `$audit` before completion. Read applicable installed Next.js guidance before editing.
+
+- [ ] **TPS1.1 — Sheet and header.** Keep the native dialog and accessible title/summary. Use a 560px full-height right sheet from 640px, full-screen below, 60% scrim with subtle blur, a muted 11px `TEMPLATE PREVIEW` eyebrow and a separate visible `Close` button with an X and a 44px minimum target. Reuse the gallery icon/tone for the 48px desktop and 40px mobile tiles. Use the specified 26px/22px title, 14px summary and wrapping 12px network row with `Testnet`. Deduplicate same-network names and expose trigger/action roles for distinct networks. Use the configured `Reactive Lasna` label. Done when the long title wraps clear of Close and both cross-network routes are correct and accessible.
+- [ ] **TPS1.2 — Requirements and workflow.** Under `What you’ll need`, show complete verbatim requirements in a semantic ordered list, with muted mono `01`, `02`, `03` markers, 12px row padding and quiet internal dividers. Group release-backed Savings setup under `Setup addresses` only when entries exist, preserving read-only access and selection of complete wrapping values. Add the proposed Cross-chain Payment clarification `The callback requests a destination action. It does not bridge tokens.` and workflow helper `Required parameters are configured in the editor.` as part of this reviewable copy. Separate `Workflow` with a divider and frame the unchanged `WorkflowBlocks mode="preview"` in a recessed 12px-radius canvas, with 16px desktop padding and 12px or less on mobile. Omit the optional `End of workflow` label. Done when no copy, field, branch, reference or meaningful missing/optional state is clipped, collapsed or substituted, including at 320px.
+- [ ] **TPS1.3 — Footer, scrolling and state.** Put the full-width 48px shared primary `Use Template` action above the centered helper `Creates an editable draft in your browser.` Use a decorative trailing arrow when idle, a disabled `Creating draft…` button with a reduced-motion-safe spinner when busy, and the exact `The draft could not be saved. Try again.` alert above the action on failure. Preserve the save guard, disabled dismissal while creating, and keyboard retry with selection and scroll intact. Keep header/footer persistent in the flex layout while the body scrolls. Use responsive 24px/16px gutters, mobile safe-area padding, viewport-height fallback, and whole-dialog scrolling when the header/footer leave too little body space. Done when Close and the action are reachable in normal, short and zoomed layouts, including the error state.
+- [ ] **TPS1.4 — Browser evidence.** Verify all eight named openers, fresh scroll on reopening the same or another template, no draft on open/close, idle Close and Escape, inert backdrop without dismissal, keyboard focus trap and return to the exact opener. Verify signed-out Use Template saves a distinct editable draft and navigates to its editor. In an isolated browser, exercise delayed/rejected saving, duplicate submission prevention, busy dismissal guards, a single announced failure, preserved scroll/selection and successful in-place retry. Follow the design’s §16 data matrix, including Savings setup present/absent, both distinct network pairs, the monitor’s empty branch and the splitter’s two transfers. Review 320, 390, 640, 768, 1024, 1280 and 1440px, short heights, 200% zoom, reduced motion, safe areas, accessible names, touch targets, wrapping, focus and rendered AA contrast. Save desktop/mobile screenshots plus cross-chain, scrolled long flow, busy and save-error views. Record any simulated states and any checks or deviations still open.
+- [ ] **TPS1.5 — Repository validation and audit.** Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `git diff --check`, with type generation and build sequential. Record actual results, screenshot paths and deviations in the handoff. Review the diff against the design and confirm the sheet-only scope before requesting any completion authorization.
+
+### Files, interfaces and data
+
+- Keep runtime work within the preview in `src/features/templates/TemplateGallery.tsx` and small sheet-local files if needed. Keep the existing client boundary, native dialog, opener and scroll refs, selection and save handling. Use the existing shadcn Button, semantic theme tokens and installed Lucide. No new dependency or parallel modal implementation.
+- `templateCatalog` and existing presentation metadata govern identity, networks, content and drafts. `WorkflowBlocks` receives the original selected draft in `preview` mode. Existing `createDraft` and `/app/[draftId]` navigation are load-bearing. Persisted shapes, routes, APIs and contracts stay outside this task.
+- The design’s JSX and CSS are examples. Use the repository’s actual APIs and tokens. Test with local browser data and isolated fixtures. This sheet changes no on-chain behavior.
+
 ## Task APP1 — App workspace redesign
 
 - **Status** Completed; owner accepted the remaining verification limits.
@@ -550,3 +577,5 @@ Copy this section into the active task, preserving roadmap and history.
 - **FTR1 — Homepage footer** - Minimal attribution and owner-confirmed project repository link (Completed).
 
 - **APP1 — App workspace redesign** - Restyle the guest drafts workspace, compact template gallery and complete preview drawer (Completed).
+
+- **TPS1 — Template preview sheet redesign** - Revise the APP1 drawer’s header, numbered requirements, workflow canvas and persistent footer (Completed).

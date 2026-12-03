@@ -40,6 +40,15 @@ describe("shared workflow block view", () => {
     expect(preview).not.toMatch(/<button|<input|draggable=/);
   });
 
+  it("shows an empty Otherwise branch in read-only previews", () => {
+    const draft = draftFromWorkflow(workflow);
+    const condition = draft.steps[1];
+    if (condition.kind !== "if") throw new Error("Expected a conditional branch");
+    condition.otherwise = [];
+    const markup = renderToStaticMarkup(<WorkflowBlocks mode="preview" draft={draft} />);
+    expect(markup).toMatch(/Otherwise<\/p><p[^>]*>No blocks yet\.<\/p>/);
+  });
+
   it("lets the editor supply controls without changing order", () => {
     const markup = renderToStaticMarkup(
       <WorkflowBlocks
