@@ -64,6 +64,7 @@ export function ActionFields({ step, draft, visible, disabled, diagnostics, onCh
           </select>
         )}
       </EditorField>
+      {!matches && <a className="inline-block text-xs text-trigger underline" href="#destination-settings" onClick={() => document.getElementById("destination-settings")?.focus()}>Go to Destination and spending</a>}
       <p className="wrap-break-word text-xs text-foreground/70">
         {asset ? `Amount on ${chain?.name} · ${asset.token} · ${asset.decimals} decimals`
           : "Set the destination network, token address and decimals to match amount units."}

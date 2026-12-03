@@ -5,7 +5,7 @@ import type { DraftTrigger } from "@/lib/workflow/draft-schema";
 
 import { EditorField as Field, fieldControl as control } from "./OperandField";
 const hint = "text-xs text-foreground/70";
-const button = "rounded-md border border-foreground/20 px-2 py-1 text-xs enabled:hover:bg-foreground/5 disabled:opacity-50";
+const button = "min-h-11 rounded-md border border-foreground/20 px-2 py-1 text-xs enabled:hover:bg-foreground/5 disabled:opacity-50";
 
 export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveEventField, disabled }: {
   trigger: DraftTrigger;
@@ -17,9 +17,9 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
   const diagnostics = diagnoseDraftTrigger(trigger, destinationChainId);
   const error = (field: string) => diagnostics.find((diagnostic) => diagnostic.field === field)?.message;
 
-  function input(field: string, label: string, value: string | null, update: (value: string | null) => void, numeric = false) {
+  function input(field: string, label: string, value: string | null, update: (value: string | null) => void, numeric = false, help?: string) {
     return (
-      <Field label={label} error={error(field)}>
+      <Field label={label} hint={help} error={value === null && error(field) ? "Enter a value" : error(field)}>
         {(attributes) => (
           <input
             {...attributes}
@@ -52,7 +52,7 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
   if (trigger.kind === "scheduled") {
     fields = (
       <>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           {input("start", "Start time (Unix seconds)", trigger.start, (start) => onChange({ ...trigger, start }), true)}
           {input("interval", "Repeat interval (seconds)", trigger.interval, (interval) => onChange({ ...trigger, interval }), true)}
           {select("cron", "Cron cadence", trigger.cron, (cron) => onChange({ ...trigger, cron }), (
@@ -78,7 +78,7 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
       const hasFilters = trigger.filters.some((filter) => filter !== null);
       fields = (
         <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3">
             {chain}
             {input("emitter", "Emitting contract address", trigger.emitter, (emitter) => onChange({ ...trigger, emitter }))}
           </div>
@@ -139,11 +139,12 @@ export function TriggerFields({ trigger, destinationChainId, onChange, onRemoveE
     } else {
       const accountLabel = { tokenSent: "Sender address", tokenReceived: "Recipient address", tokenApproval: "Token owner address" }[trigger.kind];
       fields = (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           {chain}
-          {input("token", "ERC-20 token address", trigger.token, (token) => onChange({ ...trigger, token }))}
-          {input("account", accountLabel, trigger.account, (account) => onChange({ ...trigger, account }))}
-          {input("decimals", "Token decimals", trigger.decimals, (decimals) => onChange({ ...trigger, decimals }), true)}
+          {input("token", "ERC-20 token address", trigger.token, (token) => onChange({ ...trigger, token }), false, "The token your flow should watch.")}
+          {input("account", accountLabel, trigger.account, (account) => onChange({ ...trigger, account }), false,
+            trigger.kind === "tokenReceived" ? "Only matching incoming transfers trigger the flow." : undefined)}
+          {input("decimals", "Token decimals", trigger.decimals, (decimals) => onChange({ ...trigger, decimals }), true, "Use the token’s actual decimal precision.")}
           {trigger.kind === "tokenApproval" && (
             <div className="space-y-1">
               {input("spender", "Spender address (optional)", trigger.spender, (spender) => onChange({ ...trigger, spender }))}

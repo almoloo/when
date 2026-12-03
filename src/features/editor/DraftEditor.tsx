@@ -7,6 +7,7 @@ import { WorkflowBlocks } from "@/components/blocks/WorkflowBlocks";
 import { DeploymentReview } from "@/features/deployment/DeploymentReview";
 import { compileDraft } from "@/lib/workflow/draft";
 import { EditorStructure } from "./EditorStructure";
+import { diagnosticLabel } from "./diagnostic-label";
 import type { DraftRead } from "@/lib/storage/draft-record";
 import { createDraft, getDraft, saveDraft } from "@/lib/storage/drafts";
 import type { DraftContent, DraftRecord } from "@/lib/workflow/draft-schema";
@@ -42,7 +43,7 @@ export function DraftEditor({ id }: { id: string }) {
     setAttempt((value) => value + 1);
   }
 
-  if (state.status === "loading") return <p role="status">Opening draft…</p>;
+  if (state.status === "loading") return <div className="rounded-xl border border-border bg-surface-raised p-6"><p role="status" className="text-muted-foreground">Opening draft…</p></div>;
   if (state.status === "ready") return <OpenDraft initial={state.record} reopen={reopen} />;
 
   const title = {
@@ -57,7 +58,7 @@ export function DraftEditor({ id }: { id: string }) {
   }[state.status];
 
   return (
-    <section className="space-y-3">
+    <section className="mx-auto max-w-xl space-y-3 rounded-xl border border-border bg-surface-raised p-6">
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       <p role={state.status === "failed" ? "alert" : undefined} className="text-foreground/70">{description}</p>
       <div className="flex flex-wrap items-center gap-4">
@@ -126,50 +127,24 @@ function OpenDraft({ initial, reopen }: { initial: DraftRecord; reopen: () => vo
   const needsRecovery = status !== "saving" && status !== "saved";
   return (
     <section aria-labelledby="editor-title" className="space-y-6">
-      <header className="space-y-3">
+      <header className="space-y-3 border-b border-border bg-surface-raised px-4 py-5 sm:px-6 min-[701px]:sticky min-[701px]:top-16 min-[701px]:z-30 md:top-[72px] [@media(max-height:650px)]:static">
+        <p className="text-sm text-muted-foreground"><Link href="/app" className="underline">All drafts</Link> / Edit flow</p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 id="editor-title" className="text-3xl font-semibold tracking-tight">
-            {preview ? content.title.trim() || "Untitled Flow" : "Edit flow"}
-          </h1>
-          <button type="button" className={saveCopy} onClick={() => setPreview((open) => !open)}>
+          <h1 id="editor-title" className="sr-only">{preview ? content.title.trim() || "Untitled Flow" : "Edit flow"}</h1>
+          {preview ? <p className="text-2xl font-semibold">{content.title.trim() || "Untitled Flow"}</p> : <label className="min-w-0 basis-full sm:flex-1">
+            <span className="sr-only">Flow name</span>
+            <input value={content.title} disabled={copyState === "copying"} onChange={(event) => edit({ ...content, title: event.target.value })}
+              placeholder="Untitled Flow" className="min-h-11 w-full rounded-lg border border-transparent bg-transparent px-1 py-1 text-2xl font-semibold tracking-tight focus-visible:border-input focus-visible:outline-2 focus-visible:outline-ring" />
+          </label>}
+          <button type="button" className={`${saveCopy} min-h-11 w-full bg-primary text-primary-foreground sm:w-auto`} onClick={() => setPreview((open) => !open)}>
             {preview ? "Back to editing" : "Preview flow"}
           </button>
         </div>
-        {!preview && <label className="block max-w-xl space-y-2">
-          <span className="block text-sm font-medium">Flow name</span>
-          <input
-            value={content.title}
-            disabled={copyState === "copying"}
-            onChange={(event) => edit({ ...content, title: event.target.value })}
-            className="w-full rounded-xl border border-foreground/20 bg-background px-4 py-2.5"
-          />
-        </label>}
         <p role="status" className="text-sm text-foreground/70">{saveMessages[status]}</p>
       </header>
-      {preview ? (
-        <div className="space-y-4">
-          <section aria-label="Configuration review" className="space-y-2 rounded-xl border border-foreground/20 p-4 text-sm">
-            <p className="font-semibold">{compiled.ok ? "Workflow configuration validated" : "Changes needed"}</p>
-            <p className="text-foreground/70">Local draft preview. On-chain setup and funding are checked during deployment.</p>
-            {content.policies.some(({ kind }) => kind === "deposit") &&
-              <p className="text-foreground/70">Vault setup unverified.</p>}
-            {!compiled.ok && <ul className="list-disc space-y-1 ps-5">
-              {compiled.diagnostics.map(({ blockId, field, message }, index) => {
-                const policy = /^policies\.(\d+)/.exec(field ?? "");
-                const location = blockId ? `Block ${blockId} · ` : policy ? `Policy ${Number(policy[1]) + 1} · ` : "";
-                return <li key={index}>{location}{message}</li>;
-              })}
-            </ul>}
-          </section>
-          <WorkflowBlocks mode="preview" draft={content} />
-          <DeploymentReview draftId={initial.id} workflow={compiled.ok ? compiled.workflow : null} />
-        </div>
-      ) : (
-        <EditorStructure draft={content} diagnostics={compiled.ok ? [] : compiled.diagnostics}
-          onChange={edit} disabled={copyState === "copying"} />
-      )}
       {needsRecovery && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning bg-warning-tint p-4">
+          <p className="w-full text-sm">{saveMessages[status]}</p>
           {status === "failed" && (
             <button
               type="button"
@@ -194,6 +169,31 @@ function OpenDraft({ initial, reopen }: { initial: DraftRecord; reopen: () => vo
           {copyState === "failed" && <p role="alert">The new draft could not be saved. Try again.</p>}
         </div>
       )}
+      {preview ? (
+        <div className="space-y-4">
+          <div><p className="text-xs font-semibold tracking-wider text-trigger">FLOW PREVIEW · TESTNET ONLY</p><h2 className="mt-2 text-xl font-semibold">Review your configuration before deployment.</h2></div>
+          <section aria-label="Configuration review" className={`space-y-2 rounded-xl border p-4 text-sm ${compiled.ok ? "border-border bg-surface-raised" : "border-warning bg-warning-tint"}`}>
+            <p className="font-semibold">{compiled.ok ? "Workflow configuration validated" : "Changes needed"}</p>
+            <p className="text-foreground/70">Local draft preview. On-chain setup and funding are checked during deployment.</p>
+            {content.policies.some(({ kind }) => kind === "deposit") &&
+              <p className="text-foreground/70">Vault setup unverified.</p>}
+            {!compiled.ok && <ul className="list-disc space-y-1 ps-5">
+              {compiled.diagnostics.map(({ blockId, field, message }, index) => {
+                const policy = /^policies\.(\d+)/.exec(field ?? "");
+                const location = blockId ? `Block ${blockId} · ` : policy ? `Policy ${Number(policy[1]) + 1} · ` : "";
+                const label = diagnosticLabel(field, content, blockId);
+                return <li key={index}>{location}{label ? `${label} · ` : ""}{message === "Invalid input: expected string, received null" ? "Enter a value" : message}</li>;
+              })}
+            </ul>}
+          </section>
+          <section className="space-y-3 rounded-2xl border border-border bg-surface-raised p-4"><h2 className="text-lg font-semibold">Workflow</h2><WorkflowBlocks mode="preview" presentation="editor" draft={content} /></section>
+          <DeploymentReview draftId={initial.id} workflow={compiled.ok ? compiled.workflow : null} />
+        </div>
+      ) : (
+        <EditorStructure draft={content} diagnostics={compiled.ok ? [] : compiled.diagnostics}
+          onChange={edit} disabled={copyState === "copying"} />
+      )}
+
     </section>
   );
 }

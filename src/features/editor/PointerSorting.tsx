@@ -1,24 +1,27 @@
 import { useDraggable, useDroppable } from "@dnd-kit/react";
 import type { ReactNode } from "react";
+import { Move } from "lucide-react";
 import type { BlockPosition } from "@/lib/workflow/draft-structure";
 
 export type DragData = { label?: string; position?: BlockPosition };
 
-export function DragHandle({ id, label, disabled }: { id: number; label: string; disabled: boolean }) {
+export function DragHandle({ id, label, disabled, onMove }: { id: number; label: string; disabled: boolean; onMove: () => void }) {
   const { ref, handleRef, isDragging } = useDraggable<DragData>({ id, disabled, data: { label } });
   return (
     <span ref={ref} className="inline-flex">
-      <span
+      <button
         ref={handleRef}
+        type="button"
         data-drag-block={id}
-        aria-hidden="true"
-        title={`Drag ${label}`}
-        className={`inline-flex touch-none select-none rounded-md border border-foreground/20 px-2 py-1 text-xs font-medium ${
-          disabled ? "cursor-default opacity-50" : isDragging ? "cursor-grabbing" : "cursor-grab hover:bg-foreground/5"
-        }`}
+        data-move-block={id}
+        aria-label={`Move ${label}`}
+        title={`Drag or move ${label}`}
+        disabled={disabled}
+        onClick={onMove}
+        className={`inline-flex size-11 touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
       >
-        Drag
-      </span>
+        <Move size={19} aria-hidden="true" />
+      </button>
     </span>
   );
 }
@@ -38,12 +41,14 @@ export function DropGap({ id, position, disabled, dragging, children }: {
       ref={ref}
       data-drop-position={id}
       data-drop-active={highlight || undefined}
-      className={`min-h-8 rounded-md ${
+      className={`flex min-h-8 flex-col items-center justify-center rounded-md ${
         highlight ? "bg-accent ring-2 ring-ring"
           : dragging && !disabled ? "bg-foreground/5" : ""
       }`}
     >
+      <span aria-hidden="true" className="my-1 h-3 w-px bg-foreground/20" />
       {children}
+      <span aria-hidden="true" className="my-1 h-3 w-px bg-foreground/20" />
     </div>
   );
 }

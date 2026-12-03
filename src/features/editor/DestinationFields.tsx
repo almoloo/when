@@ -7,7 +7,7 @@ import { LASNA_CHAIN_ID, MAX_POLICIES } from "@/lib/workflow/schema";
 import { EditorField, fieldControl } from "./OperandField";
 
 type Policy = DraftContent["policies"][number];
-const button = "rounded-md border border-foreground/20 px-2 py-1.5 font-medium disabled:opacity-50";
+const button = "min-h-11 rounded-md border border-foreground/20 px-2 py-1.5 font-medium disabled:opacity-50";
 const textFields = [
   ["token", "Token address"],
   ["decimals", "Token decimals"],
@@ -30,8 +30,9 @@ export function DestinationFields({ draft, diagnostics, disabled, onChange }: {
   const origin = draft.trigger && (draft.trigger.kind === "scheduled" ? String(LASNA_CHAIN_ID) : draft.trigger.chainId);
 
   return (
-    <fieldset disabled={disabled} className="space-y-3 rounded-xl border border-foreground/20 p-4 text-sm">
+    <fieldset disabled={disabled} className="space-y-3 rounded-xl border border-border bg-surface-raised p-4 text-sm">
       <legend className="px-1 font-semibold">Destination and spending</legend>
+      <p className="text-xs text-muted-foreground">Choose where actions run and how tokens can be spent.</p>
       <EditorField label="Destination network">
         {(attributes) => <select {...attributes} className={fieldControl} value={draft.destinationChainId ?? ""}
           onChange={(event) => onChange(changeDraftDestination(draft, event.target.value || null))}>
@@ -40,6 +41,7 @@ export function DestinationFields({ draft, diagnostics, disabled, onChange }: {
         </select>}
       </EditorField>
       {draft.policies.length > 0 && <p className="text-xs text-foreground/70">Changing the network clears policy token and target addresses. Review the caps and amount units for the new network.</p>}
+      {draft.policies.length === 0 && <p className="text-xs text-muted-foreground">No spending policies. Transfer and deposit actions require a matching policy.</p>}
       {draft.policies.map((policy, index) => {
         function change(next: Policy) {
           onChange({ ...draft, policies: draft.policies.map((current, position) => position === index ? next : current) });
@@ -61,7 +63,7 @@ export function DestinationFields({ draft, diagnostics, disabled, onChange }: {
               </select>}
             </EditorField>
             {crossChainPayment && <p className="text-xs text-foreground/70">The origin event triggers a payment from tokens already on the destination. Tokens stay on their own chains.</p>}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-3">
               {textFields.map(([field, label]) => (
                 <EditorField key={field} label={field === "target" && policy.kind === "deposit" ? "Vault address" : label}
                   error={diagnostics.find((entry) => entry.field === `policies.${index}.${field}`)?.message}>
@@ -77,10 +79,10 @@ export function DestinationFields({ draft, diagnostics, disabled, onChange }: {
           </fieldset>
         );
       })}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} disabled={draft.policies.length >= MAX_POLICIES}
+      <div className="grid gap-2">
+        <button type="button" className={`${button} w-full border-dashed`} disabled={draft.policies.length >= MAX_POLICIES}
           onClick={() => addPolicy("transfer")}>Add transfer policy</button>
-        <button type="button" className={button} disabled={draft.policies.length >= MAX_POLICIES}
+        <button type="button" className={`${button} w-full border-dashed`} disabled={draft.policies.length >= MAX_POLICIES}
           onClick={() => addPolicy("deposit")}>Add vault policy</button>
       </div>
     </fieldset>

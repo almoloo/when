@@ -1,25 +1,32 @@
 import { useId, type ReactNode } from "react";
-import { testnets } from "@/config/chains";
-import { availableOutputs, matchesOperandType, operandType, valueLabel, type VisibleOutputs } from "@/lib/workflow/block-catalog";
-import { draftLiteralError } from "@/lib/workflow/draft";
-import type { DraftOperand } from "@/lib/workflow/draft-schema";
-import { ValueKind } from "@/lib/workflow/schema";
-import type { ValueType } from "@/lib/workflow/validate";
+import "./editor-fields.css";
+import { testnets } from "../../config/chains";
+import { availableOutputs, matchesOperandType, operandType, valueLabel, type VisibleOutputs } from "../../lib/workflow/block-catalog";
+import { draftLiteralError } from "../../lib/workflow/draft";
+import type { DraftOperand } from "../../lib/workflow/draft-schema";
+import { ValueKind } from "../../lib/workflow/schema";
+import type { ValueType } from "../../lib/workflow/validate";
 
-export const fieldControl = "w-full min-w-0 rounded-md border border-input bg-background px-2 py-1.5";
+export const fieldControl = `w-full min-w-0 min-h-11 rounded-md border border-border-strong bg-background px-3 py-2 editor-field-control`;
 type Attributes = { id: string; "aria-invalid": boolean; "aria-describedby"?: string };
 
-export function EditorField({ label, error, children }: {
+export function EditorField({ label, error, hint, children }: {
   label: string;
   error?: string;
+  hint?: string;
   children: (attributes: Attributes) => ReactNode;
 }) {
   const id = useId();
   return (
     <div className="min-w-0 space-y-1">
       <label htmlFor={id} className="block font-medium">{label}</label>
-      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? `${id}-error` : undefined })}
+      {children({
+        id,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined,
+      })}
       {error && <p id={`${id}-error`} className="text-xs text-destructive">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -116,7 +123,7 @@ export function OperandField({ label, value, visible, kinds, expected, onChange,
     <div className="min-w-0 space-y-2">
       <EditorField label={label} error={invalidOutput ? "Choose an available output with compatible type and units" : invalidLiteral ? "Choose a compatible literal type" : undefined}>
         {(attributes) => (
-          <select {...attributes} className={fieldControl} value={selection} onChange={(event) => {
+          <select {...attributes} className={`${fieldControl} ${value?.source === "output" && !invalidOutput ? "border-value bg-value-tint text-value" : ""}`} value={selection} onChange={(event) => {
             const selected = event.target.value;
             const output = outputs.find((option) => option.value === selected);
             if (output) return onChange(output.reference);
@@ -142,6 +149,8 @@ export function OperandField({ label, value, visible, kinds, expected, onChange,
           </select>
         )}
       </EditorField>
+      {outputs.length === 0 && !value && <p className="text-xs text-muted-foreground">No compatible earlier outputs are available in this scope. Choose a permitted literal value.</p>}
+      {selectedOutput && !invalidOutput && value?.source === "output" && <p className="break-words text-xs text-value">{selectedOutput.source} · {selectedOutput.label} · Block #{value.blockId} · {valueLabel(selectedOutput.kind)}</p>}
       {asset && <p className="wrap-break-word text-xs text-foreground/70">
         {Object.values(testnets).find((chain) => chain.id === asset.chainId)?.name} · {asset.token} · {asset.decimals} decimals
       </p>}

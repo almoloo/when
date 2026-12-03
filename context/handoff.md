@@ -2,6 +2,100 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — EDF1 readiness retry
+
+- Retried the connected test draft’s read-only readiness check after the wallet moved to Base Sepolia. It again reported insufficient Lasna lREACT balance for native funding and estimated gas. The review lists 0.06 lREACT for reactions plus gas. No wallet signature, network switch or transaction was initiated.
+
+## December 3 — EDF1 connected deployment review
+
+- Owner connected a wallet in the local test draft. The header showed an unsupported network. In the valid scheduled Pause preview, connected review displayed the real owner, Reactive Lasna route, local execution, pending-child funding, activation sequence, and the instruction to switch to Lasna.
+- Invoked the read-only `Check deployment readiness` action. It showed `Checking testnets…` then reported insufficient Lasna lREACT balance for funding and estimated gas. No wallet signature, transaction, network switch or on-chain operation was initiated. A successful fee quote and pending transaction recovery remain unverified.
+- No source code changed in this pass. Saved screenshots, actual browser save failure, exact 200% zoom, reduced motion and the rest of the accessibility/recovery matrix remain open. Default Turbopack build remains blocked as previously recorded. The local review test draft remains in the browser.
+
+## December 3 — EDF1 renderer verification
+
+- Added a shared-renderer regression test covering editor-only output metadata, moving-block highlight and separation from read-only preview. Focused test, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `git diff --check` passed. The full suite has 160 Vitest and 85 Foundry passes with 13 fork tests skipped.
+- The user returned from the wallet handoff without connecting. The prepared `Review test draft` remains locally saved and the connected deployment review remains unverified. No signature or transaction was requested.
+- Retried the default `pnpm build`; it produced no further output after starting optimized production compilation and was interrupted. Earlier retries failed on worker port binding; the last Webpack build passed. Exact zoom, reduced motion, browser save failure, screenshot files and full accessibility/recovery checks remain unverified.
+
+## December 3 — EDF1 valid preview and target sizing
+
+- Created a browser-local `Review test draft` with a scheduled trigger and final Pause action. The local preview reported `Workflow configuration validated` and showed the complete workflow. The wallet remained disconnected when the user returned from the connection handoff, so connected deployment review was not verified. No transaction or signature was requested.
+- Browser zoom shortcuts did not change `innerWidth` or `devicePixelRatio`; the requested 200% zoom check remains unverified. A control-size inspection found short policy and event-field buttons, so their minimum height was raised to 44px; the title input received the same minimum.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `git diff --check`, and sequential `pnpm exec next build --webpack` passed after the change. The suite has 159 Vitest and 85 Foundry passes with 13 fork tests skipped; Webpack retained its dependency warning. Default Turbopack build remains blocked by local worker port binding.
+- Saved screenshot files, actual browser save failure, connected review, zoom, reduced motion and the complete accessibility/recovery matrix remain open. No acceptance items are marked complete without their full evidence.
+
+## December 3 — EDF1 preview diagnostics
+
+- Verified Automatic Savings local preview retains the vault warning, complete read-only workflow and disconnected wallet message. Added field labels to diagnostics so missing token, recipient, amount and policy fields are distinguishable; a browser check confirmed the labels. Added a focused `diagnostic-label.test.ts` for trigger, policy and nested asset labels.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `git diff --check`, and sequential `pnpm exec next build --webpack` passed. Full test suite has 159 Vitest and 85 Foundry passes with 13 fork tests skipped. Webpack reports the existing dependency warning. Default Turbopack build remains blocked as previously recorded.
+- Connected deployment, actual browser save failure, screenshot files and complete zoom, reduced-motion and accessibility checks remain unverified. The browser screenshot capture API displayed images but did not provide a saved-file mechanism. EDF1 remains in progress pending these checks or owner acceptance of the gaps.
+
+## December 3 — EDF1 spending and field accessibility
+
+- On the browser-local nested test draft, added transfer and vault policies up to the four-policy limit, verified add buttons disabled at the limit and re-enabled after removal, and confirmed a destination change cleared test token and recipient addresses. At 320px, the settings shortcut moved focus to the settings region and the policy form remained reachable. The test draft was modified locally.
+- Associated trigger field hints and errors with their inputs using `aria-describedby`; added `OperandField.test.tsx` to verify both associations and invalid state. The first focused test attempt exposed the existing test runner’s lack of alias resolution; changed this component’s imports to relative paths and the focused test passed.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `git diff --check`, and sequential `pnpm exec next build --webpack` passed. The full suite now has 158 Vitest and 85 Foundry passes, with 13 fork tests skipped. Webpack reports the existing dependency warning. Default Turbopack build remains blocked as previously recorded.
+- Saved screenshot files, actual save failure, connected deployment review, zoom and reduced-motion checks, and the complete accessibility and recovery matrix remain open. EDF1 acceptance items remain unchecked until their required evidence is complete.
+
+## December 3 — EDF1 pointer and responsive checks
+
+- Pointer-dragged an If / Otherwise block before Compare Values in the local Cross-chain test draft. The order changed, the drop was announced, and its now-out-of-scope reference remained visible with a repair message. This intentionally changed a test draft.
+- Created another local test draft with three nested conditionals. At 320px the document width and scroll width were both 320px; a fourth nested conditional was rejected with the depth-limit message in the picker. Verified Scheduled Trigger inputs and cadence choices, then replaced it with Contract Event and added an indexed event field to expose its topic filter.
+- On that nested Contract Event draft, measured equal document and scroll widths at 320, 390, 640, 768, 1024, 1280 and 1440px. This is an overflow check, not a full visual or keyboard review at every width. Screenshot files, connected deployment review, actual save failure, full event-field and accessibility matrix, zoom and reduced-motion checks remain unverified. Browser-created test drafts remain in local storage.
+- No source code changed in this pass. Prior lint, typecheck, test and Webpack build results remain applicable. Default Turbopack build remains blocked as recorded below.
+
+## December 3 — EDF1 template and audit follow-up
+
+- Inspected existing Automatic Savings and Large Transaction Monitor drafts. The savings policy, typed outputs and vault warning were present; the monitor displayed its Then/Otherwise branches and alert detail. The monitor’s local preview showed the full workflow and diagnostics. Corrected raw missing-input text in preview.
+- Reviewed the EDF1 diff from merge base `1939bb6`, including editor, shared renderer, policy and operand presentation, against the active spec and coding standards. Found and fixed a missing focus indicator on picker search. No further actionable finding was identified in the inspected code. Browser coverage is partial, so this is not evidence that the full acceptance matrix is complete.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `git diff --check`, and sequential `pnpm exec next build --webpack` passed after these changes. The test run has 157 Vitest and 85 Foundry passes with 13 fork tests skipped. Webpack reports the existing dependency warning. Default Turbopack build remains blocked by local worker port binding as previously recorded.
+- Saved screenshot files, full responsive and recovery matrix, connected deployment review and pointer drag remain unverified. Browser screenshots were viewed but the available capture interface did not produce saved files. Keep EDF1 acceptance items open until evidence is completed or the owner accepts the gaps.
+
+## December 3 — EDF1 conflict recovery verification
+
+- Used two tabs on a browser-local test draft to trigger a revision conflict. The stale editor retained its edited name and displayed the conflict and both recovery actions. Save as a new draft navigated to a separate draft retaining that name. The recovery banner now appears directly below the toolbar.
+- Replaced a raw schema error for empty trigger inputs with the existing “Enter a value” guidance and used the schema constant for the block limit. `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `git diff --check` passed during this pass. A sequential `pnpm exec next build --webpack` passed after the final edits, with the existing dependency warning.
+- Remaining evidence and scope gaps are unchanged: saved screenshot artifacts, full template and responsive matrix, save failure and connected deployment recovery, and a complete audit. The default Turbopack build remains blocked by local worker port binding. EDF1 remains in progress.
+
+## December 3 — EDF1 picker and build follow-up
+
+- Verified Escape closes the trigger and block pickers, leaves the blank draft unchanged and restores focus to each opener. Updated between-block insertion controls to centered 44px plus targets, kept labeled end insertion, and added move-target explanations and a spending-settings shortcut.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `git diff --check`, and `pnpm exec next build --webpack` passed after the latest code changes. Webpack reports the existing dependency warning. Default Turbopack build remains blocked by local worker port binding as recorded below.
+- Desktop and 320px screenshots were inspected, but screenshot files were not saved. Full breakpoint and screen-state matrix, browser save-failure and connected deployment recovery, and a complete audit remain open. No EDF1 acceptance item is marked complete without the specified evidence.
+
+## December 3 — EDF1 interaction verification
+
+- Cross-chain Payment was cloned into a local test draft. Verified Unichain prefunded policy and the no-bridge notice, typed reference display, nested insertion into Otherwise, move into Then, focus on the moved block, and persistence of name and position after reload. These checks created and edited a browser-local test draft.
+- Added visible explanations for unavailable move targets and a settings shortcut from spending actions. `pnpm lint`, `pnpm typecheck`, `pnpm test` and `git diff --check` pass. `pnpm exec next build --webpack` passes with the existing dependency warning. Default Turbopack build previously failed to bind a local worker port in this environment.
+- Saved screenshot artifacts, full template and responsive matrix, keyboard-only picker cancellation, recovery states, final design fidelity and formal audit remain open. The browser connection timed out during the latest keyboard check. EDF1 acceptance items remain unchecked until their evidence is complete.
+
+## December 3 — EDF1 continued
+
+- Added contextual token hints, selected-output and empty-output guidance, move highlighting, insertion styling, and local preview and open-state framing. Fixed the narrow toolbar after observing a clipped title.
+- Browser inspected a blank draft at desktop and 320px, the fixed title and local preview diagnostics. Screenshots were inspected in the browser but not saved. The browser created another local test draft. Full template, keyboard, storage recovery, responsive and accessibility coverage remains open.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` and `git diff --check` passed after the latest changes. Webpack build passed with a dependency warning before the final move-highlight edit. Default Turbopack build previously failed on local worker port binding. Formal audit and final build remain open. No acceptance steps have been marked complete.
+- Continue against EDF1.1–EDF1.8, especially picker focus and nested insertion, invalid-move explanations, policy/recovery cases, saved desktop/mobile screenshots and full design fidelity.
+
+## December 3 — EDF1 implementation in progress
+
+- Branch `codex/edit-flow-redesign`. Added responsive workspace, toolbar, editor-only block identity and output displays, searchable trigger/step dialogs, guidance and spending rail, and operand styling. Existing structural and storage handlers are retained.
+- Browser checked a blank draft, selecting Token Received, inserting If / Otherwise, both empty branches and focus after insertion. A toolbar layout issue was adjusted after inspection and needs rechecking. A local test draft was created in the browser.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` passed (157 Vitest, 85 Foundry, 13 skipped). `pnpm build` failed because Turbopack could not bind a worker port, including the escalated retry. `pnpm exec next build --webpack` passed with a dependency warning, before the final picker copy change. Screenshots, full responsive and recovery matrix, formal audit, and final build after the last edit remain open. No acceptance steps have been marked complete.
+- Remaining work includes the full design fidelity pass, contextual field hints, insertion and move styling, preview and recovery presentation, keyboard and mobile verification, screenshots and audit. Resume EDF1 against its full checklist.
+
+## December 3 — EDF1.1 partial implementation
+
+- Branch `codex/edit-flow-redesign`. Added draft breadcrumb and minimum preview button height in `DraftEditor.tsx`, plus responsive workflow/settings columns, recursive block count and settings anchor in `EditorStructure.tsx`.
+- `pnpm typecheck` and `pnpm test` passed (157 Vitest, 85 Foundry, 13 skipped). Production build was still running when last checked. Browser checks and screenshots remain unrun. EDF1.1 remains unchecked. Toolbar stickiness, proper title presentation and settings focus behavior still require implementation and verification.
+- Next action: finish EDF1.1, verify the guest and responsive paths, and present the step for review before advancing.
+
+## December 3 — EDF1 spec ready for review
+
+- Inspected the supplied design and existing editor on clean `main` at `1939bb6`. The proposed scope and checklist are in [EDF1](current-feature.md#task-edf1--edit-flow-redesign).
+- Planning changes cover the feature spec and this handoff. The attachment contains annotated schematics and dimensions. A rendered design reference was unavailable. Existing validation catches invalid Pause placement, so the spec preserves that behavior.
+- Next action is owner review of EDF1’s decisions and checklist. After approval, begin EDF1.1 with `$implement`. Implementation, browser evidence and repository validation are pending.
+
 ## December 3 — TPS1 completion
 
 - Owner reported `next build` with Turbopack completed successfully, including compilation, TypeScript and static generation, and accepted remaining verification gaps. Latest agent-run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `git diff --check` passed; 13 optional fork tests skipped.
@@ -1225,3 +1319,21 @@ Never include private keys, provider credentials, tokens, seed phrases or other 
 - The product explanation and template section are approved. The FAQ and closing action are ready for review. In the browser, Enter opened the wallet disclosure, Space closed it, and the closing **Open builder** link reached Drafts at `/app`. The browser fixture used generated Tailwind CSS in disposable Webpack output. The Webpack build, lint, diff check, 122 Vitest tests and 77 Foundry tests passed. Thirteen opt-in fork tests skipped. After review, mark this step approved and run the final responsive and navigation checks.
 - The hero is approved. The product explanation and template section are ready for review. In the browser, **Browse templates** reached `/app#templates-title` with the gallery heading visible. The Large Transaction Monitor preview showed its Create Alert block and dismissal left the draft list empty. Verification used the Webpack build with locally generated Tailwind CSS in its disposable output. Webpack build, lint and diff checks passed, along with 122 Vitest and 77 Foundry tests. Thirteen opt-in fork tests skipped. After review, mark this step approved and proceed to the FAQ and final action.
 - The landing shell and hero are ready for review on `feature/t1b-landing-page`. The browser displayed all three primary links and the read-only Large Transaction Monitor, and **Open builder** reached the Drafts page at `/app`. The visual check used loader-generated Tailwind CSS in disposable Webpack output. `pnpm exec next build --webpack`, lint, and diff checks passed. The test suite passed 122 Vitest and 77 Foundry tests, with 13 fork tests skipped. Local Turbopack failed to bind the CSS worker port on both attempts. After review, mark the hero step approved and proceed to the product explanation and template section.
+
+### EDF1 reference-image refinement (2026-12-03)
+
+The owner supplied blank-editor, populated desktop, and block-picker reference images. Refined the existing editor to match their vertical card hierarchy, spacious trigger empty state, grouped picker with category icons, numbered guidance, single-column trigger/policy fields, and flatter toolbar. Existing editor controls, typed references, branching, persistence, and deployment logic remain in place. Checked the refreshed editor and grouped picker in the connected local browser; the current draft remained intact. `pnpm typecheck`, `pnpm lint`, the focused WorkflowBlocks and OperandField tests (7 tests), and `git diff --check` passed after this refinement. Desktop and mobile screenshot files for this final refinement are still outstanding; earlier browser checks and broader validation are recorded above. The toolbar remains constrained by the existing page container, and keyboard-accessible move/remove controls remain visible rather than using icon-only controls as in the reference.
+
+Owner requested centered insertion buttons with gray connectors. Updated insertion gaps to use equal connector segments above and below centered controls, including nested branches; visually checked the local editor. Lint and diff whitespace check passed.
+
+Owner requested icon-only block controls matching the reference. Combined the pointer drag handle and keyboard move action into one labeled move icon, with a labeled remove icon. Visually checked the local editor and verified Enter opens the move-position controls; typecheck, lint, and diff whitespace check passed.
+
+Owner requested editor-style cards in local flow and template previews. Added a shared read-only editor presentation with stacked field values, category icons, block IDs, outputs, branch structure and connectors, scoped to those two surfaces. Verified both previews in the local browser; the template sheet displays live template data. Typecheck, lint, shared renderer tests (7 passed), and diff whitespace check passed.
+
+Latest verification: inspected the current editor at 1440 × 900 and 390 × 844; standalone screenshot files remain outstanding. After the subsequent visual refinements, lint, typecheck, all 161 Vitest tests, and git diff --check passed. Changes remain uncommitted; prior deployment and network limitations remain as recorded above.
+
+Audit fixes: styled previews now check output availability against the editor's compatible types and asset rules; the toolbar is sticky on larger, sufficiently tall viewports. The active pointer drag handle remains enabled during its drag. Typecheck, lint, shared renderer tests (8 passed), and diff whitespace check passed. Pointer drag and sticky toolbar still need fresh browser verification after these fixes.
+
+### EDF1 completion — 2026-12-03
+
+Owner confirmed pointer dragging and sticky toolbar, waived remaining screenshot and browser evidence, and explicitly authorized commit, merge and push. Final `pnpm test`: 162 Vitest and 85 Foundry passed, 13 fork tests skipped. `pnpm exec next build --webpack` passed with a dependency warning; the default Turbopack build stalled in this sandbox, while the owner supplied a successful default build before the final drag badge styling adjustment. Remaining network verification is unchanged.

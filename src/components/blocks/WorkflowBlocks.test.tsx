@@ -40,6 +40,25 @@ describe("shared workflow block view", () => {
     expect(preview).not.toMatch(/<button|<input|draggable=/);
   });
 
+  it("renders editor-style previews with read-only fields and branch references", () => {
+    const markup = renderToStaticMarkup(<WorkflowBlocks mode="preview" presentation="editor" draft={draftFromWorkflow(workflow)} />);
+    expect(markup).toContain("WHEN THIS HAPPENS");
+    expect(markup).toContain("Available outputs");
+    expect(markup).toContain("Block #11");
+    expect(markup).toContain("Compare Values · Result");
+    expect(markup).toMatch(/Then branch[\s\S]+Otherwise branch/);
+    expect(markup).not.toMatch(/<button|<input|<select|draggable=/);
+  });
+
+  it("marks an output without compatible asset metadata unavailable in styled previews", () => {
+    const draft = draftFromWorkflow(workflow);
+    if (!draft.trigger || draft.trigger.kind !== "tokenReceived") throw new Error("Expected a token trigger");
+    draft.trigger.token = null;
+    draft.steps.unshift({ id: 99, kind: "compare", operator: "0", left: { source: "output", blockId: draft.trigger.id, port: 2 }, right: null });
+    const markup = renderToStaticMarkup(<WorkflowBlocks mode="preview" presentation="editor" draft={draft} />);
+    expect(markup).toContain("Unavailable output · Block 9, port 2");
+  });
+
   it("shows an empty Otherwise branch in read-only previews", () => {
     const draft = draftFromWorkflow(workflow);
     const condition = draft.steps[1];
@@ -60,6 +79,28 @@ describe("shared workflow block view", () => {
     expect(markup.match(/<button/g)).toHaveLength(7);
     expect(markup).toContain("Edit Create Alert");
     expect([...markup.matchAll(/data-block-id="(\d+)"/g)].map((match) => Number(match[1]))).toEqual([9, 11, 15, 24, 25, 30, 31]);
+  });
+
+  it("shows editor-only output metadata and highlights the selected move block", () => {
+    const draft = draftFromWorkflow(workflow);
+    const markup = renderToStaticMarkup(
+      <WorkflowBlocks
+        mode="editor"
+        draft={draft}
+        movingId={11}
+        renderStepFields={() => <span>Editable settings</span>}
+        renderInsertion={() => <button type="button">Add here</button>}
+      />,
+    );
+    const preview = renderToStaticMarkup(<WorkflowBlocks mode="preview" draft={draft} />);
+    expect(markup).toContain("WHEN THIS HAPPENS");
+    expect(markup).toContain("Available outputs");
+    expect(markup).toContain("Block #11");
+    expect(markup).toMatch(/data-block-id="11"[^>]*ring-2 ring-ring/);
+    expect(markup).toMatch(/Then branch[\s\S]+Otherwise branch/);
+    expect(preview).not.toContain("WHEN THIS HAPPENS");
+    expect(preview).not.toContain("Available outputs");
+    expect(preview).not.toContain("Block #11");
   });
 
   it("shows incomplete drafts and keeps sibling outputs outside the visible scope", () => {
