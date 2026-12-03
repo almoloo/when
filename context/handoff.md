@@ -2,6 +2,73 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — APP1 completion
+
+- Owner accepted remaining verification limits and authorized completion, merge and push. Final `pnpm build` passed and `pnpm test` passed 156 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. Earlier lint and typecheck passed. Guest, template, Safari zoom, reduced motion and wallet verification are recorded below.
+- Remaining accepted limits: screenshots waived; actual browser IndexedDB failure UI, complete focus cycling and full rendered-state contrast were not verified. Storage API failures and retries passed mocked tests. Keep the unrelated untracked `docs/template-preview-sheet-design-handoff.md` outside this work commit. Q1.5 submission remains with the owner.
+
+## December 3 — Safari unsupported network verification
+
+- Owner reconnected on an unsupported network. Safari displayed the unsupported warning and the Reactive Lasna, Base Sepolia and Unichain Sepolia switch choices. Selecting Base Sepolia changed the displayed wallet state to supported Base Sepolia with the Testnet label. Wallet remains connected; no transaction was initiated.
+
+## December 3 — Safari wallet menu verification
+
+- Retried on-screen Safari using keyboard activation. The connected menu displayed Connected, Base Sepolia and Testnet. Disconnect showed a disabled Disconnecting state, then returned to Connect wallet with focus on that button. The wallet is now disconnected. The supported-network menu does not offer switching; unsupported-network and switch behavior remain unverified. No transaction was initiated.
+
+## December 3 — Safari connected wallet check
+
+- Owner connected a wallet in Safari. The shared header exposed a connected wallet with Base Sepolia and supported status. The wallet menu could not be opened through the computer-use window, which reported an off-screen window position; network switching and disconnect remain unverified. No wallet transaction, switch or disconnect was initiated.
+
+## December 3 — APP1 storage checks and screenshot waiver
+
+- Owner waived screenshots for this feature. Added `src/lib/storage/drafts.test.ts` to simulate failed database reads and writes followed by successful retries at the storage API boundary. `pnpm lint`, `pnpm typecheck`, `pnpm test` (156 Vitest, 85 Foundry, 13 optional fork skips), and `git diff --check` passed.
+- The database is mocked in these tests, so browser error announcements and the Retry button were not exercised under a real IndexedDB failure. Safari showed a disconnected wallet and a working wallet picker, but no connected wallet; connected/network-switch states remain unverified. Safari keyboard focus reached both setup fields and Escape restored focus, but full focus cycling and full rendered-state contrast remain unverified. No commit or merge.
+
+## December 3 — Safari accessibility verification
+
+- In the existing Safari localhost tab, selected the page menu's confirmed 200% zoom. Workspace and savings preview were readable; scrolling reached Use Template. Escape closed the drawer and returned focus. Restored Safari zoom to its original 100%.
+- Temporarily enabled macOS Reduce motion (originally off), opened and closed the Safari preview without visible drawer movement, and restored the preference to off. Keyboard reached both savings setup fields; complete focus cycling remains unverified because Safari's Tab behavior did not confirm every control.
+- Screenshot was displayed through the computer-use tool but not saved. Simulated storage failure/retry, connected wallet/network switching, saved desktop/mobile screenshots and complete rendered-state contrast/focus checks remain open. No application changes in this pass.
+
+## December 3 — APP1 additional accessibility checks
+
+- Inspected rendered gallery colors and calculated contrast against the raised surface: muted text 7.36:1, foreground 18.07:1, violet focus 6.93:1 and input border 3.90:1. Primary foreground on violet is 4.70:1. These are representative token pairs, not a complete rendered-state contrast audit.
+- Keyboard opened the savings drawer, reached its setup input, and Escape returned focus to the opener. The shared Button disables its transition under `motion-reduce`; the drawer has no movement transition. Actual reduced-motion emulation and a complete focus-trap audit remain unverified.
+- Browser screenshot documentation exposes display but no supported file save operation. Browser zoom shortcut did not affect viewport or device ratio. IndexedDB failure injection is unavailable through the browser's read-only evaluation interface; connected wallet and network switching need a wallet session. Saved screenshots, simulated errors, actual 200% zoom, reduced-motion emulation and connected-wallet checks remain open. No product edits or commits in this pass.
+
+## December 3 — APP1 remaining checks
+
+- Follow-up review found the short-height dialog retained its outer scroll position on reopening. Reset both dialog and body scroll on preview open. At 320×400, scrolled the monitor preview, dismissed and reopened it, and observed both offsets at zero and the header visible.
+- Checked all eight previews for their expected workflow block headings and requirements; Automatic Savings showed its release-backed setup fields. At 390px the mobile navigation opened, exposed all three routes and closed with focus return. The disconnected wallet picker opened and closed. Prior production guest-draft and responsive checks remain recorded below.
+- After the fix, `pnpm lint`, `pnpm typecheck`, `pnpm test` (154 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check` passed. Follow-up review of the prior three audit repairs found no additional confirmed findings within current template scope.
+- Remaining verification gaps: saved screenshots (browser screenshot API displayed images but no supported save operation), simulated storage failures and retry, connected wallet/network switch, actual 200% zoom and reduced-motion emulation, full rendered contrast and focus audit. Browser zoom shortcut did not change viewport or device ratio. These are not marked passed. No commit or merge.
+
+## December 3 — APP1 production verification
+
+- `pnpm build` passed with Turbopack outside the sandbox. Production `/app` rendered, all eight preview buttons opened drawers with requirements and workflow, Escape returned focus, guest Cross-chain Payment creation reached the editor and its draft appeared on returning to `/app`, and Start Blank opened a locally saved editor. At viewport widths 320, 390, 640, 768, 1024, 1280 and 1440, document scroll width equaled viewport width. Mobile, tablet and desktop screenshots were viewed but could not be saved with the available browser API. Earlier short-height drawer test reached the action at 320×400.
+- Remaining acceptance gaps: saved screenshots, simulated draft failures and retry, complete all-template workflow and setup inspection, 200% zoom, reduced-motion emulation, contrast and focus audit, mobile drawer/menu, connected wallet and network interactions, and follow-up audit of the repairs. No commit or merge.
+
+## December 3 — APP1 audit repairs
+
+- Derived trigger, nested action and network summaries from draft data and chain configuration, with a generic presentation fallback for new template IDs. Added coverage for all eight drafts and an unknown ID. The drawer switches to whole-dialog scrolling at short heights.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (154 Vitest, 85 Foundry, 13 optional fork skips), and `git diff --check` passed. At 320×400 the Large Transaction Monitor drawer scrolled to its Use Template action. The prior build, screenshot and broader APP1 verification gaps remain open; no commit or merge.
+
+## December 3 — APP1 implementation in progress
+
+- Branch `codex/app-workspace-redesign`. Added workspace intro, draft styling, compact catalog cards and preview drawer. Presentation metadata and its focused test are under `src/features/templates/`. Existing storage and modal handlers remain in use.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (152 Vitest, 85 Foundry, 13 optional fork skips), focused presentation test and `git diff --check` passed. The test suite ran before the new focused test was added. Default `pnpm build` remained at compilation and was interrupted; its result is unverified.
+- Browser inspected empty gallery and Large Transaction Monitor drawer at desktop width, including focus return on Close. Screenshot was displayed but not saved. Mobile, tablet, other previews, draft creation, error paths, zoom, reduced motion and wallet interactions remain unverified. Need complete validation and audit; APP1 checklist remains unchecked. No commit or merge.
+
+## December 3 — APP1.1 in progress
+
+- Branch `codex/app-workspace-redesign`. Added workspace intro and initial draft styling in `src/app/app/page.tsx` and `src/features/editor/DraftList.tsx`. APP1.1 remains unchecked: retry button, layout spacing, anchor, browser checks and screenshots remain to be completed and reviewed.
+- `pnpm test` passed 152 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. `git diff --check` passed. `pnpm build` remained at production compilation and was interrupted; build is unverified. Next: finish APP1.1 and verify it before requesting step review.
+
+## December 3 — APP1 specification review
+
+- Drafted APP1 against clean `main` at `4b19031` using the supplied design schematics, repository behavior and shared design system. The spec preserves the native drawer dismissal behavior, homepage anchor, wallet and guest flows, and requires saved screenshots and the supplied accessibility checks.
+- Changed only `context/current-feature.md` and this handoff. No application edits, build, tests or browser verification at this gate. Next action is owner review of APP1 and its supplied copy, then `$implement` from the first unchecked step. Q1.5 remains with the project owner.
+
 ## December 3 — FTR1 footer specification
 
 - Owner authorized `$complete`, merge and push after reviewing the recorded verification limits. FTR1 is complete; see the task evidence in `current-feature.md`. Preserve the existing task board and Q1.5 submission handoff.
