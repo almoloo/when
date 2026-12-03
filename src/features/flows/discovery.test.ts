@@ -6,7 +6,7 @@ import { verifyWorkflowFactory } from "../../lib/blockchain/release";
 import { encodeWorkflow, policyHash } from "../../lib/workflow/codec";
 import { draftFromWorkflow } from "../../lib/workflow/draft";
 import type { Workflow } from "../../lib/workflow/schema";
-import { discoverOwnerFlows, publicFlowHref, publicFlowLocation, readPublicFlow } from "./discovery";
+import { discoverOwnerFlows, publicFlowHref, publicFlowLocation, readFeeState, readPublicFlow } from "./discovery";
 
 vi.mock("../../lib/blockchain/release", () => ({ verifyWorkflowFactory: vi.fn() }));
 
@@ -46,13 +46,25 @@ describe("workflow discovery", () => {
     const first = await discoverOwnerFlows(client, owner);
     expect(first.rows.map((row) => row.index)).toEqual([7n, 6n, 5n, 4n, 3n, 2n]);
     expect(first.next).toBe(2n);
+    expect(first.range).toEqual({ first: 1n, last: 6n });
     expect(first.rows[0]).toMatchObject({ view: { state: "Paused", requestedCount: 3n }, funding: { lasna: { debt: 1n } } });
     const second = await discoverOwnerFlows(client, owner, first.next);
     expect(second.rows.map((row) => row.index)).toEqual([1n, 0n]);
     expect(second.next).toBeUndefined();
+    expect(second.range).toEqual({ first: 7n, last: 8n });
     const calls = reader.readContract.mock.calls.map(([call]) => call)
       .filter(({ functionName }) => functionName === "workflowCount" || functionName === "workflowAt");
     expect(calls.every(({ address, args }) => address === factory && args[0] === owner)).toBe(true);
+  });
+
+  it("derives exact page ordinals even when the owner count exceeds number precision", async () => {
+    const { client, fields } = clients();
+    const total = 2n ** 80n;
+    fields.workflowCount = total;
+    const page = await discoverOwnerFlows(client, owner, 2n);
+    expect(page.range).toEqual({ first: total - 1n, last: total });
+    fields.workflowCount = 0n;
+    expect((await discoverOwnerFlows(client, owner)).range).toBeUndefined();
   });
 
   it("keeps partial rows and preserves lifecycle when a funding read fails", async () => {
@@ -61,9 +73,12 @@ describe("workflow discovery", () => {
     reader.readContract.mockResolvedValueOnce(2n).mockRejectedValueOnce(new Error("RPC unavailable"));
     reader.getBalance.mockRejectedValueOnce(new Error("RPC unavailable"));
     const page = await discoverOwnerFlows(client, owner);
+    expect(page.range).toEqual({ first: 1n, last: 2n });
     expect(page.rows[0]).toMatchObject({ index: 1n, view: null });
     expect(page.rows[1]).toMatchObject({ index: 0n, address: child, view: { state: "Paused" } });
-    expect(page.rows[1].funding?.lasna).toBeUndefined();
+    expect(page.rows[1].funding).toEqual({
+      lasna: { balance: undefined, reserves: 0n, debt: 1n }, destination: { state: "local" },
+    });
   });
 
   it("withholds owner-list destination permission until the chain and executor are bound", async () => {
@@ -77,14 +92,34 @@ describe("workflow discovery", () => {
     Object.assign(base.fields, { workflow: child, configHash, proxy: testnets[84532].service, policyHash: policyHash(destination), enabled: false });
     const client = (chainId: number) => chainId === 84532 ? base.reader : lasna.reader;
     const permissionReads = () => base.reader.readContract.mock.calls.filter(([call]) => call.functionName === "enabled");
-    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).not.toHaveProperty("enabled");
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding?.destination).toEqual({ state: "unverified" });
     expect(permissionReads()).toHaveLength(0);
+    expect(base.reader.getBalance).not.toHaveBeenCalled();
     base.reader.getChainId.mockResolvedValue(84532);
     base.fields.workflow = other;
-    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).not.toHaveProperty("enabled");
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding?.destination).toEqual({ state: "unverified" });
     expect(permissionReads()).toHaveLength(0);
+    expect(base.reader.getBalance).not.toHaveBeenCalled();
     base.fields.workflow = child;
-    expect((await discoverOwnerFlows(client, owner)).rows[0].funding).toMatchObject({ enabled: false, destination: { chainId: 84532 } });
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding?.destination).toEqual({
+      state: "bound", chainId: 84532, enabled: false, fees: { balance: 2n, reserves: 0n, debt: 1n },
+    });
+    base.reader.getBalance.mockRejectedValueOnce(new Error("RPC unavailable"));
+    const read = base.reader.readContract.getMockImplementation()!;
+    base.reader.readContract.mockImplementation((call) => call.functionName === "enabled"
+      ? Promise.reject(new Error("Permission unavailable")) : read(call));
+    expect((await discoverOwnerFlows(client, owner)).rows[0].funding?.destination).toEqual({
+      state: "bound", chainId: 84532, enabled: undefined, fees: { balance: undefined, reserves: 0n, debt: 1n },
+    });
+  });
+
+  it("keeps all fee reads mandatory for details and owner actions", async () => {
+    const { reader } = clients();
+    reader.getBalance.mockRejectedValueOnce(new Error("Balance unavailable"));
+    await expect(readFeeState(reader, 5318007, child)).rejects.toThrow("Balance unavailable");
+    await expect(readFeeState(reader, 5318007, child)).resolves.toEqual({
+      chainId: 5318007, balance: 2n, reserves: 0n, debt: 1n,
+    });
   });
 
   it("requires the exact registry entry for an indexed direct link", async () => {

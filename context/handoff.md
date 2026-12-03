@@ -2,6 +2,67 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 3 — MF1 My Flows completion
+
+- Owner approved completion, removal of the temporary references, merge and push to the configured upstream. The My Flows design brief and 13 reference screenshots were removed from the repository. Acceptance evidence remains available in the local `/tmp/when-mf1-acceptance.zip` archive.
+- Final `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (176 Vitest and 85 Foundry passes, 13 optional fork skips), and `git diff --check` passed. Production browser checks covered the list and both keyboard Retry paths. Browser-toolbar zoom remains untested. Equivalent 200% reflow passed.
+- To try the redesign, run `pnpm dev`, open `/flows` and connect the wallet used to deploy a testnet workflow. Q1.5 remains with the project owner.
+
+## December 3 — MF1 keyboard Retry focus fix
+
+- Resolved the final audit finding. Both registry Retry controls in `owner-flows.tsx` focus the persistent Deployed workflows heading before refetching, so removing or disabling the initiating control no longer drops focus to the document body.
+- Production Chromium used keyboard Enter on Retry after an initial registry failure and after a refresh failure. Focus stayed on Deployed workflows during both held requests and after recovery. The next Tab reached Refresh in both cases. The registry recovery suite also passed. Harness: `/tmp/when-mf1-retry-focus-browser.mjs`.
+- Fresh `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (176 Vitest and 85 Foundry passes, 13 optional fork skips) and `git diff --check` passed. Updated the full review diff. Next: final owner review and `$complete` with explicit work-commit authorization.
+
+## December 3 — MF1.6 My Flows final checks and audit
+
+- MF1.5 approved. Audited the complete MF1 working tree, including new components and tests, on `codex/my-flows-redesign` against `main` at merge base `72ae3c3`. Both branches are at the same commit, so the review covered working-tree changes and new files. Generated, dependency and vendored files were excluded.
+- No actionable findings in the scoped review. Verified owner/cursor isolation, six-entry reads, index-aware links, retained strict detail and owner-action fee reads, executor binding before destination reads, exact amounts and separate unknown and confirmed zero states. The diff stays within the list, its data discovery, documentation and visual references.
+- Fresh `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (176 Vitest and 85 Foundry passes with 13 optional fork skips) and `git diff --check` passed. No focused or skipped tests in the My Flows suite. All 13 reference links resolved and the evidence archive verified all 15 screenshots.
+- Review diff: `/tmp/when-my-flows-review.diff`. Acceptance evidence: `/tmp/when-mf1-acceptance/acceptance.md` and `/tmp/when-mf1-acceptance.zip`. Browser-toolbar zoom remains untested. Equivalent 200% reflow passed, switching used controlled wallet state, and the disconnected public detail check used real testnet reads.
+- Next: final owner review and `$complete` with explicit work-commit authorization. MF1 remains current until that wrap-up. No commit.
+
+## December 3 — MF1.5 My Flows acceptance evidence
+
+- MF1.4 approved. Chromium exercised the final production list with a read-only wallet and controlled registry/RPC data, including wallet and registry states, pagination/refresh recovery, all lifecycle and funds states, and owner isolation. A disconnected browser also verified the released workflow’s Ended status and request count over actual public testnet reads.
+- Verified layout from 320px to 1440px, equivalent 200% zoom reflow, reduced motion, rendered contrast samples, keyboard navigation and focus return, page action sizes, accessible names, copy/status feedback and error alerts. Browser-toolbar zoom was not exercised. The transient switching panel was verified using controlled Wagmi state.
+- Acceptance checklist and captures: `/tmp/when-mf1-acceptance/acceptance.md`; archive: `/tmp/when-mf1-acceptance.zip`. Harnesses: `/tmp/when-mf1-acceptance-*.mjs`. Lint, typecheck, production build, tests (176 Vitest and 85 Foundry passes, 13 fork skips) and whitespace checks passed.
+- Next: review MF1.5, then perform the MF1.6 repository audit. No application edits or commit in this step.
+
+## December 3 — MF1.4 Funding and executor permissions
+
+- MF1.3 approved. On `codex/my-flows-redesign`, added inset per-network fee rows, exact native units, partial fee and debt readbacks, known-zero warnings and executor permission labels. List reads retain independent results using the existing fee calls. Detail and owner-action consumers retain strict reads. Destination fee and permission reads still require verified binding.
+- Production Chromium used a read-only wallet and controlled Lasna, Base Sepolia and Unichain Sepolia responses to verify enabled/disabled/unknown permission, verified versus unverified bindings, local/unbound/unsupported destinations, partial balance and debt, exact one-wei service reserves and confirmed zero-funds warnings. Verified no destination fee or permission reads for unbound or unverified entries. Populated layouts fit 320px, 390px and 1280px.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (176 Vitest and 85 Foundry passes, 13 fork skips) and `git diff --check` passed. Tests cover strict read behavior and independent partial readbacks.
+- Review artifacts in `/tmp/when-mf1-evidence/` are `mf1-4.diff`, `fees-desktop-1280.png`, `fees-mobile-390.png` and `fees-mobile-320.png`. Browser harness is `/tmp/when-mf1-4-browser.mjs`. Next: review MF1.4, then run MF1.5 full acceptance and capture coverage. No commit.
+
+## December 3 — MF1.3 Workflow cards
+
+- MF1.2 approved. On `codex/my-flows-redesign`, added a card for each registry entry with contract identity, lifecycle icon and text, named or unsupported destination, callback request count, guarded UTC last request and an index-aware footer. A readable address retains its link after a summary failure. Unreadable addresses keep their registry position and have no navigation.
+- Chromium against the production build verified all four lifecycle states, Base Sepolia, Unichain Sepolia, unsupported and local execution, the UTC time, a 61-digit callback count, both unavailable cases, and navigation to the details page with the original index. Read-only fixture layouts fit 320px, 390px and 1280px. Two columns on desktop and a single column on mobile were verified.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (171 Vitest and 85 Foundry passes, 13 fork skips) and `git diff --check` passed. Tests cover exact counts, dates and indexed links.
+- Review artifacts in `/tmp/when-mf1-evidence/` are `mf1-3.diff`, `cards-desktop-1280.png`, `cards-mobile-390.png` and `cards-mobile-320.png`. Browser harness is `/tmp/when-mf1-3-browser.mjs`. Current captures use the existing fee summary until MF1.4. Next: review MF1.3, then implement fees and executor permissions. No commit.
+
+## December 3 — MF1.2 Owner summary and registry recovery
+
+- MF1.1 approved. On `codex/my-flows-redesign`, added the owner summary with full-address disclosure and copy feedback, registry loading/empty/error panels, stale refresh recovery and cursor pagination with exact registry ranges. The populated card redesign is MF1.3.
+- Production Chromium used an injected read-only wallet and controlled RPC responses to verify six loading skeletons and unknown count, first-read error/retry, exact address copy, paging and recovery after an older-page failure, stale results during refresh/failure, successful retry, an account change with requests in flight, confirmed empty and disconnect. The empty layout fit 320px, 390px and 1280px. This is fixture evidence.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (166 Vitest and 85 Foundry passes, 13 fork skips) and `git diff --check` passed. The added discovery test covers ranges above JavaScript number precision, unavailable entries and empty results.
+- Review artifacts in `/tmp/when-mf1-evidence/` include `mf1-2.diff`, `registry-empty-1280.png`, `registry-empty-390.png`, `registry-loading-1280.png`, `registry-error-1280.png` and `registry-refresh-error-1280.png`. Browser harness is `/tmp/when-mf1-2-browser.mjs`. Next: review MF1.2, then build workflow cards in MF1.3. No commit.
+
+## December 3 — MF1.1 Page frame and wallet states
+
+- Implemented the My Flows intro, builder and drafts links, testnet note and wallet panels on `codex/my-flows-redesign`. The inline connection opens the existing Reown picker. Existing connected registry rendering remains until MF1.2.
+- Production Chromium verified initial wallet loading, the disconnected panel, inline picker and builder navigation. Widths 320, 390 and 1280px had no horizontal overflow. Development Chromium with no Reown project ID verified the wallet-unavailable panel. Focused tests cover switching-state selection. The transient switching panel was not observed with a live wallet.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (165 Vitest and 85 Foundry passes, 13 fork skips) and `git diff --check` passed. The sandboxed build stalled and was interrupted. `pnpm build` passed on retry with local worker access.
+- Review artifacts in `/tmp/when-mf1-evidence/` are `mf1-1.diff`, `disconnected-1280.png` and `disconnected-390.png`. Next: review MF1.1, then continue with owner summary and registry recovery. No commit.
+
+## December 3 — MF1 My Flows redesign spec
+
+- Added [MF1](current-feature.md#task-mf1--my-flows-redesign) on `main` at `72ae3c3` and saved the supplied brief and all thirteen visual references in `reference/my-flows/`.
+- Reconciled the reference with existing wallet and registry behavior. MF1 scopes partial fee outcomes to the list using existing reads, preserves strict fee reads elsewhere, and separates transient wallet switching from immediate owner changes.
+- Next: owner review of MF1 under `$feature`, then build with `$implement`. Application tests and desktop/mobile captures belong to that implementation pass.
+
 ## December 3 — EDF1 readiness retry
 
 - Retried the connected test draft’s read-only readiness check after the wallet moved to Base Sepolia. It again reported insufficient Lasna lREACT balance for native funding and estimated gas. The review lists 0.06 lREACT for reactions plus gas. No wallet signature, network switch or transaction was initiated.

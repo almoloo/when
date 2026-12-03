@@ -14,7 +14,7 @@ type Reader = Pick<PublicClient, "getChainId" | "getCode" | "getBlockNumber" | "
 export type FlowClients = (chainId: TestnetChainId) => Reader;
 
 const lifecycle = ["Pending", "Active", "Paused", "Ended"] as const;
-const pageSize = 6n;
+export const ownerFlowPageSize = 6;
 const recentOwnerEntries = 12n;
 const createdEvent = workflowFactoryAbi.find((item) => item.type === "event" && item.name === "WorkflowCreated")!;
 export type FoundFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
@@ -57,34 +57,56 @@ async function summary(reader: Reader, address: Address) {
   return { state, requestedCount, lastRequestedAt, executor, destination };
 }
 
-export async function readFeeState(reader: Reader, chainId: TestnetChainId, address: Address) {
-  if (await reader.getChainId() !== chainId) throw new Error("RPC network mismatch.");
+function feeCalls(reader: Reader, chainId: TestnetChainId, address: Address) {
   const contract = { address: testnets[chainId].service, abi: accounting, args: [address] } as const;
-  const [balance, reserves, debt] = await Promise.all([
+  return [
     reader.getBalance({ address }),
     reader.readContract({ ...contract, functionName: "reserves" }),
     reader.readContract({ ...contract, functionName: "debt" }),
-  ]);
+  ] as const;
+}
+
+export async function readFeeState(reader: Reader, chainId: TestnetChainId, address: Address) {
+  if (await reader.getChainId() !== chainId) throw new Error("RPC network mismatch.");
+  const [balance, reserves, debt] = await Promise.all(feeCalls(reader, chainId, address));
   return { chainId, balance, reserves, debt };
 }
 
-async function fees(client: FlowClients, identity: Pick<FoundFlow, "owner" | "address" | "view">) {
+async function readListFeeAmounts(reader: Reader, chainId: TestnetChainId, address: Address) {
+  if (await reader.getChainId() !== chainId) throw new Error("RPC network mismatch.");
+  const [balance, reserves, debt] = await Promise.allSettled(feeCalls(reader, chainId, address));
+  return {
+    balance: balance.status === "fulfilled" ? balance.value : undefined,
+    reserves: reserves.status === "fulfilled" ? reserves.value : undefined,
+    debt: debt.status === "fulfilled" ? debt.value : undefined,
+  };
+}
+
+export type ListFeeAmounts = Awaited<ReturnType<typeof readListFeeAmounts>>;
+export type ListFunding = {
+  lasna?: ListFeeAmounts;
+  destination:
+    | { state: "local" | "unbound" | "unsupported" | "unverified" }
+    | { state: "bound"; chainId: 84532 | 1301; fees?: ListFeeAmounts; enabled?: boolean };
+};
+
+async function fees(client: FlowClients, identity: Pick<FoundFlow, "owner" | "address" | "view">): Promise<ListFunding> {
   const { address, view } = identity;
   const lasnaReader = client(lasnaChainId);
-  const lasna = await readFeeState(lasnaReader, lasnaChainId, address).catch(() => undefined);
+  const lasna = await readListFeeAmounts(lasnaReader, lasnaChainId, address).catch(() => undefined);
   const chain = Number(view.destination);
-  if (view.destination === 0n) return { lasna, destination: null };
-  if (chain !== 84532 && chain !== 1301) return { lasna };
-  if (isAddressEqual(view.executor, zeroAddress)) return { lasna, destination: null };
+  if (view.destination === 0n) return { lasna, destination: { state: "local" } };
+  if (chain !== 84532 && chain !== 1301) return { lasna, destination: { state: "unsupported" } };
+  if (isAddressEqual(view.executor, zeroAddress)) return { lasna, destination: { state: "unbound" } };
   const reader = client(chain);
   const binding = await readConfig(lasnaReader, address, view.destination).then((config) =>
     readExecutorBinding(reader, { ...identity, ...config }, chain, view.executor)).catch(() => undefined);
-  if (!binding) return { lasna };
-  const [destination, enabled] = await Promise.all([
-    readFeeState(reader, chain, binding.address).catch(() => undefined),
+  if (!binding) return { lasna, destination: { state: "unverified" } };
+  const [feeAmounts, enabled] = await Promise.all([
+    readListFeeAmounts(reader, chain, binding.address).catch(() => undefined),
     reader.readContract({ ...binding, functionName: "enabled" }).catch(() => undefined),
   ]);
-  return { lasna, destination, enabled };
+  return { lasna, destination: { state: "bound", chainId: chain, fees: feeAmounts, enabled } };
 }
 
 export async function discoverOwnerFlows(client: FlowClients, owner: Address, before?: bigint) {
@@ -95,7 +117,7 @@ export async function discoverOwnerFlows(client: FlowClients, owner: Address, be
   const end = before !== undefined && before < total ? before : total;
   const rows = [];
   let index = end;
-  while (index > 0n && end - index < pageSize) {
+  while (index > 0n && end - index < BigInt(ownerFlowPageSize)) {
     index -= 1n;
     let address: Address | undefined;
     try {
@@ -108,7 +130,12 @@ export async function discoverOwnerFlows(client: FlowClients, owner: Address, be
       rows.push({ index, address, view: null, funding: null });
     }
   }
-  return { rows, total, next: index > 0n ? index : undefined };
+  return {
+    rows,
+    total,
+    range: rows.length ? { first: total - end + 1n, last: total - index } : undefined,
+    next: index > 0n ? index : undefined,
+  };
 }
 
 async function isRegistered(reader: Reader, factory: Address, address: Address, owner: Address, index?: bigint) {

@@ -10,6 +10,8 @@ DS1 is complete. The owner accepted the recorded verification gaps.
 
 HDR1 is complete with owner-accepted verification gaps.
 
+Use `$feature` to scope the next feature or `$fix` for a targeted change.
+
 ## Task EDF1 — Edit Flow redesign
 
 - **Status** Implementation in progress; owner requested continuation through all steps.
@@ -625,3 +627,5 @@ Copy this section into the active task, preserving roadmap and history.
 #### EDF1 owner reference refinement — 2026-12-03
 
 The supplied blank, populated, and picker images clarified the visual target. The editor now uses vertically structured block cards, an emphasized empty trigger, category-grouped picker, expanded guide, and stacked destination policy fields. The existing page container and explicit accessible move/remove controls remain deliberate visual deviations. Post-refinement checks: typecheck, lint, focused renderer/operand tests (7 passed), and diff whitespace check passed; refreshed local editor and picker inspected. Desktop and mobile screenshot files of this final refinement remain to be captured.
+
+- **MF1 — My Flows redesign** - Redesign the deployed workflow list, wallet and registry states, and fee summaries (Completed).
