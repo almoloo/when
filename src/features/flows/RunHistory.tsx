@@ -76,6 +76,7 @@ function History({ flow, onCompletionChange }: { flow: FoundFlow; onCompletionCh
   const [loading, setLoading] = useState<"initial" | "older" | "refresh">("initial");
   const [scanning, setScanning] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [failedMode, setFailedMode] = useState<"loadMore" | "refresh">("loadMore");
   const [lookup, setLookup] = useState<{ id: RunEvidence["executionId"]; state: "loading" | "ready" | "failed" }>();
   const [selectedId, setSelectedId] = useState<RunEvidence["executionId"]>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -119,6 +120,7 @@ function History({ flow, onCompletionChange }: { flow: FoundFlow; onCompletionCh
       onCompletionChange(result?.runs.some((run) => !!run.completion) ?? false);
     } catch {
       if (active.signal.aborted) return;
+      setFailedMode(mode);
       setFailed(true);
     } finally {
       if (!active.signal.aborted) {
@@ -218,7 +220,7 @@ function History({ flow, onCompletionChange }: { flow: FoundFlow; onCompletionCh
         <RefreshCw size={16} className="shrink-0" aria-hidden="true" /> Refresh history
       </Button>
       {hasError && <Button type="button" variant="outline" className={passiveButton} aria-disabled={controlsBusy}
-        onClick={() => { if (!busy.current) refreshButton.current?.focus(); void scan("loadMore"); }}>
+        onClick={() => { if (!busy.current) refreshButton.current?.focus(); void scan(failed ? failedMode : "loadMore"); }}>
         Retry history
       </Button>}
       {canPage && !hasError && <Button type="button" variant="outline" className={passiveButton} aria-disabled={controlsBusy}

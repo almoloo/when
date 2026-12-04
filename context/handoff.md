@@ -1,5 +1,10 @@
 # Handoff — When
 
+## December 4 — FIX-05 audit fixes
+
+- History retry now repeats a thrown refresh and resumes partial scan failures from their saved cursors. The release board records EDF1 completion and eight shipped templates.
+- Lint, typecheck, 186 Vitest tests, 85 Foundry tests and diff whitespace check passed. Thirteen optional fork tests skipped. The default production build stalled during compilation in the sandbox and was interrupted. Browser fault-injection verification remains outstanding.
+
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
 ## December 4 — WFD1 completion

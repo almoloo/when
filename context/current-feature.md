@@ -2,6 +2,12 @@
 
 ## Status
 
+## Task FIX-05 — History retry and release records
+
+- **Type** Fix. Owner authorized the audit fixes.
+- Retry a thrown history refresh with a fresh refresh, while retrying partial scan errors from their saved cursors. Preserve verified history and recovery behavior.
+- Reconcile the editor completion and template count with the recorded handoff. Verify lint, typecheck, tests and build, and record results.
+
 FIX-01 and FIX-02 are complete. Q1.1 through Q1.4 are approved. Q1.5 video publication and DoraHacks submission remain open.
 
 T2 is complete. The owner will handle Q1.5 publication and submission at the end.
@@ -51,7 +57,7 @@ Follow the approved project build loop. Review each step as a small working diff
 
 ## Task EDF1 — Edit Flow redesign
 
-- **Status** Implementation in progress; owner requested continuation through all steps.
+- **Status** Complete. The owner confirmed pointer dragging and sticky toolbar, waived remaining screenshot and browser evidence, and authorized completion. The unchecked original checklist below is retained as historical scope, not outstanding work. See the December 3 completion handoff.
 - **Owner and base** Codex on `codex/edit-flow-redesign`, from `main` at `1939bb6`.
 - **Related work** U1 shipped the original editor. EDF1 revises that editor’s presentation and interaction without reopening U1’s workflow semantics. APP1 and TPS1 govern separate gallery surfaces. HDR1 and DS1 provide the existing header and theme. The project overview already covers this experience.
 - **Design reference** [Supplied edit flow design](../../../Downloads/when-edit-flow-design.md), especially the annotated desktop and block schematics, §§3–13 sizing and copy, §§15–17 scenarios and acceptance checklist, and Appendix A’s behavior inventory. Apply the [When design system](design-system.md) and live repository tokens. The attachment supplies layout schematics and dimensions. No rendered image or repository prototype was supplied, so visual comparison will use those schematics and dimensions.
@@ -435,7 +441,7 @@ Give Set It and Forget It judges a reproducible testnet MVP and a demo under thr
 ### Scope and decisions
 
 - **In scope** Final regression and security review, read-only re-verification of live evidence, setup and architecture documentation, a verified deployment manifest, demo recording and review, and DoraHacks submission after owner authorization.
-- **Release boundary** Freeze the 15-block Workflow V1 MVP and the three shipped templates. Extra templates, networks, adapters and UI features remain deferred. Give release-blocking fixes their own reviewed scope and rerun affected checks before advancing.
+- **Release boundary** Freeze the 15-block Workflow V1 MVP and eight shipped templates, including the five subsequently approved and completed in T2. Extra templates, networks, adapters and UI features remain deferred. Give release-blocking fixes their own reviewed scope and rerun affected checks before advancing.
 - **Evidence strategy** Use the I2 app-originated Base Sepolia → Lasna → Base Sepolia alert as the primary demo candidate. Confirm it against the release configuration and use the exact run in the video and README. Use C1 scheduled and Unichain proofs as supplemental evidence with their original deployment revisions identified. Consider a new live smoke only if the existing receipts cannot prove the candidate release or a blocking repair affects the execution path. Simulate first and obtain explicit authorization per network for writes and cleanup.
 - **Submission requirements** The organizer confirms a public open-source repository, deployed addresses, full-loop transaction hashes and a demo under three minutes. The DoraHacks detail page returned HTTP 405 during scoping. The portal deadline timezone and any additional form requirements still need direct confirmation. [Reactive organizer brief](https://blog.reactive.network/reactive-omni-buildathon-thirty-days-to-find-out-what-one-second-buys/) · [DoraHacks event page](https://dorahacks.io/hackathon/reactive-omni-buildathon/detail)
 - **Owner decisions** The owner selected MIT. Confirm any public demo hosting needed and the final public materials before publication. Keep the Dec 5 buffer while the exact portal cutoff is pending.
