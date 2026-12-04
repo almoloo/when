@@ -1,5 +1,28 @@
 # Handoff — When
 
+## December 4 — DOC1 completion
+
+- Owner requested completion, merge and push after the gallery substitution and render gap were disclosed. Final `pnpm test` passed 199 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. Final `pnpm build` passed. The demo URL remained unverified from this environment. See the DOC1 implementation record for screenshot and Markdown rendering limitations.
+
+## December 4 — DOC1 implementation and review
+
+- On `codex/readme-refresh`, rewrote the README with the requested demo link, Omni implementation, three proof receipts and a screenshot gallery. Preserved detailed setup, templates and withdrawal guidance in `docs/operations.md`.
+- Gallery uses archived current-design landing, deployed workflow and live run-history captures. Workspace and populated editor screenshots remain missing from DOC1.1. The browser displayed current workspace but its existing profile had drafts and a connected wallet, and a clean saved capture was unavailable. The gallery choice is a deviation from the approved spec.
+- `pnpm test` passed 199 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. `pnpm build` and `git diff --check` passed. Relative Markdown targets exist, and the three receipt hashes match the manifest. Source review checked subscription, Cron, callback and identity claims. The current-scope audit found the gallery deviation and no other actionable issue. Rendered GitHub Markdown at desktop and mobile remains unverified. Demo URL DNS resolution failed in this environment.
+- DOC1.1 and DOC1.3 remain unchecked for the missing screenshots and render verification. No commit, merge, or publication.
+
+## December 4 — DOC1 gallery in progress
+
+- On `codex/readme-refresh`, added `docs/screenshots/run-history.jpg` from the WFD1 live-evidence capture. Its displayed execution ID matches the release manifest. The workspace and editor captures in the older Q1.4 archive predate the current design and should not be used.
+- The existing development server on port 3000 served the current workspace in the in-app browser. That browser session exposed pre-existing drafts and a connected wallet, and the available screenshot interface did not provide a saved file. Capture clean guest workspace and populated editor screenshots before reviewing DOC1.1. No test or build has run for this incomplete step. README remains unchanged.
+- Next: obtain saved current screenshots using an isolated browser profile, visually inspect all three, and run the step's build and test gates. Preserve the unrelated untracked `DEMO-VIDEO-HANDOFF.md`.
+
+## December 4 — DOC1 README specification
+
+- Drafted DOC1 on `main` for owner review. Changed the task board and handoff only. The scope adds a hosted-demo link, three actual screenshots, and a source-backed Reactive Omni explanation while preserving the original Q1.4 proof and setup.
+- Inspected the README, shipped contract code and release manifest. The WFD1 acceptance archive contains live public history captures. The web preview could not open the demo URL, and a local HEAD request could not resolve the host. Demo reachability, gallery capture, render checks and implementation are pending.
+- Next: after owner approval, start `$implement` at DOC1.1. No branch, commit, deployment, or transaction was made.
+
 ## December 4 — SEO1 completion
 
 - Owner authorized commit, merge and push. The browser opened `/favicon.ico` and rendered the When icon at 48 × 48. Prior production HTTP, test and build evidence is recorded below. Configure `NEXT_PUBLIC_APP_URL` to the real HTTPS origin at build time for canonical and social image URLs. Q1.5 submission remains with the owner.

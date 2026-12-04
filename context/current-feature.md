@@ -1,5 +1,26 @@
 # Current Feature
 
+## Task DOC1 — README refresh and screenshot gallery
+
+- **Status** Complete; gallery substitution and render verification gap recorded in handoff. **Owner** Codex. **Type** Documentation. **Base** `main`; branch `codex/readme-refresh`.
+- **Goal** Give visitors and Buildathon judges a concise introduction to When, a direct link to the hosted demo in the opening, and a clear path from product screenshots to verified Reactive Omni execution.
+- **Scope** Open with the [hosted demo](https://when.almoloo.com), the tagline, the Set It and Forget It track, and the testnet scope. Explain the guest builder, editable templates, and wallet activation in a short product section. Include a compact screenshot gallery, a code-backed Reactive Omni section, the existing three-receipt proof, and a short local setup. Preserve the deployment manifest and license. Keep longer operational guidance discoverable from the README through a linked guide if needed.
+- **Relationship to prior work** Extends the completed Q1.4 README with the hosted link, screenshots, and a more explicit protocol explanation. The product overview and submission proof still apply.
+- **Outside scope** Application UI, contracts, deployment, video production, and on-chain writes.
+
+### Build loop and acceptance
+
+- [ ] **DOC1.1 — Capture the gallery.** Use three actual application views showing the template workspace, a populated editor, and public run history for the recorded testnet workflow. Prefer a fresh capture where the current UI differs from archived evidence. If live history is unavailable, inspect and use the existing live-labeled WFD1 capture against the release manifest. Done when all three repository-relative assets have been visually inspected, use consistent sizing and readable crops, and expose only intentional public testnet data.
+- [x] **DOC1.2 — Rewrite the README.** Lead with the demo link. Add the three images in a compact gallery using GitHub-compatible markup, with distinct alt text and short captions. Explain how each Lasna workflow uses Omni’s system contract to subscribe to origin logs, how the system invokes `react(LogRecord)` for block evaluation, how native Cron ticks drive scheduled checks against Lasna timestamps, and how `requestCallbackV_1_0` reaches a dedicated executor. Explain that the executor checks the official destination proxy and the injected Lasna workflow address, and that Run History matches the request to the destination result by execution ID. Keep the primary Base Sepolia → Lasna → Base Sepolia receipts inline. Link the manifest for the verified Cron10 and prefunded Unichain Sepolia proofs. Done when a visitor can see what to try, how it works, and how to verify it without reading the full setup.
+- [ ] **DOC1.3 — Verify and prepare for audit.** Inspect the rendered README at desktop and narrow widths, validate repository-relative image paths and anchor links, match the three receipt URLs to the manifest, check Omni claims against the implementation, retry the demo link, and run `git diff --check`. Record any unreachable public link or unverified render in the handoff. Done when the gallery is readable and the claims and proof links have been checked. Use `$audit` for review.
+
+### Files, interfaces and design
+
+- Edit [README.md](../README.md) and add compressed screenshots under `docs/screenshots/`. Add a linked guide only if needed to preserve the detailed setup or operating instructions. The current [release manifest](../contracts/deployments/workflow-v1-release.json) is the evidence source, and [.env.example](../.env.example) is the setup reference.
+- Match protocol terminology to the [Omni ABI](../contracts/src/omni/IOmniSystem.sol), [Workflow](../contracts/src/workflow/Workflow.sol), [WorkflowConfig](../contracts/src/workflow/WorkflowConfig.sol), and [ActionExecutor](../contracts/src/workflow/ActionExecutor.sol). Cross-chain payouts use funds already on the destination. A callback request and a completed action have separate evidence.
+- Design reference: the real When application and its dark theme. The WFD1 acceptance archive recorded in [handoff.md](handoff.md) contains public detail and live run-history captures. Prefer a guest workspace and a clearly illustrative local editor draft for the other images.
+- Data and verification: documentation and image assets only. Use browser and Markdown checks. No application test changes are expected. Separate commit and publication approval applies.
+
 ## Task SEO1 — Search and sharing metadata
 
 - **Status** Complete; acceptance and audit passed. **Type** Feature. **Base** `main` at `420afa4`; branch `codex/seo-metadata`.
@@ -698,3 +719,5 @@ The supplied blank, populated, and picker images clarified the visual target. Th
 - **WFD1 — Workflow details redesign** - Redesign the public details route, deployed canvas, evidence and owner management (Completed).
 
 - **SEO1 — Search and sharing metadata** - favicon, metadata, indexing and product-based social preview (Completed).
+
+- **DOC1 — README refresh and screenshot gallery** - Put the hosted demo first, add real application screenshots, and explain Omni integration alongside verified proof (Completed).
