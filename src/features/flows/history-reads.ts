@@ -158,7 +158,7 @@ export function createRunHistory(flow: FoundFlow, {
   const destination = chain !== null && !isAddressEqual(executor, zeroAddress) ? client(chain) : undefined;
   let reactionScan = emptyScan();
   let destinationScan = emptyScan();
-  let targetedLogs = new Map<Hash, HistoryLog[]>();
+  let targetedScans = new Map<Hash, { logs: HistoryLog[]; ranges: BlockRange[] }>();
   let revision = 0;
   let pending: ReturnType<typeof read> | undefined;
 
@@ -180,7 +180,7 @@ export function createRunHistory(flow: FoundFlow, {
     if (!current()) return;
     reactionScan = reaction;
     destinationScan = outcome;
-    if (reset) targetedLogs = new Map();
+    if (reset) targetedScans = new Map();
     return result();
   }
 
@@ -189,7 +189,8 @@ export function createRunHistory(flow: FoundFlow, {
     const outcome = destinationScan;
     return {
       ...correlateRunEvidence({ workflow: flow.address, originChainId, reactionCoverage: coverage(reaction),
-        destination: destinationState(chain, executor, outcome), logs: [...reaction.logs, ...outcome.logs, ...Array.from(targetedLogs.values()).flat()] }),
+        destination: destinationState(chain, executor, outcome), logs: [...reaction.logs, ...outcome.logs, ...Array.from(targetedScans.values(), (scan) => scan.logs).flat()] }),
+      targetedRanges: new Map<Hash, readonly BlockRange[]>(Array.from(targetedScans, ([id, scan]) => [id, scan.ranges])),
       reactionCursor: reaction.next,
       destinationCursor: outcome.next,
       reactionStartBlock: reaction.lowerBound,
@@ -243,17 +244,20 @@ export function createRunHistory(flow: FoundFlow, {
     if (low !== high) throw new Error("Couldn’t locate a destination block near the reaction.");
     const width = BigInt(testnets[chain].logWindow);
     const logs: HistoryLog[] = [];
+    const ranges: BlockRange[] = [];
     // Keep the targeted search bounded. A delayed outcome may still appear through ordinary pagination.
     for (let page = 0; current() && page < 4 && low <= head; page += 1) {
       const end = low + width - 1n;
       const toBlock = end > head ? head : end;
-      const found = await readPage(destination, chain, executor, { fromBlock: low, toBlock }, originChainId, run.executionId);
+      const range = { fromBlock: low, toBlock };
+      const found = await readPage(destination, chain, executor, range, originChainId, run.executionId);
+      ranges.push(range);
       logs.push(...found);
       if (found.some((log) => !log.removed && log.topics[0].toLowerCase() === outcomeTopics[0])) break;
       low = toBlock + 1n;
     }
     if (!current()) return;
-    targetedLogs.set(run.executionId, logs);
+    targetedScans.set(run.executionId, { logs, ranges });
     return result();
   }
 

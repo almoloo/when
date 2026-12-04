@@ -23,21 +23,22 @@ describe("shared workflow block view", () => {
     expect(counts.filter((value) => value === "Action")).toHaveLength(4);
   });
 
-  it("uses identical read-only markup for a draft preview and its decoded deployment", () => {
+  it("preserves the full read-only configuration across preview and deployed presentations", () => {
     const preview = renderToStaticMarkup(<WorkflowBlocks mode="preview" draft={draftFromWorkflow(workflow)} />);
     const deployed = renderToStaticMarkup(<WorkflowBlocks mode="deployed" workflow={workflow} />);
 
-    expect(preview).toBe(deployed);
-    expect([...preview.matchAll(/data-block-id="(\d+)"/g)].map((match) => Number(match[1]))).toEqual([9, 11, 15, 24, 25, 30, 31]);
-    expect(preview).toMatch(/Then branch[\s\S]+data-block-id="24"[\s\S]+Otherwise branch[\s\S]+data-block-id="30"/);
-    expect(preview).toContain("Token Received · Amount");
-    expect(preview).toContain("Compare Values · Result");
-    expect(preview).toContain("Calculate · Result");
-    expect(preview).toContain("Token amount");
-    expect(preview).toContain("Boolean");
-    expect(preview).toContain("Per-run cap");
-    expect(preview).toContain("Below threshold");
-    expect(preview).not.toMatch(/<button|<input|draggable=/);
+    for (const markup of [preview, deployed]) {
+      expect([...markup.matchAll(/data-block-id="(\d+)"/g)].map((match) => Number(match[1]))).toEqual([9, 11, 15, 24, 25, 30, 31]);
+      expect(markup).toMatch(/Then branch[\s\S]+data-block-id="24"[\s\S]+Otherwise branch[\s\S]+data-block-id="30"/);
+      for (const value of ["Token Received · Amount", "Compare Values · Result", "Calculate · Result", "Token amount", "Boolean", "Per-run cap", "Below threshold"]) {
+        expect(markup).toContain(value);
+      }
+      expect(markup).not.toMatch(/<button|<input|<select|draggable=/);
+    }
+    expect(deployed).toContain("Spending policy");
+    expect(deployed).toContain("Policy 1");
+    expect(deployed).toContain('aria-label="Block 9"');
+    expect(preview).not.toContain('aria-label="Block 9"');
   });
 
   it("renders editor-style previews with read-only fields and branch references", () => {

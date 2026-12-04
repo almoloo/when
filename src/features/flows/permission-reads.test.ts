@@ -76,14 +76,16 @@ describe("public permission readbacks", () => {
   });
 
   it("preserves independent partial reads and treats mismatched decimals and one-shot as unverified", async () => {
-    const { client, flow, fields } = fixture();
+    const { client, flow, fields, reader } = fixture();
     delete fields.enabled;
     delete fields.allowance;
     delete fields.debt;
+    reader.getBalance.mockRejectedValueOnce(new Error("Balance unavailable"));
     fields.decimals = 8;
     fields.oneShotRequired = false;
     await expect(readPermissions(client, flow)).resolves.toMatchObject({
-      state: "verified", enabled: undefined, oneShot: undefined, fees: undefined,
+      state: "verified", enabled: undefined, oneShot: undefined,
+      fees: { chainId: 84532, balance: undefined, reserves: 20n, debt: undefined },
       policies: [{ funds: undefined, remaining: 0n, decimalsVerified: false }, { funds: 30n, remaining: 700n, decimalsVerified: false }],
     });
   });

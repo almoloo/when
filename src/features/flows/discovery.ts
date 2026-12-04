@@ -1,5 +1,5 @@
 import {
-  isAddress, isAddressEqual, keccak256, maxUint256, parseAbi, zeroAddress, type Address, type PublicClient,
+  BaseError, ContractFunctionRevertedError, ContractFunctionZeroDataError, isAddress, isAddressEqual, keccak256, maxUint256, parseAbi, zeroAddress, type Address, type PublicClient,
 } from "viem";
 
 import { testnets } from "../../config/chains";
@@ -17,7 +17,8 @@ const lifecycle = ["Pending", "Active", "Paused", "Ended"] as const;
 export const ownerFlowPageSize = 6;
 const recentOwnerEntries = 12n;
 const createdEvent = workflowFactoryAbi.find((item) => item.type === "event" && item.name === "WorkflowCreated")!;
-export type FoundFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
+type StrictFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
+export type FoundFlow = Omit<StrictFlow, "funding"> & { funding: { lasna?: DisplayFeeState } };
 const accounting = parseAbi([
   "function reserves(address account) view returns (uint256)",
   "function debt(address account) view returns (uint256)",
@@ -72,7 +73,7 @@ export async function readFeeState(reader: Reader, chainId: TestnetChainId, addr
   return { chainId, balance, reserves, debt };
 }
 
-async function readListFeeAmounts(reader: Reader, chainId: TestnetChainId, address: Address) {
+async function readFeeAmounts(reader: Reader, chainId: TestnetChainId, address: Address) {
   if (await reader.getChainId() !== chainId) throw new Error("RPC network mismatch.");
   const [balance, reserves, debt] = await Promise.allSettled(feeCalls(reader, chainId, address));
   return {
@@ -82,7 +83,12 @@ async function readListFeeAmounts(reader: Reader, chainId: TestnetChainId, addre
   };
 }
 
-export type ListFeeAmounts = Awaited<ReturnType<typeof readListFeeAmounts>>;
+export async function readDisplayFeeState(reader: Reader, chainId: TestnetChainId, address: Address) {
+  return { chainId, ...await readFeeAmounts(reader, chainId, address) };
+}
+
+export type DisplayFeeState = Awaited<ReturnType<typeof readDisplayFeeState>>;
+export type ListFeeAmounts = Awaited<ReturnType<typeof readFeeAmounts>>;
 export type ListFunding = {
   lasna?: ListFeeAmounts;
   destination:
@@ -93,17 +99,17 @@ export type ListFunding = {
 async function fees(client: FlowClients, identity: Pick<FoundFlow, "owner" | "address" | "view">): Promise<ListFunding> {
   const { address, view } = identity;
   const lasnaReader = client(lasnaChainId);
-  const lasna = await readListFeeAmounts(lasnaReader, lasnaChainId, address).catch(() => undefined);
+  const lasna = await readFeeAmounts(lasnaReader, lasnaChainId, address).catch(() => undefined);
   const chain = Number(view.destination);
   if (view.destination === 0n) return { lasna, destination: { state: "local" } };
   if (chain !== 84532 && chain !== 1301) return { lasna, destination: { state: "unsupported" } };
   if (isAddressEqual(view.executor, zeroAddress)) return { lasna, destination: { state: "unbound" } };
   const reader = client(chain);
-  const binding = await readConfig(lasnaReader, address, view.destination).then((config) =>
-    readExecutorBinding(reader, { ...identity, ...config }, chain, view.executor)).catch(() => undefined);
+  const binding = await readConfigBytes(lasnaReader, address).then((bytes) =>
+    readExecutorBinding(reader, { ...identity, ...checkedConfig(bytes, view.destination) }, chain, view.executor)).catch(() => undefined);
   if (!binding) return { lasna, destination: { state: "unverified" } };
   const [feeAmounts, enabled] = await Promise.all([
-    readListFeeAmounts(reader, chain, binding.address).catch(() => undefined),
+    readFeeAmounts(reader, chain, binding.address).catch(() => undefined),
     reader.readContract({ ...binding, functionName: "enabled" }).catch(() => undefined),
   ]);
   return { lasna, destination: { state: "bound", chainId: chain, fees: feeAmounts, enabled } };
@@ -138,7 +144,7 @@ export async function discoverOwnerFlows(client: FlowClients, owner: Address, be
   };
 }
 
-async function isRegistered(reader: Reader, factory: Address, address: Address, owner: Address, index?: bigint) {
+async function isRegistered(reader: Reader, factory: Address, address: Address, owner: Address, index: bigint | undefined, distinguishReadErrors: boolean) {
   const list = registry(reader, factory, owner);
   const count = await list.count();
   if (index !== undefined && index < count && isAddressEqual(await list.at(index), address)) return true;
@@ -148,12 +154,15 @@ async function isRegistered(reader: Reader, factory: Address, address: Address, 
   // check one bounded creation-log window, then the most recent owner entries.
   const block = await reader.getBlockNumber();
   const window = BigInt(testnets[lasnaChainId].logWindow);
-  const logs = await workflowCreatedLogs(reader, factory, owner, address,
-    block >= window ? block - window + 1n : 0n, block).catch(() => []);
-  if (logs.length > 0) return true;
+  const evidence = await workflowCreatedLogs(reader, factory, owner, address,
+    block >= window ? block - window + 1n : 0n, block)
+    .then((logs) => ({ logs }), (error: unknown) => ({ logs: [], error }));
+  if (evidence.logs.length > 0) return true;
   for (let cursor = count; cursor > 0n && count - cursor < recentOwnerEntries; cursor -= 1n) {
     if (isAddressEqual(await list.at(cursor - 1n), address)) return true;
   }
+  // With only part of the registry checked, a failed creation-log read is inconclusive.
+  if (distinguishReadErrors && count > recentOwnerEntries && "error" in evidence) throw evidence.error;
   return false;
 }
 
@@ -176,29 +185,54 @@ export async function readWorkflowStartBlock(reader: Pick<Reader, "getLogs">, fl
     log.logIndex === first.logIndex && log.blockNumber === first.blockNumber)) return first.blockNumber ?? undefined;
 }
 
-export async function readPublicFlow(client: FlowClients, address: Address, index?: bigint) {
+async function readRegisteredSummary(client: FlowClients, address: Address, index?: bigint, distinguishReadErrors = false) {
   const reader = client(lasnaChainId);
   const factory = await verifyWorkflowFactory(reader);
   const code = await reader.getCode({ address });
-  if (!code || code === "0x") return { state: "unknown" as const };
+  if (!code || code === "0x") return;
   const contract = { address, abi: workflowAbi } as const;
-  const owner = await reader.readContract({ ...contract, functionName: "owner" }).catch(() => undefined);
-  if (!owner || !await isRegistered(reader, factory, address, owner, index)) {
-    return { state: "unknown" as const };
-  }
-
-  const view = await summary(reader, address);
-  const config = await readConfig(reader, address, view.destination);
-  return { state: "found" as const, factory, owner, address, view,
-    funding: { lasna: await readFeeState(reader, lasnaChainId, address).catch(() => undefined) }, ...config };
+  const owner = await reader.readContract({ ...contract, functionName: "owner" }).catch((error: unknown) => {
+    const unsupported = error instanceof BaseError && error.walk((cause) =>
+      cause instanceof ContractFunctionZeroDataError || cause instanceof ContractFunctionRevertedError) !== null;
+    if (distinguishReadErrors && !unsupported) throw error;
+    return undefined;
+  });
+  if (!owner || !await isRegistered(reader, factory, address, owner, index, distinguishReadErrors)) return;
+  return { reader, address, factory, owner, view: await summary(reader, address) };
 }
 
-async function readConfig(reader: Reader, address: Address, destination: bigint) {
+async function readConfigBytes(reader: Reader, address: Address) {
   const contract = { address, abi: workflowAbi } as const;
   const [config, configHash] = await Promise.all([
     reader.readContract({ ...contract, functionName: "config" }),
     reader.readContract({ ...contract, functionName: "configHash" }),
   ]);
+  return { config, configHash };
+}
+
+export async function readPublicFlow(client: FlowClients, address: Address, index?: bigint) {
+  const registered = await readRegisteredSummary(client, address, index);
+  if (!registered) return { state: "unknown" as const };
+  const { reader, ...identity } = registered;
+  const config = checkedConfig(await readConfigBytes(reader, address), identity.view.destination);
+  return { state: "found" as const, ...identity,
+    funding: { lasna: await readFeeState(reader, lasnaChainId, address).catch(() => undefined) }, ...config };
+}
+
+export async function readPublicFlowDetails(client: FlowClients, address: Address, index?: bigint) {
+  const registered = await readRegisteredSummary(client, address, index, true);
+  if (!registered) return { state: "unknown" as const };
+  const { reader, ...identity } = registered;
+  const [bytes, lasna] = await Promise.all([
+    readConfigBytes(reader, address).catch(() => undefined),
+    readDisplayFeeState(reader, lasnaChainId, address).catch(() => undefined),
+  ]);
+  const funding = { lasna };
+  if (!bytes) return { state: "partial" as const, ...identity, funding, workflow: null };
+  return { state: "found" as const, ...identity, funding, ...checkedConfig(bytes, identity.view.destination) };
+}
+
+function checkedConfig({ config, configHash }: Awaited<ReturnType<typeof readConfigBytes>>, destination: bigint) {
   if (keccak256(config) !== configHash) throw new Error("On-chain config hash mismatch.");
 
   let workflow: ReturnType<typeof decodeWorkflow> | null;

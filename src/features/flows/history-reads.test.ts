@@ -114,8 +114,31 @@ describe("bounded V1 history", () => {
     const result = await history.lookupOutcome(first.runs[0]);
     expect(result).toMatchObject({ destination: first.destination, destinationCursor: 9_800n, reactionCursor: 180n,
       runs: [{ outcome: "completed", completion: { log: { blockNumber: 9_450n } } }] });
+    expect(result?.targetedRanges.get(first.runs[0].executionId)).toEqual([{ fromBlock: 9_450n, toBlock: 9_649n }]);
     expect(base.request.mock.calls.filter(([request]) => request.method === "eth_getLogs")).toHaveLength(2);
     expect(base.request.mock.calls.length).toBeLessThan(20);
+  });
+
+  it("records the bounded no-match pages for the selected request without changing scan coverage", async () => {
+    const { flow, client, lasna, base } = fixture();
+    base.getBlockNumber.mockResolvedValue(10_000n);
+    const request = requestLog(250n, 0);
+    lasna.request.mockResolvedValueOnce([request]).mockResolvedValueOnce({
+      number: numberToHex(250), hash: request.blockHash, timestamp: numberToHex(9_230),
+    });
+    base.request.mockImplementation(async ({ method, params }) => method === "eth_getBlockByNumber"
+      ? { number: params[0], hash: zeroHash, timestamp: params[0] } : []);
+    const history = createRunHistory(flow, { client })!;
+    const first = (await history.loadMore())!;
+    const id = first.runs[0].executionId;
+    const result = await history.lookupOutcome(first.runs[0]);
+    expect(result).toMatchObject({ destination: first.destination, destinationCursor: first.destinationCursor,
+      runs: [{ executionId: id, outcome: "unobserved" }] });
+    expect(result?.targetedRanges.get(id)).toEqual([
+      { fromBlock: 9_200n, toBlock: 9_399n }, { fromBlock: 9_400n, toBlock: 9_599n },
+      { fromBlock: 9_600n, toBlock: 9_799n }, { fromBlock: 9_800n, toBlock: 9_999n },
+    ]);
+    expect((await history.refresh())?.targetedRanges.size).toBe(0);
   });
 
   it("leaves a range with malformed event evidence retryable", async () => {

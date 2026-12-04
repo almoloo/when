@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { PublicFlow } from "@/features/flows/PublicFlow";
+import { PublicFlow, WorkflowDetailsLoading } from "@/features/flows/PublicFlow";
 
 type Props = PageProps<"/flows/[chainId]/[contractAddress]">;
 
@@ -12,7 +12,7 @@ async function Detail({ params, searchParams }: Props) {
 
 export default function PublicFlowPage(props: Props) {
   return (
-    <Suspense fallback={<p role="status">Opening workflow…</p>}>
+    <Suspense fallback={<WorkflowDetailsLoading />}>
       <Detail {...props} />
     </Suspense>
   );

@@ -1,6 +1,6 @@
 import { erc20Abi, isAddressEqual, zeroAddress } from "viem";
 
-import { readFeeState, type FlowClients, type FoundFlow } from "./discovery";
+import { readDisplayFeeState, type FlowClients, type FoundFlow } from "./discovery";
 import { readExecutorBinding } from "./executor-binding";
 
 export type PermissionState = Awaited<ReturnType<typeof readPermissions>>;
@@ -17,12 +17,12 @@ export async function readPermissions(client: FlowClients, flow: FoundFlow) {
   const executor = await readExecutorBinding(reader, flow, chainId, view.executor).catch(() => undefined);
   if (!executor) return { state: "unavailable" as const };
 
-  const [enabled, required] = await Promise.all([
+  const [enabled, required, fees] = await Promise.all([
     reader.readContract({ ...executor, functionName: "enabled" }).catch(() => undefined),
     reader.readContract({ ...executor, functionName: "oneShotRequired" }).catch(() => undefined),
+    readDisplayFeeState(reader, chainId, executor.address).catch(() => undefined),
   ]);
   const oneShot = required === (workflow.steps.at(-1)?.kind === "pause") ? required : undefined;
-  const fees = await readFeeState(reader, chainId, executor.address).catch(() => undefined);
   const policies = [];
   const tokenReads = new Map<string, { decimals: ReadValue<number>; allowance?: bigint; balance?: bigint }>();
   for (const [index, policy] of workflow.policies.entries()) {

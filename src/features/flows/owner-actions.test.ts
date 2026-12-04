@@ -6,7 +6,7 @@ import { actionExecutorAbi } from "../../lib/blockchain/workflow-v1-artifacts";
 import { policyHash } from "../../lib/workflow/codec";
 import { ValueKind, type Workflow } from "../../lib/workflow/schema";
 import { readPublicFlow } from "./discovery";
-import { exactAmount, ownerActionOptions, planOwnerAction, verifyOwnerReceipt, type FoundFlow, type OwnerOperation } from "./owner-actions";
+import { exactAmount, ownerActionOptions, planOwnerAction, verifyOwnerReceipt, type OwnerOperation } from "./owner-actions";
 
 vi.mock(import("./discovery"), async (original) => ({ ...await original(), readPublicFlow: vi.fn() }));
 
@@ -26,8 +26,10 @@ const workflow: Workflow = {
   policies: [{ kind: "transfer", funding: "allowance", token, decimals: 6, target: child, maxPerRun: "1", maxTotal: "2" }],
 };
 
-function fixture(state: FoundFlow["view"]["state"] = "Active") {
-  const flow: FoundFlow = {
+type StrictFlow = Extract<Awaited<ReturnType<typeof readPublicFlow>>, { state: "found" }>;
+
+function fixture(state: StrictFlow["view"]["state"] = "Active") {
+  const flow: StrictFlow = {
     state: "found", factory, owner, address: child, workflow, configHash: zeroHash,
     view: { state, destination: 84532n, executor, requestedCount: 0n, lastRequestedAt: 0n },
     funding: {

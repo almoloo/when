@@ -35,6 +35,7 @@ export type OwnerCall = {
 export type { FoundFlow } from "./discovery";
 
 const accounting = parseAbi(["function depositTo(address account) payable"]);
+export const ownerQuoteLifetimeMs = 60_000;
 const maxTokenUnits = (1n << 256n) - 1n;
 
 export function exactAmount(text: string, decimals: number) {
@@ -46,7 +47,7 @@ export function exactAmount(text: string, decimals: number) {
   return value;
 }
 
-export function ownerActionOptions(flow: FoundFlow, hasExecutor = !isAddressEqual(flow.view.executor, zeroAddress)) {
+export function ownerActionOptions(flow: Pick<FoundFlow, "view" | "workflow">, hasExecutor = !isAddressEqual(flow.view.executor, zeroAddress)) {
   const { state } = flow.view;
   const options: OwnerActionKind[] = ["fundLasna"];
   if (state === "Active") options.push("pause");
@@ -59,6 +60,10 @@ export function ownerActionOptions(flow: FoundFlow, hasExecutor = !isAddressEqua
     if (flow.workflow?.policies.some((policy) => policy.funding === "allowance")) options.push("revokeAllowance");
   }
   return options;
+}
+
+export function hasResumeFeeFunds(fees?: { balance?: bigint; reserves?: bigint; debt?: bigint }) {
+  return fees?.debt === 0n && fees.balance !== undefined && fees.reserves !== undefined && fees.balance + fees.reserves > 0n;
 }
 
 type Source = { address: Address; index?: bigint; pendingExecutor?: Address };
@@ -79,20 +84,19 @@ export async function planOwnerAction(client: FlowClients, source: Source, owner
   const lasna = { kind, chainId: lasnaChainId, target: child, value: "0" } as const;
   if (kind === "pause" || kind === "resume") {
     if (kind === "resume") {
-      const ready = (fees: typeof funding.lasna) => !!fees && fees.debt === 0n && fees.balance + fees.reserves > 0n;
       let destinationReady = view.destination === 0n;
       const chainId = flow.workflow.destinationChainId;
-      if (ready(funding.lasna) && chainId !== null && hasExecutor) {
+      if (hasResumeFeeFunds(funding.lasna) && chainId !== null && hasExecutor) {
         const reader = client(chainId);
         destinationReady = await readExecutorBinding(reader, flow, chainId, executor).then(async (contract) => {
           const [enabled, fees] = await Promise.all([
             reader.readContract({ ...contract, functionName: "enabled" }),
             readFeeState(reader, chainId, executor),
           ]);
-          return enabled && ready(fees);
+          return enabled && hasResumeFeeFunds(fees);
         }).catch(() => false);
       }
-      if (!ready(funding.lasna) || !destinationReady) {
+      if (!hasResumeFeeFunds(funding.lasna) || !destinationReady) {
         throw new Error("Verify fee funding and clear debt before resuming. A destination executor must also be enabled.");
       }
     }

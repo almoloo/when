@@ -6,7 +6,7 @@ import { verifyWorkflowFactory } from "../../lib/blockchain/release";
 import { encodeWorkflow, policyHash } from "../../lib/workflow/codec";
 import { draftFromWorkflow } from "../../lib/workflow/draft";
 import type { Workflow } from "../../lib/workflow/schema";
-import { discoverOwnerFlows, publicFlowHref, publicFlowLocation, readFeeState, readPublicFlow } from "./discovery";
+import { discoverOwnerFlows, publicFlowHref, publicFlowLocation, readFeeState, readPublicFlow, readPublicFlowDetails } from "./discovery";
 
 vi.mock("../../lib/blockchain/release", () => ({ verifyWorkflowFactory: vi.fn() }));
 
@@ -146,6 +146,22 @@ describe("workflow discovery", () => {
     await expect(readPublicFlow(client, child)).resolves.toEqual({ state: "unknown" });
   });
 
+  it("distinguishes a failed details ownership read from a verified registry rejection", async () => {
+    const { client, reader } = clients();
+    reader.readContract.mockRejectedValueOnce(new Error("RPC unavailable"));
+    await expect(readPublicFlowDetails(client, child, 0n)).rejects.toThrow("RPC unavailable");
+    await expect(readPublicFlowDetails(client, other, 0n)).resolves.toEqual({ state: "unknown" });
+  });
+
+  it("only treats a failed creation-log read as inconclusive when the registry fallback is bounded", async () => {
+    const { client, reader, fields } = clients();
+    reader.getLogs.mockRejectedValue(new Error("Creation logs unavailable"));
+    await expect(readPublicFlowDetails(client, other)).resolves.toEqual({ state: "unknown" });
+    fields.workflowCount = 100n;
+    await expect(readPublicFlowDetails(client, other)).rejects.toThrow("Creation logs unavailable");
+    await expect(readPublicFlowDetails(client, child)).resolves.toMatchObject({ state: "found" });
+  });
+
   it("keeps basic metadata for unsupported versions but rejects corrupt config hashes", async () => {
     const { client, fields } = clients();
     fields.config = "0x1234";
@@ -153,6 +169,33 @@ describe("workflow discovery", () => {
     await expect(readPublicFlow(client, child, 0n)).resolves.toMatchObject({ state: "found", workflow: null });
     fields.configHash = zeroHash;
     await expect(readPublicFlow(client, child, 0n)).rejects.toThrow("hash mismatch");
+  });
+
+  it("shows a verified summary when config transport fails without weakening the strict reader", async () => {
+    const { client, reader, fields } = clients();
+    const read = reader.readContract.getMockImplementation()!;
+    reader.readContract.mockImplementation((call) => call.functionName === "config"
+      ? Promise.reject(new Error("Config read unavailable")) : read(call));
+    await expect(readPublicFlowDetails(client, child, 0n)).resolves.toMatchObject({
+      state: "partial", address: child, owner, workflow: null, funding: { lasna: { balance: 2n } },
+    });
+    await expect(readPublicFlow(client, child, 0n)).rejects.toThrow("Config read unavailable");
+    await expect(readPublicFlowDetails(client, other, 0n)).resolves.toEqual({ state: "unknown" });
+    reader.readContract.mockImplementation(read);
+    fields.configHash = zeroHash;
+    await expect(readPublicFlowDetails(client, child, 0n)).rejects.toThrow("hash mismatch");
+  });
+
+  it("preserves display fee fields when a separate field fails on the details route", async () => {
+    const { client, reader } = clients();
+    reader.getBalance.mockRejectedValueOnce(new Error("Balance unavailable"));
+    await expect(readPublicFlowDetails(client, child, 0n)).resolves.toMatchObject({
+      state: "found", funding: { lasna: { chainId: 5318007, balance: undefined, reserves: 0n, debt: 1n } },
+    });
+    reader.getBalance.mockRejectedValueOnce(new Error("Balance unavailable"));
+    await expect(readPublicFlow(client, child, 0n)).resolves.toMatchObject({
+      state: "found", funding: { lasna: undefined },
+    });
   });
 
   it("accepts only a Lasna workflow URL and a bounded canonical index", () => {

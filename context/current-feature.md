@@ -12,6 +12,43 @@ HDR1 is complete with owner-accepted verification gaps.
 
 Use `$feature` to scope the next feature or `$fix` for a targeted change.
 
+## Task WFD1 — Workflow details redesign
+
+- **Status** WFD1 is complete. Acceptance and audit passed.
+- **Owner and base** Codex on `codex/workflow-details-redesign` from `main` at `a8d307d`.
+- **Related work** I2 shipped the existing details behavior. MF1 redesigned the list and links at `/flows`. EDF1 and TPS1 provide established block and sheet patterns. This is a separate presentation change to the detail route, within the existing product overview.
+
+### Goal and design reference
+
+Make the deployed workflow easy to identify, inspect and manage. The owner-supplied design and screenshot references were used for implementation and removed after review. Apply the [When design system](design-system.md), shared shell, wallet integration and existing primitives.
+
+### Scope and decisions for approval
+
+- Apply the overview, header actions, decorative violet period, helper copy and responsive composition in §§3–5. Use the existing shell width and gutters, 24px column gap, 360px operations column from 1024px and 400px from 1280px. Below 1024px use one column in document order with native section shortcuts and header scroll offsets. Put deployed configuration and history in the main column. Put permissions, network fees, policies and ownership in the operations column.
+- Match the recessed canvas with the shared deployed renderer, including branches, exact values, reference labels and narrow wrapping. Scope any renderer styling to deployed mode. Keep the existing run dialog behavior in a 560px desktop side sheet and full-screen mobile view. Use a centered, scrollable review dialog around the existing owner form and recovery state. Include the optional budget bar when comparable values are verified, with an exact text value and a ratio derived by integer arithmetic.
+- Keep registry, strict config integrity and receipt correlation authoritative. Distinguish invalid input, unverified membership, initial read error, unsupported decoded config, and a partial read. The current config transport failure and config hash mismatch both throw. For the proposed partial screen, preserve verified membership and summary on a config transport failure through a detail-only view state. Keep hash mismatch an explicit integrity error and prevent use of the config. Local execution can be shown when independently established by the summary, even if the sequence is unavailable. History unsupported by the version gets an explanation rather than a retry that cannot help.
+- A manual refresh keeps the last verified snapshot for the same route identity while refreshing and labels it stale if refresh fails. An authoritative membership rejection clears it. Stale data must not authorize owner operations. Keep saved-operation recovery reachable through the existing verification path where applicable. Independent fee cells require best-effort display reads, as the current detail fee reader is all-or-nothing. Reuse existing fee calls and keep the strict reader for transaction preconditions. Request-specific checked bounds require returning the successfully scanned ranges from the existing lookup, which currently returns merged evidence. Preserve its query bounds, matching, pagination and provider behavior. Keep per-chain coverage distinct from targeted lookup coverage.
+- Owner rows derive from current eligibility. Where strict preflight decides availability, display the actual reason when known and keep signing behind review and revalidation. The paused and pending images illustrate grouping. Preserve eligible native/token withdrawals, allowance revocation, and pending-only re-enable even when absent from a screenshot. Confirmation remains dependent on the existing verified receipt and readback. The confirmation view and saved recovery must survive overview refresh appropriately.
+- Scope is this route and the minimum supporting read/view changes above. Keep contracts, deployment and registry interfaces, RPC allowlist, stored drafts and operations, shared theme/navigation, list, editor and template previews outside the redesign. Maintain existing testnet routes, no live signing or broadcasting during acceptance.
+
+### Build loop and acceptance checklist
+
+Follow the approved project build loop. Review each step as a small working diff and record checked evidence in the task and handoff.
+
+- [x] **WFD1.1 Page shell and overview.** Public direct entry, older indexed links and malformed/repeated index paths preserve membership behavior. Verify header, overview, actual route and lifecycle, request count and UTC time, full address access, chain explorer and clipboard feedback. Cover skeleton, unknown membership, initial read failure and retry, partial config, unsupported config, stale refresh and recovery. Verify real local draft clone, save busy, storage failure, and duplicate prevention.
+- [x] **WFD1.2 Deployed canvas.** Shared renderer displays complete supported configuration, actual IDs where meaningful, typed references and both branch states. Compare desktop and mobile references, including deep branches and long values. Verify read-only controls and absence of clone for unsupported or unverified config. Smoke-check editor and template rendering.
+- [x] **WFD1.3 History and evidence.** Match request and completed rows, coverage card and three-stage sheet. Exercise scanning, empty checked range, no verified range, partial/unavailable, retry, refresh, load older blocks and local/version-specific empty states. Cover origin receipt verification and retry, matched completion and alerts, unobserved, lookup busy/error/no match and exact verified range. Verify chain links, keyboard close and focus return.
+- [x] **WFD1.4 Permissions, funding and policies.** Verify lifecycle, subscription uncertainty, binding, enablement and one-shot separately. Compare fees with known zero, debt, and independent missing fields. Cover local/unbound and unavailable destination states. Verify known-empty and unavailable policies, both funding types, token decimals fallback, exact caps and remaining budget, and bar omission on missing or invalid inputs.
+- [x] **WFD1.5 Owner operations and review.** Match grouped action rows and transaction dialog. Verify disconnected, connected non-owner, owner, wallet unavailable and switching states. Check every existing action remains reachable when eligible, including amount/token selection. Exercise ineligible pause/resume as applicable, wrong chain, quote refresh/expiry, signing, decline/cancel, submitted, reverted, uncertain outcome, persisted recovery, confirmed readback and refresh using controlled wallet/RPC data.
+- [x] **WFD1.6 Acceptance and audit.** Run the full §14 state matrix and §17 checklist against the implemented app. Cover 320, 390, 640, 768, 1024, 1280 and 1440px, short modal viewports, keyboard focus/return, WCAG AA contrast and document overflow. The standing owner waiver in ai-interaction.md applies to 200% zoom and reduced-motion preference checks. Capture actual desktop/mobile app screenshots, including the loaded page and evidence overlay, and representative loading/error and transaction states. Record scenario, viewport, fixture or real public read, and differences from the references. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `git diff --check`. Run type generation and build sequentially. Document any unrun checks and why, then use `$audit` for review.
+
+### Files, interfaces and data
+
+- Existing server route and Suspense shell in `src/app/flows/[chainId]/[contractAddress]/page.tsx`. Detail rendering, browser persistence and wallet behavior remain client-side in `src/features/flows/`. Read the installed Next.js guide before editing application code.
+- Likely presentation changes in `PublicFlow.tsx`, `RunHistory.tsx`, `RunDetails.tsx`, `Permissions.tsx`, `Funding.tsx`, `OwnerControls.tsx`, `owner-controls.tsx` and deployed-only styles in `WorkflowBlocks.tsx`. Reuse Button, existing dialog patterns, chain markers and wallet UI.
+- Preserve load-bearing route/index, registered workflow proof, canonical bytes and config hash, execution ID correlation, exact bigint units, client/RPC trust boundaries, owner preflight and saved-operation shape. Any additional detail read fields carry explicit unavailable states. History lookup ranges describe successfully queried blocks only. Keep owner action and receipt verifier inputs strict.
+- Extend existing focused coverage for new partial/stale state presentation or lookup range behavior where it catches a regression. Use isolated browser fixtures for owner, storage and error scenarios. Record application screenshot paths and check results in the handoff. No screenshot fixture data in the shipped app.
+
 ## Task EDF1 — Edit Flow redesign
 
 - **Status** Implementation in progress; owner requested continuation through all steps.
@@ -629,3 +666,5 @@ Copy this section into the active task, preserving roadmap and history.
 The supplied blank, populated, and picker images clarified the visual target. The editor now uses vertically structured block cards, an emphasized empty trigger, category-grouped picker, expanded guide, and stacked destination policy fields. The existing page container and explicit accessible move/remove controls remain deliberate visual deviations. Post-refinement checks: typecheck, lint, focused renderer/operand tests (7 passed), and diff whitespace check passed; refreshed local editor and picker inspected. Desktop and mobile screenshot files of this final refinement remain to be captured.
 
 - **MF1 — My Flows redesign** - Redesign the deployed workflow list, wallet and registry states, and fee summaries (Completed).
+
+- **WFD1 — Workflow details redesign** - Redesign the public details route, deployed canvas, evidence and owner management (Completed).

@@ -2,6 +2,55 @@
 
 Last updated December 2, 2026. P0 through T1 and T2 are complete. DS1 is complete with owner-accepted verification gaps. Q1.5 remains open with the project owner.
 
+## December 4 — WFD1 completion
+
+- Owner approved completion, removal of temporary reference files, merge and push. Final lint, typecheck, test and production build checks were run. The acceptance report and screenshots remain available in `/tmp/when-workflow-details-acceptance.zip`.
+- Open a verified workflow from My Flows or use its public details link to inspect the redesign. Q1.5 submission remains with the project owner.
+
+## December 4 — WFD1.6 acceptance and audit ready for final review
+
+- Owner approved WFD1.5 by requesting Continue. Current branch `codex/workflow-details-redesign`, base and HEAD `a8d307d`. Acceptance found a transient ownership read was treated as a membership rejection. Fixed the details reader so an unavailable owner read or inconclusive bounded creation-log lookup keeps the last verified snapshot. Exact registry rejections still clear the page, and the stricter owner preflight retains its previous behavior.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (186 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Chromium verified the seven responsive widths, short modal viewport, keyboard and focus return, rendered contrast samples, actual clipboard writes, wallet-disabled public inspection, and the final initial/partial/unsupported/stale/error paths. Published run evidence was read live with the scan heads pinned to known blocks. Prior step evidence covers transaction, clone and owner state matrices. Actual 200% zoom and reduced-motion preference checks were owner-waived under the standing project instructions. No live signing or broadcast.
+- Read-only audit covered the active spec, full tracked and untracked application delta from `main` and adjacent registry, RPC, wallet and deployment callers. No additional actionable findings. Review packet: `/tmp/when-wfd1-acceptance/acceptance.md`, `/tmp/when-wfd1-acceptance/workflow-details-review.diff`, and `/tmp/when-workflow-details-acceptance.zip`. Captures label controlled data and live history separately.
+- Next: final owner review of WFD1.6 and explicit authorization for the work commit through `$complete`. No commit or merge.
+
+## December 4 — WFD1.5 owner operations ready for step review
+
+- Owner approved WFD1.4 by requesting Continue. The detail route now groups workflow controls, native funding, destination permissions and token spending. Review uses live preflight rules, exact amounts and fees, shared wallet switching and existing saved operation and receipt verification. Pending-creation recovery retains its earlier presentation. The detail panel stays mounted through same-workflow refresh and permits recovery with stale overview data while blocking new reviews.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (184 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Controlled Chromium checks reached review for all ten operations in eligible states. They covered signed-out, non-owner and owner, wrong chain and network switching, amount/token validation, disabled resume, fee changes and expiry, decline, submitted and hashless uncertainty, reload/stale refresh recovery, confirmed receipt plus refreshed lifecycle, reverted and cancelled receipts, modal focus return and 320×460 layout. A first run encountered a Lasna read error. The retry controlled all transaction and registry RPC reads and passed. No live signing or broadcast. The wallet-provider-unavailable build variant was not browser-tested.
+- Review diff and actual app screenshots using the controlled wallet are in `/tmp/when-wfd1-owner/`. Next: approve WFD1.5, check it off, then run WFD1.6 acceptance and audit. No commit.
+
+## December 3 — WFD1.4 permissions, fees and policies ready for step review
+
+- Owner approved WFD1.3 by requesting Continue. The detail sidebar now presents separate Permissions, Network fees and Spending policies panels. Verified executor addresses use the same disclosure, copy and chain-link component as the overview. The cards use full token and target addresses for inspection.
+- Page display fee reads keep contract balance, reserves and debt independently. Strict owner-operation preflight and receipt validation remain in place. Spending rows distinguish policy caps and remaining budget from allowance and prefunded balance. The budget bar uses bounded integer-derived ratios and is omitted when decimals or amounts cannot be verified.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (182 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Chromium verified the published executor and one-shot consumption with pinned history heads, then controlled disabled and unverified permissions, one-shot off and unobserved, scoped fee errors and positive debt, known zero, both policy funding modes, budget warning and base units, missing binding, local execution, and 320px reflow. Clipboard API behavior itself was not exercised in this step.
+- Diff and screenshots: `/tmp/when-wfd1-permissions/`. Desktop and mobile panel captures use controlled data in the production build. Next: approve WFD1.4, check it off, then implement grouped owner controls and review dialog. No commit.
+
+## December 3 — WFD1.3 run history and evidence ready for step review
+
+- Owner approved WFD1.2 by requesting Continue. The history list now shows observed requests and completions, per-chain coverage, empty and read-error states, and a responsive evidence sheet. The bounded lookup reports the verified blocks it checked for that execution ID without expanding general coverage. The viewer keeps existing evidence visible while refreshing; a successful overview re-read starts a fresh history session.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (178 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Chromium verified controlled loading, origin retry, observed alerts/completion, lookup error and bounded no match, pagination, held refresh, empty/history failure and retry, unverified binding, local and unsupported states, Enter/Tab/Shift+Tab/Escape, focus restoration, and a 320×460 sheet. The published run also rendered with real origin receipt, reaction, destination logs and correct explorer links. Only the two history scan heads were pinned in that browser check.
+- Diff and screenshots: `/tmp/when-wfd1-history/`. Live-labeled captures use real evidence with pinned heads, while other captures use controlled history responses. The sheet shows full technical identifiers and uses the existing immediate native dialog opening. Next: approve WFD1.3, check it off, then implement permissions, network funding and spending policies. No commit.
+
+## December 3 — WFD1.2 deployed canvas ready for step review
+
+- Owner approved WFD1.1 by requesting Continue. WFD1.2 is implemented on `codex/workflow-details-redesign`. The shared renderer now uses a recessed canvas in deployed mode, with category icons, real block IDs, connectors, typed references and visibly separated branches. The canvas retains full technical values and the detailed spending-policy fields. Editor and template previews retain their existing layouts.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (177 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Chromium verified the published workflow on desktop and mobile, then exercised both branches and typed references with controlled config reads from the canonical fixture. Reduced card padding and allowed long titles to wrap after the three-level fixture exposed an overflow at 320px. Final Chromium checks passed for the nested cards, long values, document width, local draft editor, and Automatic Savings template preview.
+- Diff and screenshots: `/tmp/when-wfd1-canvas/`. Files labeled fixture show controlled config in the actual app. Earlier WFD1.1 state checks already covered unsupported and unverified configurations. Next: approve WFD1.2, check it off, then implement run history and the evidence sheet. No commit.
+
+## December 3 — WFD1.1 overview ready for step review
+
+- Branch `codex/workflow-details-redesign` at base `a8d307d`. Implemented the page shell, overview, responsive columns, refresh and clone states, and a detail-only partial config read. The strict transaction reader and receipt validation remain in place. Owner controls preserve recovery while blocking new reviews during a stale or refreshing snapshot.
+- Passed `pnpm typecheck`, `pnpm lint`, `pnpm test` (177 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build`, and `git diff --check`. Chromium verified signed-out live details, request metrics, explorer and full address disclosure, 320px and 390px reflow, malformed and unverified index paths, stale refresh and retry, and local draft creation after an injected storage failure. Controlled RPC checks covered loading, partial and unsupported configuration, initial read error, and retry. A valid indexed entry is exercised by the discovery tests. Clipboard feedback and connected-owner recovery during refresh were not exercised in Chromium in this step.
+- Review diff and actual Chromium captures are in `/tmp/when-wfd1-review/`. The deployed blocks and supporting panels still use their previous styling pending WFD1.2–WFD1.5. No live transaction attempted. Next: approve WFD1.1, check off the step, then implement the deployed workflow canvas.
+
+## December 3 — WFD1 spec ready for owner review
+
+- Scoped the redesign on `main` at `a8d307d`. The WFD1 task is in [current-feature.md](current-feature.md#task-wfd1--workflow-details-redesign), with the supplied Markdown and 21 screenshot references, later removed at owner request.
+- Inspection confirmed three source gaps that affect the visuals: refresh clears the prior snapshot, detail fee reads are all-or-nothing, and outcome lookup does not expose its checked bounds. The spec proposes detail-only changes and retains strict checks for owner actions. It also distinguishes config transport failure from integrity failure and unsupported decoding.
+- No application implementation or acceptance run at the spec gate. Next: owner reviews WFD1, then start the approved implementation on its feature branch.
+
 ## December 3 — MF1 My Flows completion
 
 - Owner approved completion, removal of the temporary references, merge and push to the configured upstream. The My Flows design brief and 13 reference screenshots were removed from the repository. Acceptance evidence remains available in the local `/tmp/when-mf1-acceptance.zip` archive.
