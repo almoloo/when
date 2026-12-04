@@ -1,5 +1,23 @@
 # Handoff — When
 
+## December 4 — SEO1 completion
+
+- Owner authorized commit, merge and push. The browser opened `/favicon.ico` and rendered the When icon at 48 × 48. Prior production HTTP, test and build evidence is recorded below. Configure `NEXT_PUBLIC_APP_URL` to the real HTTPS origin at build time for canonical and social image URLs. Q1.5 submission remains with the owner.
+
+## December 4 — SEO1 implementation and audit
+
+- On `codex/seo-metadata`, added branded icons and a 1200×630 illustrative social image, route metadata, public-origin validation, robots and sitemap. Public origin must be configured at build time with `NEXT_PUBLIC_APP_URL`; missing or invalid values omit absolute URLs and produce an empty sitemap. The existing wallet uses the replaced favicon.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (199 Vitest, 85 Foundry, 13 optional fork skips), `pnpm build` with sandbox escalation, and `git diff --check` passed. A second build using a temporary example HTTPS origin verified canonical URLs, social image tags, robots and sitemap. Production HTTP checks verified all five route types, query handling, noindex, and icon/image responses. The default local-origin build omitted canonical and image URLs as intended. Invalid inputs are covered by unit tests. Full and half-size artwork and the favicon asset were inspected. Browser favicon display was not separately checked.
+- Read-only audit covered SEO1's source, assets, configuration and route metadata against `main` at `420afa4`; no additional actionable findings. No commit, push or deployment. Next: review the completed change and run `$complete` when authorized.
+
+## December 4 — SEO1 artwork review
+
+- On `codex/seo-metadata`, created a branded favicon, Apple icon and 1200×630 sharing image based on the landing page. The artwork is a composition, labeled example flow and testnet, with no wallet data. Asset dimensions and full-size image were inspected. `pnpm test` passed 186 Vitest and 85 Foundry tests, with 13 optional fork skips. `pnpm build` stalled during compilation in the sandbox and was interrupted. Browser favicon and thumbnail-scale inspection remain outstanding. SEO1.1 remains open for review and verification; metadata work has not started.
+
+## December 4 — SEO1 specification
+
+- Drafted SEO1 in `current-feature.md` on `main` for owner review. It covers icons, metadata, indexing, origin configuration and product-based sharing artwork. No implementation or verification has run. Next: review the route and origin policies, then implement the approved spec.
+
 ## December 4 — FIX-05 audit fixes
 
 - History retry now repeats a thrown refresh and resumes partial scan failures from their saved cursors. The release board records EDF1 completion and eight shipped templates.

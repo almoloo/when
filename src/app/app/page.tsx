@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
 import { DraftList } from "@/features/editor/DraftList";
 import { TemplateGallery } from "@/features/templates/TemplateGallery";
+
+export const metadata: Metadata = pageMetadata("Build a flow | When", "/app");
 
 export default function AppPage() {
   return (

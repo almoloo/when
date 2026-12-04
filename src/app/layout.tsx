@@ -2,15 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { siteConfig } from "@/config/site";
+import { pageMetadata } from "@/config/seo";
 import { BuilderHeader } from "@/components/layout/BuilderHeader";
 import { WalletBootstrap } from "@/lib/wallet/WalletBootstrap";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: siteConfig.name,
-  description: siteConfig.tagline,
-};
+export const metadata: Metadata = pageMetadata("When | On-chain automation", "/");
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

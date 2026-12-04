@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/config/seo";
+export const metadata: Metadata = { ...pageMetadata("My Flows | When"), alternates: { canonical: null }, robots: { index: false, follow: true } };
+
 export default function FlowsLayout({ children }: LayoutProps<"/flows">) {
   return (
     <>

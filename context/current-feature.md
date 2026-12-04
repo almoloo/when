@@ -1,5 +1,27 @@
 # Current Feature
 
+## Task SEO1 — Search and sharing metadata
+
+- **Status** Complete; acceptance and audit passed. **Type** Feature. **Base** `main` at `420afa4`; branch `codex/seo-metadata`.
+- **Goal** Give When a recognizable browser icon and accurate, attractive search and link previews for its testnet automation builder.
+- **Scope** Brand favicon and platform icons, descriptive titles and descriptions, Open Graph and Twitter cards, a product-based sharing image, canonical URLs, crawler guidance and sitemap where appropriate. Follow the dark When design system and use an actual app screenshot or a branded composition grounded in the real UI. Label illustrative workflow content and avoid suggesting live execution or mainnet support.
+- **Route policy for review** Index the public landing page and gallery. Keep browser-local draft URLs and wallet-specific My Flows out of search indexes. Public workflow detail pages are shareable but should use a generic, truthful title and noindex by default to avoid indexing arbitrary addresses and duplicate indexed URLs. No RPC calls or user-specific values in metadata. Confirm policy during review.
+- **Origin policy** Use a validated configured public app origin for absolute canonical and image URLs. Do not invent a production domain, trust request host headers, or emit localhost links as production metadata. Document behavior when the public origin is absent or invalid and ensure local development continues to work. Review existing `NEXT_PUBLIC_APP_URL` usage before choosing a shared validation strategy.
+- **Outside scope** Hosting, domain purchase, search-console submission, analytics, tracking, paid SEO services, new product pages, dynamic chain reads and changes to wallet, workflow or contract behavior. No claim that metadata guarantees search ranking or social platform cache refresh.
+
+### Build loop and acceptance
+
+- [x] **SEO1.1 — Icon and sharing artwork.** Branded favicon and Apple icon, and a 1200×630 product-based composition, inspected at full and reduced sizes. The artwork labels the example and testnet.
+- [x] **SEO1.2 — Metadata and indexing.** Implemented the stated route and origin policies, social tags, icons, robots and sitemap.
+- [x] **SEO1.3 — Verification and audit.** Inspect rendered HTML and icon/image HTTP responses for `/`, `/app`, a draft, `/flows`, and a public detail route. Verify robots, sitemap, absolute social image URLs when configured, page-specific index directives, canonical behavior with query strings and both valid and absent/invalid origin configuration. Inspect an actual social-card-sized rendering and browser favicon. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `git diff --check`, with type generation and build sequential. Record actual evidence and any unavailable checks in the handoff, then use `$audit`.
+
+### Files, interfaces and design
+
+- Expected areas: `src/app/layout.tsx`, route layouts or pages, Next.js metadata files, `src/config/site.ts`, public assets and relevant environment documentation. Read the installed Next.js guides for metadata, icons, robots and sitemap before implementation.
+- Preserve existing `NEXT_PUBLIC_APP_URL` and wallet metadata behavior unless a compatible validation change is explicitly reviewed. Do not put draft data, addresses, RPC credentials or user-specific content in static metadata or the social image.
+- Design reference: [When design system](design-system.md), the existing landing page and shared theme. No external design was requested. Capture or compose the image during implementation and review the resulting artifact.
+- Update `context/handoff.md` with review and verification evidence. Commit, push and publication require separate authorization under project instructions.
+
 ## Status
 
 ## Task FIX-05 — History retry and release records
@@ -674,3 +696,5 @@ The supplied blank, populated, and picker images clarified the visual target. Th
 - **MF1 — My Flows redesign** - Redesign the deployed workflow list, wallet and registry states, and fee summaries (Completed).
 
 - **WFD1 — Workflow details redesign** - Redesign the public details route, deployed canvas, evidence and owner management (Completed).
+
+- **SEO1 — Search and sharing metadata** - favicon, metadata, indexing and product-based social preview (Completed).
