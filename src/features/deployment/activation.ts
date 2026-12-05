@@ -11,6 +11,7 @@ import { actionExecutorAbi, actionExecutorBytecode, workflowAbi } from "../../li
 import { decodeWorkflow, policyTuples } from "../../lib/workflow/codec";
 import { deploymentIntent } from "./plan";
 import { verifyCreation, type PendingCreation } from "./pending-child";
+import { ReceiptVerificationError } from "./receipt-recovery";
 
 export type ActivationStep = {
   kind: "lasnaFunding" | "deployExecutor" | "executorFunding" | "prefund" | "allowance" | "activate";
@@ -23,6 +24,15 @@ export type ActivationStep = {
   amount?: string;
 };
 
+export const stepLabel = {
+  lasnaFunding: "Fund Lasna reactions",
+  deployExecutor: "Deploy dedicated executor",
+  executorFunding: "Fund destination callback fees",
+  prefund: "Prefund destination tokens",
+  allowance: "Set the exact executor allowance",
+  activate: "Activate workflow",
+} satisfies Record<ActivationStep["kind"], string>;
+
 export type ActivationOperation = ActivationStep & {
   nonce: number;
   state: "submitting" | "submitted" | "confirmed" | "reverted" | "declined" | "cancelled";
@@ -32,6 +42,26 @@ export type ActivationOperation = ActivationStep & {
 };
 
 export type ActivationJournal = { revision: number; operations: ActivationOperation[] };
+
+export async function prepareReviewedActivation(
+  reviewed: { step: ActivationStep; fee: bigint },
+  switchNetwork: () => Promise<void>,
+  reviewIsCurrent: () => boolean,
+  refresh: () => Promise<{ step: ActivationStep; fee: bigint }>,
+) {
+  await switchNetwork();
+  if (!reviewIsCurrent()) throw new Error("The operation or quote changed. Check the next transaction again.");
+  const refreshed = await refresh();
+  const left = reviewed.step;
+  const right = refreshed.step;
+  if (!reviewIsCurrent() || left.kind !== right.kind || left.chainId !== right.chainId ||
+      left.to !== right.to || left.data !== right.data || left.value !== right.value ||
+      left.target !== right.target || left.token !== right.token || left.amount !== right.amount ||
+      refreshed.fee > reviewed.fee) {
+    throw new Error("The operation or estimated fee changed. Review a new quote.");
+  }
+  return refreshed;
+}
 
 const accountingAbi = parseAbi([
   "function reserves(address account) view returns (uint256)",
@@ -113,7 +143,7 @@ async function verifyExecutor(
       !isAddressEqual(proxy, testnets[chainId].service) || configHash !== creation.configHash ||
       policyHash !== creation.policyHash || !isAddressEqual(actualVault, vault) ||
       actualOneShot !== oneShot || !enabled) {
-    throw new Error("The executor bindings differ from the saved workflow or its permission is disabled.");
+    throw new ReceiptVerificationError("evidence", "The executor bindings differ from the saved workflow or its permission is disabled.");
   }
 }
 
@@ -202,19 +232,19 @@ export async function verifyActivationOperation(creation: PendingCreation, opera
   const [tx, receipt] = await Promise.all([reader.getTransaction({ hash }), reader.getTransactionReceipt({ hash })]);
   if (tx.hash !== hash || receipt.transactionHash !== hash || tx.blockHash !== receipt.blockHash ||
       !isAddressEqual(tx.from, creation.owner) || !isAddressEqual(receipt.from, creation.owner) ||
-      tx.nonce !== operation.nonce) throw new Error("This receipt does not belong to the reviewed transaction.");
+      tx.nonce !== operation.nonce) throw new ReceiptVerificationError("mismatch", "This receipt does not belong to the reviewed transaction.");
   if (tx.to && receipt.to && isAddressEqual(tx.to, creation.owner) && isAddressEqual(receipt.to, creation.owner) &&
       tx.input === "0x" && tx.value === 0n) return { ...operation, state: "cancelled" as const, hash };
   if ((operation.to
     ? !tx.to || !receipt.to || !isAddressEqual(tx.to, operation.to) || !isAddressEqual(receipt.to, operation.to)
     : tx.to !== null || receipt.to !== null) ||
       tx.input.toLowerCase() !== operation.data.toLowerCase() || tx.value !== BigInt(operation.value)) {
-    throw new Error("The transaction target, calldata or value differs from the reviewed operation.");
+    throw new ReceiptVerificationError("mismatch", "The transaction target, calldata or value differs from the reviewed operation.");
   }
   if (receipt.status !== "success") return { ...operation, state: "reverted" as const, hash };
   const result: ActivationOperation = { ...operation, state: "confirmed", hash };
   if (operation.kind === "deployExecutor") {
-    if (!receipt.contractAddress || operation.chainId === lasnaChainId) throw new Error("The executor receipt lacks a contract address.");
+    if (!receipt.contractAddress || operation.chainId === lasnaChainId) throw new ReceiptVerificationError("evidence", "The executor receipt lacks a contract address.");
     const { workflow, oneShot } = snapshot(creation);
     const vault = await destinationVault(reader, operation.chainId, workflow);
     await verifyExecutor(reader, operation.chainId, receipt.contractAddress, creation, vault, oneShot);
@@ -222,16 +252,16 @@ export async function verifyActivationOperation(creation: PendingCreation, opera
   }
   if (operation.kind === "prefund" || operation.kind === "allowance") {
     const { token, target, amount } = operation;
-    if (!token || !target || amount === undefined) throw new Error("The saved token review is incomplete.");
+    if (!token || !target || amount === undefined) throw new ReceiptVerificationError("evidence", "The saved token review is incomplete.");
     const at = { address: token, abi: erc20Abi, blockNumber: receipt.blockNumber } as const;
     if (operation.kind === "allowance") {
       if (await reader.readContract({ ...at, functionName: "allowance", args: [creation.owner, target] }) !== BigInt(amount)) {
-        throw new Error("The allowance readback did not match. Recovery is blocked until this transaction is reviewed.");
+        throw new ReceiptVerificationError("evidence", "The allowance readback did not match. Recovery is blocked until this transaction is reviewed.");
       }
     } else {
       const expected = snapshot(creation).intent.assets.find((asset) => isAddressEqual(asset.token, token))?.prefund;
       if (expected === undefined || await reader.readContract({ ...at, functionName: "balanceOf", args: [target] }) < expected) {
-        throw new Error("The token prefund was not credited in full. Check token compatibility before proceeding.");
+        throw new ReceiptVerificationError("evidence", "The token prefund was not credited in full. Check token compatibility before proceeding.");
       }
     }
   }
@@ -246,7 +276,7 @@ export async function verifyActivationOperation(creation: PendingCreation, opera
       reader.readContract({ ...at, functionName: "executor" }),
     ]);
     if (!lifecycle || status !== 1 || !isAddressEqual(executor, operation.target ?? zeroAddress)) {
-      throw new Error("The receipt did not verify activation and the expected executor binding.");
+      throw new ReceiptVerificationError("evidence", "The receipt did not verify activation and the expected executor binding.");
     }
     result.subscriptionReceipt = receipt.logs.some((log) => (
       isAddressEqual(log.address, testnets[lasnaChainId].service) &&

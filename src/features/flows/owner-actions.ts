@@ -38,6 +38,21 @@ const accounting = parseAbi(["function depositTo(address account) payable"]);
 export const ownerQuoteLifetimeMs = 60_000;
 const maxTokenUnits = (1n << 256n) - 1n;
 
+export async function prepareReviewedOwnerAction(
+  reviewed: { call: OwnerCall; fee: bigint },
+  switchNetwork: () => Promise<void>,
+  reviewIsCurrent: () => boolean,
+  refresh: () => Promise<{ call: OwnerCall; fee: bigint }>,
+) {
+  await switchNetwork();
+  if (!reviewIsCurrent()) throw new Error("The operation or quote changed. Review it again.");
+  const fresh = await refresh();
+  if (!reviewIsCurrent() || JSON.stringify(fresh.call) !== JSON.stringify(reviewed.call) || fresh.fee > reviewed.fee) {
+    throw new Error("The operation or fee changed. Review it again.");
+  }
+  return fresh;
+}
+
 export function exactAmount(text: string, decimals: number) {
   if (text.length > 80 || !/^\d+(?:\.\d+)?$/.test(text) || (text.split(".")[1]?.length ?? 0) > decimals) {
     throw new Error("Enter a positive amount in the asset’s displayed units.");

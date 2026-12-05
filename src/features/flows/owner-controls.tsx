@@ -2,18 +2,18 @@
 
 import { useAppKit, useAppKitState } from "@reown/appkit/react";
 import { Wallet } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BaseError, formatEther, isAddressEqual, zeroAddress, type Address, type Hex } from "viem";
-import { useConfig, useConnection, useSwitchChain } from "wagmi";
+import { useConfig, useConnection } from "wagmi";
 
 import { Button } from "../../components/ui/button";
 import { testnets } from "../../config/chains";
 import { createWorkflowPublicClient } from "../../lib/blockchain/client";
 import { claimOwnerOperation, getOwnerOperation, settleOwnerOperation } from "../../lib/storage/deployments";
-import { checkBeforeWalletSend, reviewedWallet, walletRequestDeclined } from "../../lib/wallet/reviewed-transaction";
+import { checkBeforeWalletSend, ensureWalletNetwork, reviewedWallet, walletRequestDeclined } from "../../lib/wallet/reviewed-transaction";
 import { WalletProviders } from "../../lib/wallet/wallet-session";
 import {
-  ownerActionNames, ownerActionOptions, ownerQuoteLifetimeMs, planOwnerAction, verifyOwnerReceipt,
+  ownerActionNames, ownerActionOptions, ownerQuoteLifetimeMs, planOwnerAction, prepareReviewedOwnerAction, verifyOwnerReceipt,
   type OwnerActionInput, type OwnerActionKind, type OwnerOperation,
 } from "./owner-actions";
 import type { OwnerControlFlow, OwnerControlProps as Props } from "./OwnerControls";
@@ -41,7 +41,6 @@ async function estimate(flow: OwnerControlFlow, index: bigint | undefined, pendi
 function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOnly, presentation, permissions }: Props) {
   const config = useConfig();
   const { chainId } = useConnection();
-  const { switchChainAsync } = useSwitchChain();
   const details = presentation === "details";
   const key = `${flow.address.toLowerCase()}:${flow.owner.toLowerCase()}`;
   const [operation, setOperation] = useState<OwnerOperation | null>();
@@ -56,6 +55,15 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
   const review = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const panelFocus = useRef<HTMLDivElement>(null);
+  const active = useRef(true);
+  const latest = useRef({ flow, readOnly, kind, amount, token, quote, index, pendingExecutor });
+  useLayoutEffect(() => {
+    latest.current = { flow, readOnly, kind, amount, token, quote, index, pendingExecutor };
+  }, [flow, readOnly, kind, amount, token, quote, index, pendingExecutor]);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const [viewSaved, setViewSaved] = useState(false);
   const [phase, setPhase] = useState<"form" | "quote" | "switch" | "wallet" | "receipt">("form");
 
@@ -95,17 +103,28 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
   }
 
   async function sign(reviewed: NonNullable<typeof quote>) {
-    if (!details) setQuote(undefined);
     if (readOnly || !flow.workflow) throw new Error("Refresh verified workflow data before signing.");
     if (Date.now() - reviewed.checkedAt >= ownerQuoteLifetimeMs) throw new Error("The quote expired. Review the operation again.");
-    const fresh = await estimate(flow, index, pendingExecutor, { kind: selectedKind, amount, token });
+    const reviewIsCurrent = () => active.current && (!details || review.current?.open === true) &&
+      latest.current.flow === flow && latest.current.readOnly === readOnly &&
+      latest.current.kind === kind && latest.current.amount === amount && latest.current.token === token &&
+      latest.current.quote === reviewed && latest.current.index === index &&
+      latest.current.pendingExecutor === pendingExecutor && Date.now() - reviewed.checkedAt < ownerQuoteLifetimeMs;
+    setPhase("switch");
+    let connectorUid: string | undefined;
+    const fresh = await prepareReviewedOwnerAction(reviewed, async () => {
+      try {
+        connectorUid = await ensureWalletNetwork(config, flow.owner, reviewed.call.chainId);
+      } catch (error) {
+        throw new Error(walletRequestDeclined(error) ? "Network switch declined. Try again."
+          : `Couldn’t switch networks. Select ${testnets[reviewed.call.chainId].name} in your wallet and try again.`);
+      }
+    }, reviewIsCurrent, () => estimate(flow, index, pendingExecutor, { kind: selectedKind, amount, token }));
     const call = fresh.call;
-    if (JSON.stringify(call) !== JSON.stringify(reviewed.call) || fresh.fee > reviewed.fee) {
-      throw new Error("The operation or fee changed. Review it again.");
-    }
-    const wallet = await reviewedWallet(config, flow.owner, call.chainId);
+    const wallet = await reviewedWallet(config, flow.owner, call.chainId, connectorUid);
     const client = createWorkflowPublicClient(call.chainId);
     const nonce = await client.getTransactionCount({ address: flow.owner, blockTag: "pending" });
+    if (!reviewIsCurrent()) throw new Error("The operation or quote changed. Review it again.");
     const pending: OwnerOperation = {
       ...call, owner: flow.owner, child: flow.address, version: 1, key, attemptId: crypto.randomUUID(), nonce, state: "submitting",
     };
@@ -113,8 +132,9 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
     setOperation(pending);
     if (details) setViewSaved(true);
 
-    await checkBeforeWalletSend(wallet.matches, () => Date.now() - reviewed.checkedAt < ownerQuoteLifetimeMs,
+    await checkBeforeWalletSend(wallet.matches, reviewIsCurrent,
       async () => { setOperation(await settleOwnerOperation(pending, { ...pending, state: "declined" })); }, "The wallet or quote changed. Review the operation again.");
+    if (!details) setQuote(undefined);
     let hash: Hex;
     if (details) setPhase("wallet");
     try {
@@ -186,22 +206,7 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
     const amountRequired = needsAmount.has(selectedKind);
     const isSavedPending = saved?.state === "submitting" || saved?.state === "submitted";
     const reviewDisabled = readOnly || !flow.workflow;
-    const switchNetwork = (reviewed: OwnerQuote) => run(async () => {
-      try {
-        await switchChainAsync({ chainId: reviewed.call.chainId });
-      } catch (error) {
-        throw new Error(walletRequestDeclined(error) ? "Network switch declined."
-          : "Couldn’t switch networks. Select the reviewed network in your wallet and try again.");
-      }
-    }, "switch");
-    const submit = (reviewed: OwnerQuote) => run(async () => {
-      try {
-        await sign(reviewed);
-      } catch (error) {
-        setQuote(undefined);
-        throw error;
-      }
-    }, "quote");
+    const submit = (reviewed: OwnerQuote) => run(() => sign(reviewed), "switch");
 
     return <OwnerManagement>
       <div ref={panelFocus} tabIndex={-1} aria-label="Owner transaction status" className="space-y-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
@@ -257,15 +262,10 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
               </label>}
               <Button type="submit" className="w-full" disabled={busy}>Review transaction</Button>
             </form>
-            : chainId !== quote.call.chainId ? <div className="space-y-2">
-              <p className="text-sm text-warning">Switch to {testnets[quote.call.chainId].name} before signing.</p>
-              <Button type="button" variant="outline" className="w-full whitespace-normal" disabled={busy} onClick={() => void switchNetwork(quote)}>
-                Switch to {testnets[quote.call.chainId].name}
-              </Button>
-            </div>
-            : <Button type="button" className="w-full" disabled={busy} onClick={() => void submit(quote)}>
+            : <><p className="text-sm text-warning">{chainId !== quote.call.chainId ? `Your wallet will request a switch to ${testnets[quote.call.chainId].name}.` : `Network · ${testnets[quote.call.chainId].name}`}</p>
+            <Button type="button" className="w-full" disabled={busy} onClick={() => void submit(quote)}>
               <Wallet size={16} aria-hidden="true" /> Review in wallet
-            </Button>}
+            </Button></>}
         </>}
         <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={() => review.current?.close()}>{saved ? "Close" : "Cancel"}</Button>
       </OwnerReviewDialog>
@@ -320,8 +320,8 @@ function WalletOwnerControls({ flow, index, pendingExecutor, onConfirmed, readOn
               : `${formatEther(BigInt(quote.call.amount))} ${testnets[quote.call.chainId].symbol}`}</p>}
             <p>Native value · {formatEther(BigInt(quote.call.value))} {testnets[quote.call.chainId].symbol}</p>
             <p>Estimated gas cost · {formatEther(quote.fee)} {testnets[quote.call.chainId].symbol}</p>
-            {chainId !== quote.call.chainId && <p>Switch to {testnets[quote.call.chainId].name} before signing.</p>}
-            <button type="button" className={button} disabled={busy || chainId !== quote.call.chainId}
+            {chainId !== quote.call.chainId && <p>Your wallet will request a switch to {testnets[quote.call.chainId].name}.</p>}
+            <button type="button" className={button} disabled={busy}
               onClick={() => void run(() => sign(quote))}>Sign {ownerActionNames[quote.call.kind].toLowerCase()}</button>
           </div>}
         </div>

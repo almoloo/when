@@ -2,6 +2,8 @@ import Dexie, { type Table } from "dexie";
 import type { OwnerOperation } from "../../features/flows/owner-actions";
 import type { PendingCreation } from "../../features/deployment/pending-child";
 
+export class DeploymentJournalConflict extends Error {}
+
 class DeploymentDatabase extends Dexie {
   readonly creations: Table<PendingCreation, string>;
   readonly ownerOperations: Table<OwnerOperation, string>;
@@ -29,7 +31,7 @@ export async function claimCreation(record: PendingCreation) {
   await db.transaction("rw", db.creations, async () => {
     const current = await db.creations.get(record.key);
     if (current && current.operation.state !== "declined" && current.operation.state !== "reverted" && current.operation.state !== "cancelled") {
-      throw new Error("This draft already has a deployment attempt. Reopen the review to recover it.");
+      throw new DeploymentJournalConflict("This draft already has a deployment attempt. Reopen the review to recover it.");
     }
     await db.creations.put(record);
   });
@@ -41,7 +43,7 @@ export async function updateCreation(record: PendingCreation, operation: Pending
     const current = await db.creations.get(record.key);
     if (current?.attemptId !== record.attemptId || current.operation.state !== record.operation.state ||
         ("hash" in current.operation && (!("hash" in record.operation) || current.operation.hash !== record.operation.hash))) {
-      throw new Error("This deployment attempt changed in another tab. Reopen the review.");
+      throw new DeploymentJournalConflict("This deployment attempt changed in another tab. Reopen the review.");
     }
     const updated = { ...current, operation };
     await db.creations.put(updated);
@@ -59,7 +61,7 @@ export async function updateActivation(
     const current = await db.creations.get(record.key);
     if (!current || current.attemptId !== record.attemptId || current.operation.state !== "confirmed" ||
         (current.activation?.revision ?? 0) !== (record.activation?.revision ?? 0)) {
-      throw new Error("This activation changed in another tab. Reopen the review.");
+      throw new DeploymentJournalConflict("This activation changed in another tab. Reopen the review.");
     }
     const revision = current.activation?.revision ?? 0;
     const history = current.activation?.operations ?? [];

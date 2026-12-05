@@ -6,7 +6,7 @@ import { actionExecutorAbi } from "../../lib/blockchain/workflow-v1-artifacts";
 import { policyHash } from "../../lib/workflow/codec";
 import { ValueKind, type Workflow } from "../../lib/workflow/schema";
 import { readPublicFlow } from "./discovery";
-import { exactAmount, ownerActionOptions, planOwnerAction, verifyOwnerReceipt, type OwnerOperation } from "./owner-actions";
+import { exactAmount, ownerActionOptions, planOwnerAction, prepareReviewedOwnerAction, verifyOwnerReceipt, type OwnerCall, type OwnerOperation } from "./owner-actions";
 
 vi.mock(import("./discovery"), async (original) => ({ ...await original(), readPublicFlow: vi.fn() }));
 
@@ -16,6 +16,33 @@ const executor = "0x3333333333333333333333333333333333333333";
 const token = "0x4444444444444444444444444444444444444444";
 const factory = "0x5555555555555555555555555555555555555555";
 const hash = `0x${"a".repeat(64)}` as const;
+
+describe("reviewed owner network transition", () => {
+  it.each([
+    ["pause", 5318007], ["fundLasna", 5318007], ["disableExecutor", 84532],
+    ["withdrawToken", 1301], ["revokeAllowance", 84532],
+  ] as const)("checks %s on its reviewed chain %i", async (kind, chainId) => {
+    const call: OwnerCall = { kind, chainId, target: executor, data: "0x1234", value: "0" };
+    const quote = { call, fee: 10n };
+    const order: string[] = [];
+    await expect(prepareReviewedOwnerAction(quote, async () => { order.push("switch"); },
+      () => true, async () => { order.push("refresh"); return quote; })).resolves.toEqual(quote);
+    expect(order).toEqual(["switch", "refresh"]);
+  });
+
+  it("stops on switch rejection, stale review, changed transaction or higher fee", async () => {
+    const call: OwnerCall = { kind: "withdrawToken", chainId: 84532, target: executor, data: "0x1234", value: "0", amount: "1", recipient: owner };
+    const quote = { call, fee: 10n };
+    const refresh = vi.fn().mockResolvedValue(quote);
+    await expect(prepareReviewedOwnerAction(quote, async () => { throw new Error("declined"); }, () => true, refresh)).rejects.toThrow("declined");
+    await expect(prepareReviewedOwnerAction(quote, async () => {}, () => false, refresh)).rejects.toThrow("changed");
+    expect(refresh).not.toHaveBeenCalled();
+    await expect(prepareReviewedOwnerAction(quote, async () => {}, () => true,
+      async () => ({ call: { ...call, amount: "2" }, fee: 10n }))).rejects.toThrow("changed");
+    await expect(prepareReviewedOwnerAction(quote, async () => {}, () => true,
+      async () => ({ call, fee: 11n }))).rejects.toThrow("changed");
+  });
+});
 const workflow: Workflow = {
   version: 1, destinationChainId: 84532,
   trigger: { id: 1, kind: "scheduled", cron: 10, interval: 10, start: 1_795_949_212 },

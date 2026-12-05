@@ -1493,3 +1493,7 @@ Audit fixes: styled previews now check output availability against the editor's 
 ### EDF1 completion — 2026-12-03
 
 Owner confirmed pointer dragging and sticky toolbar, waived remaining screenshot and browser evidence, and explicitly authorized commit, merge and push. Final `pnpm test`: 162 Vitest and 85 Foundry passed, 13 fork tests skipped. `pnpm exec next build --webpack` passed with a dependency warning; the default Turbopack build stalled in this sandbox, while the owner supplied a successful default build before the final drag badge styling adjustment. Remaining network verification is unchanged.
+
+## WN1 completion
+
+The wallet guard and its deployment review and recovery dependencies were isolated from the editor preview redesign and on-chain test work. The isolated worktree passed Vitest (241 tests), Foundry (13 optional fork tests skipped), and the Next.js 16.4.6 Turbopack production build. The owner waived the remaining live wallet check. Controlled browser acceptance was not independently reproduced on the isolated worktree.

@@ -20,6 +20,21 @@ type Reader = Pick<PublicClient,
 
 export const deploymentQuoteLifetimeMs = 60_000;
 
+export class InsufficientNativeBalanceError extends Error {
+  constructor(
+    readonly label: string,
+    readonly asset: string,
+    readonly balance: bigint,
+    readonly funding: bigint,
+    readonly estimatedGasFee: bigint | null,
+    readonly requiredBalance: bigint,
+    readonly shortfall: bigint | null,
+  ) {
+    super(`Insufficient ${label} balance for the native funding and estimated gas.`);
+    this.name = "InsufficientNativeBalanceError";
+  }
+}
+
 // Starting budgets used in the C1 testnet smoke. They are funding budgets, not fee guarantees.
 const lasnaFunding = parseEther("0.06");
 const executorFunding = parseEther("0.0001");
@@ -57,13 +72,17 @@ async function checkToken(reader: Reader, address: Address, decimals: number, la
   if (actual !== decimals) throw new Error(`${label} decimals on-chain are ${actual}. Update the draft before deployment.`);
 }
 
-async function nativeQuote(reader: Reader, owner: Address, value: bigint, estimate: () => Promise<bigint>, label: string) {
+async function nativeQuote(reader: Reader, owner: Address, value: bigint, estimate: () => Promise<bigint>, label: string, asset: string) {
   const balance = await reader.getBalance({ address: owner });
-  const insufficient = `Insufficient ${label} balance for the native funding and estimated gas.`;
-  if (balance <= value) throw new Error(insufficient);
+  if (balance <= value) {
+    throw new InsufficientNativeBalanceError(label, asset, balance, value, null, value, null);
+  }
   const [gasPrice, gas] = await Promise.all([reader.getGasPrice(), estimate()]);
   const estimatedGasFee = gasPrice * gas;
-  if (balance < value + estimatedGasFee) throw new Error(insufficient);
+  const requiredBalance = value + estimatedGasFee;
+  if (balance < requiredBalance) {
+    throw new InsufficientNativeBalanceError(label, asset, balance, value, estimatedGasFee, requiredBalance, requiredBalance - balance);
+  }
   return { estimatedGasFee, balance, gas };
 }
 
@@ -90,7 +109,7 @@ export async function reviewDeployment(
     args: [intent.config], account: owner, value: intent.lasnaFunding,
   } as const;
   const lasnaQuote = await nativeQuote(lasna, owner, intent.lasnaFunding,
-    () => lasna.estimateContractGas(create), "Lasna lREACT");
+    () => lasna.estimateContractGas(create), "Lasna lREACT", "lREACT");
   const common = { ...intent, factory, origin, lasnaQuote };
   if (intent.destination === null) return { ...common, destinationQuote: null, checkedAt: Date.now() };
 
@@ -121,6 +140,6 @@ export async function reviewDeployment(
     ],
   });
   const destinationQuote = await nativeQuote(reader, owner, intent.executorFunding,
-    () => reader.estimateGas({ account: owner, data, value: intent.executorFunding }), `${testnets[destination].name} ETH`);
+    () => reader.estimateGas({ account: owner, data, value: intent.executorFunding }), `${testnets[destination].name} ETH`, "ETH");
   return { ...common, vault, destinationQuote, checkedAt: Date.now() };
 }

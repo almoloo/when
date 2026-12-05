@@ -5,7 +5,7 @@ import { testnets } from "../../config/chains";
 import { verifyWorkflowFactory } from "../../lib/blockchain/release";
 import { workflowAbi, workflowFactoryRuntimeHash } from "../../lib/blockchain/workflow-v1-artifacts";
 import { ValueKind, type Workflow } from "../../lib/workflow/schema";
-import { nextActivationStep, verifyActivationOperation, type ActivationOperation } from "./activation";
+import { nextActivationStep, prepareReviewedActivation, verifyActivationOperation, type ActivationOperation, type ActivationStep } from "./activation";
 import { verifyCreation, type PendingCreation } from "./pending-child";
 import { deploymentIntent } from "./plan";
 
@@ -22,6 +22,39 @@ const executor = "0x4444444444444444444444444444444444444444";
 const token = "0x5555555555555555555555555555555555555555";
 const recipient = "0x6666666666666666666666666666666666666666";
 const hash = keccak256("0x1234");
+
+describe("reviewed activation network transition", () => {
+  it.each([
+    ["lasnaFunding", 5318007],
+    ["deployExecutor", 84532],
+    ["allowance", 1301],
+    ["prefund", 84532],
+    ["executorFunding", 1301],
+    ["activate", 5318007],
+  ] as const)("checks and refreshes %s on chain %i", async (kind, chainId) => {
+    const step: ActivationStep = { kind, chainId, to: executor, data: "0x1234", value: "0", target: executor };
+    const quote = { step, fee: 10n };
+    const calls: string[] = [];
+    const result = await prepareReviewedActivation(quote, async () => { calls.push("switch"); },
+      () => true, async () => { calls.push("refresh"); return quote; });
+    expect(result).toEqual(quote);
+    expect(calls).toEqual(["switch", "refresh"]);
+  });
+
+  it("stops after rejection or an expired or changed review", async () => {
+    const step: ActivationStep = { kind: "prefund", chainId: 84532, to: token, data: "0x1234", value: "0", amount: "1" };
+    const quote = { step, fee: 10n };
+    const refresh = vi.fn().mockResolvedValue(quote);
+    await expect(prepareReviewedActivation(quote, async () => { throw new Error("declined"); }, () => true, refresh))
+      .rejects.toThrow("declined");
+    await expect(prepareReviewedActivation(quote, async () => {}, () => false, refresh)).rejects.toThrow("changed");
+    expect(refresh).not.toHaveBeenCalled();
+    await expect(prepareReviewedActivation(quote, async () => {}, () => true,
+      async () => ({ step: { ...step, amount: "2" }, fee: 10n }))).rejects.toThrow("changed");
+    await expect(prepareReviewedActivation(quote, async () => {}, () => true,
+      async () => ({ step, fee: 11n }))).rejects.toThrow("changed");
+  });
+});
 
 const local: Workflow = {
   version: 1, destinationChainId: null, policies: [],
@@ -141,12 +174,12 @@ describe("funding and activation", () => {
         ], data: "0x" },
       ],
     });
-    await expect(verifyActivationOperation(record, operation, hash, lasna)).rejects.toThrow("did not verify activation");
+    await expect(verifyActivationOperation(record, operation, hash, lasna)).rejects.toMatchObject({ kind: "evidence", message: expect.stringContaining("did not verify activation") });
     lasna.readContract.mockResolvedValueOnce(1).mockResolvedValueOnce(zeroAddress);
     await expect(verifyActivationOperation(record, operation, hash, lasna)).resolves.toMatchObject({
       state: "confirmed", hash, subscriptionReceipt: true,
     });
     lasna.getTransaction.mockResolvedValueOnce({ hash, blockHash: zeroHash, from: owner, to: child, nonce: 14 });
-    await expect(verifyActivationOperation(record, operation, hash, lasna)).rejects.toThrow("does not belong");
+    await expect(verifyActivationOperation(record, operation, hash, lasna)).rejects.toMatchObject({ kind: "mismatch", message: expect.stringContaining("does not belong") });
   });
 });

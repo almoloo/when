@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { verifySavingsVault, verifyWorkflowFactory } from "../../lib/blockchain/release";
 import { ValueKind, type Step, type Workflow } from "../../lib/workflow/schema";
-import { deploymentIntent, reviewDeployment } from "./plan";
+import { deploymentIntent, InsufficientNativeBalanceError, reviewDeployment } from "./plan";
 
 vi.mock("../../lib/blockchain/release", () => ({
   verifyWorkflowFactory: vi.fn(),
@@ -99,6 +99,23 @@ describe("deployment review", () => {
     await expect(reviewDeployment(alert, owner, client)).rejects.toThrow("wrong chain");
     readers[84532].getCode.mockResolvedValueOnce("0x");
     await expect(reviewDeployment(alert, owner, client)).rejects.toThrow("Official callback proxy has no contract code");
+  });
+
+  it("reports native funding, estimated gas, required balance and shortfall", async () => {
+    const { client, readers } = clients();
+    readers[5318007].getBalance.mockResolvedValueOnce(parseEther("0.2206"));
+    readers[5318007].getGasPrice.mockResolvedValueOnce(100_000_000_000n);
+
+    const result = reviewDeployment(scheduled, owner, client);
+    await expect(result).rejects.toMatchObject<Partial<InsufficientNativeBalanceError>>({
+      label: "Lasna lREACT",
+      asset: "lREACT",
+      balance: parseEther("0.2206"),
+      funding: parseEther("0.06"),
+      estimatedGasFee: parseEther("0.25"),
+      requiredBalance: parseEther("0.31"),
+      shortfall: parseEther("0.0894"),
+    });
   });
 
   it.each(["allowance", "prefunded"] as const)("checks decimals and balance for %s token funding", async (funding) => {

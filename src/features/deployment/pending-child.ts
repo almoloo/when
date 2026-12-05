@@ -6,6 +6,26 @@ import { lasnaChainId } from "../../config/workflow-release";
 import { workflowAbi, workflowFactoryAbi, workflowFactoryRuntimeHash } from "../../lib/blockchain/workflow-v1-artifacts";
 import type { ActivationJournal } from "./activation";
 import type { reviewDeployment } from "./plan";
+import { ReceiptVerificationError } from "./receipt-recovery";
+
+type DeploymentQuote = Awaited<ReturnType<typeof reviewDeployment>>;
+
+export async function prepareReviewedCreation(
+  quote: DeploymentQuote,
+  switchNetwork: () => Promise<void>,
+  reviewIsCurrent: () => boolean,
+  refresh: () => Promise<DeploymentQuote>,
+) {
+  await switchNetwork();
+  if (!reviewIsCurrent()) throw new Error("The deployment review changed. Refresh the quote.");
+  const refreshed = await refresh();
+  if (!reviewIsCurrent() || refreshed.configHash !== quote.configHash || refreshed.factory !== quote.factory ||
+      refreshed.owner !== quote.owner || refreshed.lasnaFunding !== quote.lasnaFunding ||
+      refreshed.lasnaQuote.estimatedGasFee > quote.lasnaQuote.estimatedGasFee) {
+    throw new Error("The factory, configuration, funding or estimated fee changed. Refresh the deployment quote.");
+  }
+  return refreshed;
+}
 
 export type PendingCreation = {
   version: 1;
@@ -70,14 +90,14 @@ export async function verifyCreation(reader: Reader, record: PendingCreation, ha
   if (tx.hash !== hash || receipt.transactionHash !== hash || !tx.to || !receipt.to ||
       !isAddressEqual(tx.from, record.owner) || !isAddressEqual(receipt.from, record.owner) ||
       !isAddressEqual(tx.to, receipt.to) || tx.nonce !== record.nonce || tx.blockHash !== receipt.blockHash) {
-    throw new Error("The transaction does not match this deployment attempt.");
+    throw new ReceiptVerificationError("mismatch", "The transaction does not match this deployment attempt.");
   }
   if (isAddressEqual(tx.to, record.owner) && tx.input === "0x" && tx.value === 0n) {
     return { state: "cancelled", hash };
   }
   if (!isAddressEqual(tx.to, record.factory) || tx.value !== BigInt(record.value) ||
       tx.input.toLowerCase() !== input.toLowerCase()) {
-    throw new Error("The transaction does not match this deployment attempt.");
+    throw new ReceiptVerificationError("mismatch", "The transaction does not match this deployment attempt.");
   }
   if (receipt.status !== "success") return { state: "reverted", hash };
 
@@ -87,7 +107,7 @@ export async function verifyCreation(reader: Reader, record: PendingCreation, ha
   });
   if (!event || duplicate || !isAddressEqual(event.args.owner, record.owner) ||
       event.args.configHash !== record.configHash || isAddressEqual(event.args.workflow, zeroAddress)) {
-    throw new Error("The receipt does not contain the expected factory creation event.");
+    throw new ReceiptVerificationError("evidence", "The receipt does not contain the expected factory creation event.");
   }
   const child = event.args.workflow;
   const at = { address: child, abi: workflowAbi, blockNumber: receipt.blockNumber } as const;
@@ -102,7 +122,7 @@ export async function verifyCreation(reader: Reader, record: PendingCreation, ha
   ]);
   if (!isAddressEqual(owner, record.owner) || configHash !== record.configHash ||
       policyHash !== record.policyHash || status !== 0 || !isAddressEqual(executor, zeroAddress)) {
-    throw new Error("Lasna did not confirm the expected pending workflow.");
+    throw new ReceiptVerificationError("evidence", "Lasna did not confirm the expected pending workflow.");
   }
   // Bounded registry read at the receipt block. Search from the latest entry
   // because this receipt appended a workflow for the owner in that block.
@@ -112,5 +132,5 @@ export async function verifyCreation(reader: Reader, record: PendingCreation, ha
     });
     if (isAddressEqual(entry, child)) return { state: "confirmed", hash, child, registryIndex: (index - 1n).toString() };
   }
-  throw new Error("The child could not be verified in the owner’s factory registry.");
+  throw new ReceiptVerificationError("evidence", "The child could not be verified in the owner’s factory registry.");
 }
