@@ -110,23 +110,23 @@ function topUp(kind: "lasnaFunding" | "executorFunding", chainId: TestnetChainId
   };
 }
 
-async function destinationVault(reader: Reader, chainId: 84532 | 1301, workflow: ReturnType<typeof snapshot>["workflow"]) {
+async function destinationVault(reader: Reader, chainId: 84532 | 1301, workflow: ReturnType<typeof snapshot>["workflow"], blockNumber?: bigint) {
   let vault = zeroAddress as Address;
   for (const policy of workflow.policies) {
     if (policy.kind !== "deposit") continue;
-    vault = await verifySavingsVault(reader, chainId, policy.token);
+    vault = await verifySavingsVault(reader, chainId, policy.token, undefined, blockNumber);
     if (!isAddressEqual(policy.target, vault)) throw new Error("The saved vault policy does not match the release vault.");
   }
   return vault;
 }
 
 async function verifyExecutor(
-  reader: Reader, chainId: 84532 | 1301, address: Address, creation: PendingCreation, vault: Address, oneShot: boolean,
+  reader: Reader, chainId: 84532 | 1301, address: Address, creation: PendingCreation, vault: Address, oneShot: boolean, blockNumber?: bigint,
 ) {
   const child = childAddress(creation);
-  const code = await reader.getCode({ address });
+  const code = await reader.getCode({ address, blockNumber });
   if (!code || code === "0x") throw new Error("The executor contract could not be found.");
-  const contract = { address, abi: actionExecutorAbi } as const;
+  const contract = { address, abi: actionExecutorAbi, blockNumber } as const;
   const [owner, workflow, proxy, configHash, policyHash] = await Promise.all([
     reader.readContract({ ...contract, functionName: "owner" }),
     reader.readContract({ ...contract, functionName: "workflow" }),
@@ -137,7 +137,7 @@ async function verifyExecutor(
   const [actualVault, actualOneShot, enabled] = await Promise.all([
     reader.readContract({ ...contract, functionName: "vault" }),
     reader.readContract({ ...contract, functionName: "oneShotRequired" }),
-    reader.readContract({ ...contract, functionName: "enabled" }),
+    blockNumber === undefined ? reader.readContract({ ...contract, functionName: "enabled" }) : true,
   ]);
   if (!isAddressEqual(owner, creation.owner) || !isAddressEqual(workflow, child) ||
       !isAddressEqual(proxy, testnets[chainId].service) || configHash !== creation.configHash ||
@@ -246,8 +246,8 @@ export async function verifyActivationOperation(creation: PendingCreation, opera
   if (operation.kind === "deployExecutor") {
     if (!receipt.contractAddress || operation.chainId === lasnaChainId) throw new ReceiptVerificationError("evidence", "The executor receipt lacks a contract address.");
     const { workflow, oneShot } = snapshot(creation);
-    const vault = await destinationVault(reader, operation.chainId, workflow);
-    await verifyExecutor(reader, operation.chainId, receipt.contractAddress, creation, vault, oneShot);
+    const vault = await destinationVault(reader, operation.chainId, workflow, receipt.blockNumber);
+    await verifyExecutor(reader, operation.chainId, receipt.contractAddress, creation, vault, oneShot, receipt.blockNumber);
     result.executor = receipt.contractAddress;
   }
   if (operation.kind === "prefund" || operation.kind === "allowance") {

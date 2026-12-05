@@ -72,3 +72,5 @@ The supplied blank, populated, and picker images clarified the visual target. Th
 
 - **DOC1 — README refresh and screenshot gallery** - Put the hosted demo first, add real application screenshots, and explain Omni integration alongside verified proof (Completed).
 - **WN1 — Verify and switch wallet networks before transaction prompts** - Check the connected wallet network before reviewed creation, activation, and owner transactions, and resume the reviewed action after a verified switch (Completed).
+
+- **GDP1 — Guided draft preview deployment** - Responsive draft preview, keyboard focus, saved deployment inspection, and executor receipt recovery (Completed).

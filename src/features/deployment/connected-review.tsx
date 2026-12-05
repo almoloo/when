@@ -115,6 +115,8 @@ function Review({ draftId, workflow, owner, chainId }: { draftId: string; workfl
   const [continued, setContinued] = useState(false);
   const [reviewScope, setReviewScope] = useState({ workflow });
   const request = useRef(0);
+  const readinessHeading = useRef<HTMLHeadingElement>(null);
+  const focusReadinessResult = useRef(false);
 
   if (reviewScope.workflow !== workflow) {
     setReviewScope({ workflow });
@@ -135,6 +137,12 @@ function Review({ draftId, workflow, owner, chainId }: { draftId: string; workfl
     return () => { request.current += 1; };
   }, [workflow]);
 
+  useEffect(() => {
+    if (!focusReadinessResult.current || state.status === "loading") return;
+    focusReadinessResult.current = false;
+    readinessHeading.current?.focus();
+  }, [state]);
+
   function invalidateQuote() {
     request.current += 1;
     setContinued(false);
@@ -144,6 +152,7 @@ function Review({ draftId, workflow, owner, chainId }: { draftId: string; workfl
   async function checkReadiness() {
     if (!workflow) return;
     const attempt = ++request.current;
+    focusReadinessResult.current = true;
     setContinued(false);
     setState({ status: "loading" });
     try {
@@ -162,7 +171,7 @@ function Review({ draftId, workflow, owner, chainId }: { draftId: string; workfl
       <p className="text-muted-foreground">Current wallet network · {deploymentNetworkName(chainId)}</p>
       {state.status === "ready" ? (
         <>
-          <h3 className="text-base font-semibold">{continued ? "Create pending workflow" : "Readiness passed"}</h3>
+          <h3 ref={readinessHeading} tabIndex={-1} className="text-base font-semibold">{continued ? "Create pending workflow" : "Readiness passed"}</h3>
           <FundingSummary quote={state.quote} workflow={workflow} />
           {!continued && (
             <Button className="w-full" onClick={() => setContinued(true)}>Continue to creation</Button>
@@ -170,7 +179,7 @@ function Review({ draftId, workflow, owner, chainId }: { draftId: string; workfl
         </>
       ) : (
         <>
-          <h3 className="text-base font-semibold">{state.status === "stale" ? "Check readiness again" : state.status === "insufficient" ? "Add funds and recheck" : "Check deployment readiness"}</h3>
+          <h3 ref={readinessHeading} tabIndex={-1} className="text-base font-semibold">{state.status === "stale" ? "Check readiness again" : state.status === "insufficient" ? "Add funds and recheck" : "Check deployment readiness"}</h3>
           <p className="text-muted-foreground">Check testnet configuration, balances and estimated fees. This check is read-only.</p>
           {state.status === "error" && <p role="alert" className="text-warning">{state.message}</p>}
           {state.status === "insufficient" && <FundingShortfall error={state.error} />}

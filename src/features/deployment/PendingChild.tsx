@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ChevronDown } from "lucide-react";
 import { encodeFunctionData, BaseError, type Address, type Hash } from "viem";
 import { useConfig } from "wagmi";
 
+import { WorkflowBlocks } from "../../components/blocks/WorkflowBlocks";
 import { testnets } from "../../config/chains";
 import { lasnaChainId } from "../../config/workflow-release";
 import { createWorkflowPublicClient } from "../../lib/blockchain/client";
 import { claimCreation, getCreation, updateCreation } from "../../lib/storage/deployments";
 import { checkBeforeWalletSend, ensureWalletNetwork, reviewedWallet, walletRequestDeclined } from "../../lib/wallet/reviewed-transaction";
-import { decodeWorkflow } from "../../lib/workflow/codec";
+import { decodeWorkflow, encodeWorkflow } from "../../lib/workflow/codec";
 import type { Workflow } from "../../lib/workflow/schema";
 import { DeploymentProgress, deploymentNetworkName } from "./DeploymentPanel";
 import { nativeTransactionFact, TransactionReview } from "./TransactionReview";
@@ -155,18 +156,21 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
   const current = verifiedCreation
     ? record?.destination === null || currentKind === "activate" || currentKind === "lasnaFunding" ? "Activation" : "Destination"
     : signing || (!canCreate && operation) || (canCreate && creationStage) ? "Creation" : "Readiness";
-  let route = workflow;
-  if (record && !canCreate) {
+  const savedAttempt = record && !canCreate ? record : undefined;
+  let savedWorkflow: Workflow | null = null;
+  if (savedAttempt) {
     try {
-      route = decodeWorkflow(record.config);
+      savedWorkflow = decodeWorkflow(savedAttempt.config);
     } catch {
-      route = null;
+      // Keep recovery available for the stored transaction even if its preview cannot be rendered.
     }
   }
 
+  const draftDiffers = savedAttempt && (!workflow || encodeWorkflow(workflow) !== savedAttempt.config);
+
   return (
     <>
-      <DeploymentProgress workflow={route} current={current} verifiedCreation={verifiedCreation} activated={activated}
+      <DeploymentProgress workflow={savedAttempt ? savedWorkflow : workflow} current={current} verifiedCreation={verifiedCreation} activated={activated}
         verifiedDestination={preparedKind === "activate" || (activeOperation?.kind === "activate" &&
           (activeOperation.state === "submitted" || activeOperation.state === "submitting"))} />
       <section aria-label="Pending workflow creation" className="space-y-3 p-4 sm:p-5">
@@ -195,6 +199,20 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
             <p className="font-semibold text-warning">Transaction reverted</p>
             <p>Check readiness again before retrying creation.</p>
             <DeploymentExplorerLink chainId={record.chainId} value={operation.hash}>Creation receipt</DeploymentExplorerLink>
+          </div>
+        )}
+        {savedAttempt && (
+          <div className="space-y-2 rounded-xl border border-border px-3">
+            {draftDiffers && <p className="pt-3 text-warning">
+              The current draft differs from this deployment. Review the saved configuration before continuing.
+            </p>}
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                Saved deployment configuration <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
+              </summary>
+              {savedWorkflow ? <div className="pb-3"><WorkflowBlocks mode="deployed" workflow={savedWorkflow} /></div>
+                : <p className="pb-3 text-warning">The saved configuration preview is unavailable.</p>}
+            </details>
           </div>
         )}
         {!signing && record && (operation?.state === "submitted" || operation?.state === "submitting") && (

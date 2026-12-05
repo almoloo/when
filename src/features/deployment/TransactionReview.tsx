@@ -1,4 +1,5 @@
 import { ArrowRight, LoaderCircle, Wallet } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { formatUnits } from "viem";
 
 import { Button } from "../../components/ui/button";
@@ -22,6 +23,9 @@ export function TransactionReview({ operation, facts, phase, hint, description, 
   description: string;
   onConfirm: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+
   const awaitingWallet = phase === "awaiting-wallet";
   const busy = phase !== "review";
   const title = awaitingWallet ? "Confirm the transaction in your wallet" : operation;
@@ -37,7 +41,7 @@ export function TransactionReview({ operation, facts, phase, hint, description, 
         </span>
         <div>
           <p className="text-xs font-semibold tracking-wider text-trigger">{awaitingWallet ? "Wallet confirmation" : "Transaction review"}</p>
-          <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+          <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold tracking-tight">{title}</h3>
         </div>
       </div>
       <p role="status" className="sr-only">{busy ? awaitingWallet ? title : action : ""}</p>

@@ -1,5 +1,10 @@
 # Handoff — When
 
+## December 5 — GDP1 guided draft preview
+
+- Open a saved draft in App and choose Preview flow. The deployment panel appears above the workflow on narrow screens and beside it on desktop. For a saved attempt, open Saved deployment configuration to inspect its read-only blocks.
+- Draft preview browser fixtures covered readiness, creation review, receipt replacement and both activation outcomes. Executor receipt tests cover historical binding and a later permission change. Connected-wallet creation through activation and live receipt reconciliation remain open verification tasks.
+
 ## December 4 — DOC1 completion
 
 - Owner requested completion, merge and push after the gallery substitution and render gap were disclosed. Final `pnpm test` passed 199 Vitest and 85 Foundry tests, with 13 optional fork tests skipped. Final `pnpm build` passed. The demo URL remained unverified from this environment. See the DOC1 implementation record for screenshot and Markdown rendering limitations.

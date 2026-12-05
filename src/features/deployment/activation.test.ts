@@ -155,6 +155,30 @@ describe("funding and activation", () => {
     await expect(nextActivationStep(record, client)).resolves.toMatchObject({ kind: "activate", target: executor });
   });
 
+  it("recovers an executor at its receipt block and checks current permission before continuing", async () => {
+    const record = creation(transfer);
+    const { client, base, destinationReads } = clients(record);
+    const step = await nextActivationStep(record, client);
+    const operation: ActivationOperation = { ...step, nonce: 13, state: "submitted", hash };
+    base.getTransaction.mockResolvedValue({
+      hash, blockHash: zeroHash, from: owner, to: null, nonce: 13, input: step.data, value: BigInt(step.value),
+    });
+    base.getTransactionReceipt.mockResolvedValue({
+      transactionHash: hash, blockHash: zeroHash, blockNumber: 42n, from: owner,
+      to: null, status: "success", contractAddress: executor,
+    });
+    destinationReads.enabled = false;
+    base.readContract.mockClear();
+    const verified = await verifyActivationOperation(record, operation, hash, base);
+    expect(verified).toMatchObject({ state: "confirmed", hash, executor });
+    expect(base.getCode).toHaveBeenCalledWith({ address: executor, blockNumber: 42n });
+    expect(base.readContract.mock.calls).toHaveLength(7);
+    expect(base.readContract.mock.calls.every(([call]) => call.blockNumber === 42n && call.functionName !== "enabled")).toBe(true);
+
+    record.activation = { revision: 1, operations: [verified] };
+    await expect(nextActivationStep(record, client)).rejects.toThrow("permission is disabled");
+  });
+
   it("verifies activation by calldata, receipt, Active status, executor and subscription evidence", async () => {
     const record = creation();
     const { client, lasna } = clients(record);
