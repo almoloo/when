@@ -37,6 +37,13 @@ An ERC-20 transfer on Base Sepolia triggered a Lasna workflow, which requested a
 
 The [release manifest](contracts/deployments/workflow-v1-release.json) records the shared execution ID, contract addresses, and additional Cron10 and prefunded Unichain Sepolia proofs. Verified routes include Base Sepolia → Base Sepolia, Base Sepolia → Unichain Sepolia, and Lasna Cron10 → Base Sepolia.
 
+## On-chain template tests
+
+| Template | Live test status |
+| --- | --- |
+| [Automatic Savings](docs/on-chain-tests/automatic-savings.md) | Passed. Verified a 0.001 test USDC vault deposit, workflow shutdown, and fee refunds. |
+| [Large Transaction Monitor](docs/on-chain-tests/large-transaction-monitor.md) | Passed. Verified threshold, alert, cooldown, and cleanup. |
+
 ## Run locally
 
 Use Node 26.3.0, pnpm 12.3.4, and Foundry 1.8.1.
