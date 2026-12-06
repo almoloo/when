@@ -15,6 +15,7 @@ describe("deployment receipt recovery", () => {
     expect(markup).toContain(`value="${savedHash}"`);
     expect(markup).toContain(`${testnets[1301].explorer}/tx/${savedHash}`);
     expect(markup).toContain("Transaction submitted");
+    expect(markup).not.toContain("Use wallet hash");
     expect(markup).not.toContain(testnets[5318007].explorer);
     expect(verify).not.toHaveBeenCalled();
   });
@@ -25,6 +26,16 @@ describe("deployment receipt recovery", () => {
     expect(markup).toContain("Submission status unknown");
     expect(markup).toContain("Check creation receipt");
     expect(markup).not.toContain("/tx/");
+  });
+
+  it("allows receipt recovery while the wallet request is pending", () => {
+    const markup = renderToStaticMarkup(<ReceiptRecovery operation="Deploy executor" chainId={1301}
+      awaitingWallet onVerify={verify} />);
+    expect(markup).toContain("Awaiting wallet…");
+    expect(markup).toContain("Transaction or replacement hash");
+    expect(markup).toContain("Check transaction receipt");
+    expect(markup).not.toContain("Use wallet hash");
+    expect(markup).not.toContain('disabled=""');
   });
 
   it("normalizes full replacement hashes and rejects partial or malformed input", () => {

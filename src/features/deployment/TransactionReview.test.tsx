@@ -17,7 +17,7 @@ const props = {
 };
 
 describe("transaction review", () => {
-  it.each(["review", "checking", "awaiting-wallet"] as const)("preserves the reviewed facts in %s", (phase) => {
+  it.each(["review", "checking"] as const)("preserves the reviewed facts in %s", (phase) => {
     const markup = renderToStaticMarkup(<TransactionReview {...props} phase={phase} />);
     expect(markup).toContain(factory);
     expect(markup).toContain("New workflow");
@@ -26,10 +26,10 @@ describe("transaction review", () => {
     expect(markup).toContain("0.003 lREACT");
   });
 
-  it("announces the wallet wait and disables further confirmation", () => {
-    const markup = renderToStaticMarkup(<TransactionReview {...props} phase="awaiting-wallet" />);
+  it("announces the wallet check and disables further confirmation", () => {
+    const markup = renderToStaticMarkup(<TransactionReview {...props} phase="checking" />);
     expect(markup).toContain('role="status"');
-    expect(markup).toContain("Awaiting wallet…");
+    expect(markup).toContain("Checking wallet and quote…");
     expect(markup).toContain('disabled=""');
   });
 });

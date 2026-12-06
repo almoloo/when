@@ -9,7 +9,7 @@ import { testnets } from "../../config/chains";
 import { createWorkflowPublicClient } from "../../lib/blockchain/client";
 import { checkBeforeWalletSend, ensureWalletNetwork, reviewedWallet, walletRequestDeclined } from "../../lib/wallet/reviewed-transaction";
 import { decodeWorkflow } from "../../lib/workflow/codec";
-import { updateActivation } from "../../lib/storage/deployments";
+import { settleActivation, updateActivation } from "../../lib/storage/deployments";
 import { nextActivationStep, prepareReviewedActivation, stepLabel, verifyActivationOperation, type ActivationOperation, type ActivationStep } from "./activation";
 import { ActivationOutcome } from "./ActivationOutcome";
 import { deploymentNetworkName } from "./DeploymentPanel";
@@ -19,6 +19,7 @@ import { ReceiptRecovery } from "./ReceiptRecovery";
 import { PendingRecovery } from "./PendingRecovery";
 import type { PendingCreation } from "./pending-child";
 import { deploymentQuoteLifetimeMs } from "./plan";
+import { useDeploymentWalletRequest } from "./use-deployment-wallet-request";
 
 const operationHint = {
   lasnaFunding: "This deposit covers native reaction fees on Lasna.",
@@ -104,8 +105,8 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
     return () => clearTimeout(timeout);
   }, [quote, record, onPrepared]);
 
-  const [signing, setSigning] = useState<{ quote: NonNullable<typeof quote>; phase: "checking" | "awaiting-wallet" }>();
-  const [returnedHash, setReturnedHash] = useState<Hash>();
+  const [signing, setSigning] = useState<NonNullable<typeof quote>>();
+  const walletRequest = useDeploymentWalletRequest();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
@@ -121,6 +122,8 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
   const operations = record.activation?.operations ?? [];
   const latest = operations.at(-1);
   const unresolved = latest?.state === "submitted" || latest?.state === "submitting" ? latest : undefined;
+  const requestKey = `${record.attemptId}:${record.activation?.revision}`;
+  const request = walletRequest.request?.key === requestKey ? walletRequest.request : undefined;
   const activated = latest?.kind === "activate" && latest.state === "confirmed" ? latest : undefined;
   const executor = operations.find((op) => op.kind === "deployExecutor" && op.state === "confirmed")?.executor;
 
@@ -141,7 +144,7 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
   }
 
   async function sign(savedQuote: NonNullable<typeof quote>) {
-    setSigning({ quote: savedQuote, phase: "checking" });
+    setSigning(savedQuote);
     if (Date.now() - savedQuote.checkedAt >= deploymentQuoteLifetimeMs) throw new Error("The quote expired. Check the next transaction again.");
     const scope = reviewScope.current;
     const reviewIsCurrent = () => active.current && reviewScope.current === scope &&
@@ -161,7 +164,6 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
     const nonce = await reader.getTransactionCount({ address: record.owner, blockTag: "pending" });
     if (!reviewIsCurrent()) throw new Error("The operation or quote changed. Check the next transaction again.");
     const op: ActivationOperation = { ...step, nonce, state: "submitting" };
-    setReturnedHash(undefined);
     const claimed = await updateActivation(record, (history) => {
       if (history.some((item) => item.state === "submitting" || item.state === "submitted")) {
         throw new Error("Resolve the previous transaction before signing again.");
@@ -170,33 +172,24 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
     });
     onRecord(claimed);
     const settle = async (result: ActivationOperation) => {
-      onRecord(await updateActivation(claimed, (history) => [...history.slice(0, -1), result]));
+      onRecord(await settleActivation(claimed, result));
     };
-    await checkBeforeWalletSend(wallet.matches, () => active.current &&
-      (reviewScope.current.record === record || reviewScope.current.record === claimed) &&
-      Date.now() - savedQuote.checkedAt < deploymentQuoteLifetimeMs,
+    await checkBeforeWalletSend(wallet.matches, () => {
+      const current = reviewScope.current.record;
+      return active.current && Date.now() - savedQuote.checkedAt < deploymentQuoteLifetimeMs &&
+        (current === record || (current.attemptId === claimed.attemptId && current.activation?.revision === claimed.activation?.revision));
+    },
       () => settle({ ...op, state: "declined" }), "The wallet or quote changed before signing. Check the next transaction again.");
-    setQuote(undefined);
-    setSigning({ quote: savedQuote, phase: "awaiting-wallet" });
-    let hash: Hash;
-    try {
-      hash = await wallet.send({ to: step.to, data: step.data, value: step.value, nonce });
-    } catch (error) {
-      if (!walletRequestDeclined(error)) throw error;
-      await settle({ ...op, state: "declined" });
-      return;
-    }
-    setReturnedHash(hash);
-    await settle({ ...op, state: "submitted", hash });
+    const response = wallet.send({ to: step.to, data: step.data, value: step.value, nonce });
+    walletRequest.send(`${claimed.attemptId}:${claimed.activation?.revision}`, response, (result) => settle({ ...op, ...result }));
   }
 
   async function reconcile(op: ActivationOperation, hash: Hash) {
     const result = await verifyActivationOperation(record, op, hash, createWorkflowPublicClient(op.chainId));
-    onRecord(await updateActivation(record, (history) => [...history.slice(0, -1), result]));
-    setReturnedHash(undefined);
+    onRecord(await settleActivation(record, result));
   }
 
-  const review = signing?.quote ?? quote;
+  const review = signing ?? quote;
   const creation = record.operation;
   if (activated?.hash && creation.state === "confirmed") {
     return <ActivationOutcome child={creation.child} registryIndex={creation.registryIndex}
@@ -207,8 +200,9 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
   return (
     <section aria-label="Funding and activation" className="space-y-4 border-t border-border pt-4">
       {unresolved && !signing && (
-        <ReceiptRecovery key={`${record.attemptId}:${unresolved.chainId}:${unresolved.nonce}`}
-          operation={stepLabel[unresolved.kind]} chainId={unresolved.chainId} savedHash={unresolved.hash ?? returnedHash}
+        <ReceiptRecovery key={`${record.attemptId}:${operations.length}`}
+          operation={stepLabel[unresolved.kind]} chainId={unresolved.chainId} savedHash={unresolved.hash ?? request?.unsavedHash}
+          awaitingWallet={request?.waiting}
           onVerify={(hash) => reconcile(unresolved, hash)} />
       )}
       {!unresolved && !review && (
@@ -234,11 +228,10 @@ export function Activation({ record, chainId, onRecord, onPrepared }: {
       {review && (!unresolved || signing) && (
         <TransactionReview operation={review.step.kind === "allowance" && review.step.amount === "0"
           ? "Clear executor allowance" : stepLabel[review.step.kind]}
-          phase={signing?.phase ?? "review"} facts={review.facts}
+          phase={signing ? "checking" : "review"} facts={review.facts}
           description={chainId === review.step.chainId ? "Review the transaction details before confirming."
             : `Your wallet is on ${deploymentNetworkName(chainId)}. It may ask you to switch to ${deploymentNetworkName(review.step.chainId)}.`}
-          hint={signing ? "Wait for your wallet to finish, then check the receipt."
-            : `${operationHint[review.step.kind]} The quote is valid for up to 60 seconds.`}
+          hint={`${operationHint[review.step.kind]} The quote is valid for up to 60 seconds.`}
           onConfirm={() => void run(async () => {
             try {
               await sign(review);

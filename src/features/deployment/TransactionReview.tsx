@@ -18,7 +18,7 @@ export function nativeTransactionFact(label: string, value: bigint, symbol: stri
 export function TransactionReview({ operation, facts, phase, hint, description, onConfirm }: {
   operation: string;
   facts: TransactionFact[];
-  phase: "review" | "checking" | "awaiting-wallet";
+  phase: "review" | "checking";
   hint: string;
   description: string;
   onConfirm: () => void;
@@ -26,10 +26,8 @@ export function TransactionReview({ operation, facts, phase, hint, description, 
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
 
-  const awaitingWallet = phase === "awaiting-wallet";
   const busy = phase !== "review";
-  const title = awaitingWallet ? "Confirm the transaction in your wallet" : operation;
-  const action = awaitingWallet ? "Awaiting wallet…" : busy ? "Checking wallet and quote…" : operation;
+  const action = busy ? "Checking wallet and quote…" : operation;
 
   const reviewFacts: TransactionFact[] = [{ label: "Operation", value: operation }, ...facts];
 
@@ -40,11 +38,11 @@ export function TransactionReview({ operation, facts, phase, hint, description, 
           <Wallet size={19} aria-hidden="true" />
         </span>
         <div>
-          <p className="text-xs font-semibold tracking-wider text-trigger">{awaitingWallet ? "Wallet confirmation" : "Transaction review"}</p>
-          <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold tracking-tight">{title}</h3>
+          <p className="text-xs font-semibold tracking-wider text-trigger">Transaction review</p>
+          <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold tracking-tight">{operation}</h3>
         </div>
       </div>
-      <p role="status" className="sr-only">{busy ? awaitingWallet ? title : action : ""}</p>
+      <p role="status" className="sr-only">{busy ? action : ""}</p>
       <p className="text-muted-foreground">{description}</p>
       <dl className="divide-y divide-border rounded-xl border border-border bg-card px-3">
         {reviewFacts.map((fact) => (

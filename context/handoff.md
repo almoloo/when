@@ -1,5 +1,10 @@
 # Handoff — When
 
+## December 6 — FIX-06 deployment receipt recovery
+
+- While the wallet is pending, paste a mined hash into the receipt form and check it on the reviewed network. A reopened preview observes wallet responses, and **Use wallet hash** selects a returned hash after manual entry.
+- Local Chromium fixtures verified stalled creation and funding, same-page recovery, late responses, reopened previews and wallet hash selection. `pnpm lint`, `pnpm typecheck`, `pnpm test` (247 Vitest and 85 Foundry tests) and the default `pnpm build` passed. Thirteen optional fork tests were skipped. Live Safari and MetaMask verification remains pending.
+
 ## December 5 — GDP1 guided draft preview
 
 - Open a saved draft in App and choose Preview flow. The deployment panel appears above the workflow on narrow screens and beside it on desktop. For a saved attempt, open Saved deployment configuration to inspect its read-only blocks.

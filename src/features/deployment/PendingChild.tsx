@@ -9,7 +9,7 @@ import { WorkflowBlocks } from "../../components/blocks/WorkflowBlocks";
 import { testnets } from "../../config/chains";
 import { lasnaChainId } from "../../config/workflow-release";
 import { createWorkflowPublicClient } from "../../lib/blockchain/client";
-import { claimCreation, getCreation, updateCreation } from "../../lib/storage/deployments";
+import { claimCreation, observeCreation, updateCreation } from "../../lib/storage/deployments";
 import { checkBeforeWalletSend, ensureWalletNetwork, reviewedWallet, walletRequestDeclined } from "../../lib/wallet/reviewed-transaction";
 import { decodeWorkflow, encodeWorkflow } from "../../lib/workflow/codec";
 import type { Workflow } from "../../lib/workflow/schema";
@@ -21,8 +21,16 @@ import type { ActivationStep } from "./activation";
 import { Activation } from "./ActivationReview";
 import { creationCall, creationIntent, creationKey, prepareReviewedCreation, verifyCreation, type PendingCreation } from "./pending-child";
 import { deploymentQuoteLifetimeMs, reviewDeployment } from "./plan";
+import { useDeploymentWalletRequest } from "./use-deployment-wallet-request";
 
 type Quote = Awaited<ReturnType<typeof reviewDeployment>>;
+
+function sameSnapshot(current: PendingCreation | null | undefined, saved: PendingCreation | null) {
+  if (!current || !saved) return current === saved;
+  return current.attemptId === saved.attemptId && current.operation.state === saved.operation.state &&
+    (!("hash" in current.operation) || ("hash" in saved.operation && current.operation.hash === saved.operation.hash)) &&
+    current.activation?.revision === saved.activation?.revision;
+}
 
 export function PendingChild({ draftId, workflow, owner, chainId, quote, readiness, creationStage, onQuoteInvalid }: {
   draftId: string;
@@ -39,12 +47,16 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
   const onPrepared = useCallback((saved: PendingCreation, kind: ActivationStep["kind"] | undefined) => {
     setPrepared({ record: saved, kind });
   }, []);
-  const [record, setRecord] = useState<PendingCreation | null>();
-  const [returnedHash, setReturnedHash] = useState<Hash>();
+  const [record, setSnapshot] = useState<PendingCreation | null>();
+  const setRecord = useCallback((saved: PendingCreation | null) => {
+    // Keep an identical observation from invalidating an open transaction review.
+    setSnapshot((current) => sameSnapshot(current, saved) ? current : saved);
+  }, []);
+  const walletRequest = useDeploymentWalletRequest();
   const [restoredAttempt, setRestoredAttempt] = useState<string>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [signing, setSigning] = useState<{ quote: Quote; phase: "checking" | "awaiting-wallet" }>();
+  const [signing, setSigning] = useState<Quote>();
   const inProgress = useRef(false);
   const active = useRef(true);
   const latest = useRef({ workflow, quote });
@@ -60,16 +72,19 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
   }, []);
 
   useEffect(() => {
-    let active = true;
-    void getCreation(key).then((saved) => {
-      if (!active) return;
-      setRecord(saved ?? null);
-      if (saved?.operation.state === "confirmed") setRestoredAttempt(saved.attemptId);
-    }).catch(() => {
-      if (active) setMessage("Couldn’t open saved deployment recovery. Check browser storage and reload.");
+    let initial = true;
+    const subscription = observeCreation(key).subscribe({
+      next(saved) {
+        setRecord(saved ?? null);
+        if (initial && saved?.operation.state === "confirmed") setRestoredAttempt(saved.attemptId);
+        initial = false;
+      },
+      error() {
+        setMessage("Couldn’t open saved deployment recovery. Check browser storage and reload.");
+      },
     });
-    return () => { active = false; };
-  }, [key]);
+    return () => subscription.unsubscribe();
+  }, [key, setRecord]);
 
   async function run(action: () => Promise<void>) {
     if (inProgress.current) return;
@@ -95,7 +110,7 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
     const reviewIsCurrent = () => active.current && latest.current.workflow === workflow &&
       latest.current.quote === quote && Date.now() - quote.checkedAt < deploymentQuoteLifetimeMs;
     const reader = createWorkflowPublicClient(lasnaChainId);
-    setSigning({ quote, phase: "checking" });
+    setSigning(quote);
     try {
       let connectorUid: string | undefined;
       const refreshed = await prepareReviewedCreation(quote, async () => {
@@ -113,25 +128,17 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
       const nonce = await reader.getTransactionCount({ address: owner, blockTag: "pending" });
       if (!reviewIsCurrent()) throw new Error("Refresh the deployment quote.");
       const pending = creationIntent(draftId, refreshed, nonce, crypto.randomUUID());
-      setReturnedHash(undefined);
       await claimCreation(pending);
       setRecord(pending);
       await checkBeforeWalletSend(wallet.matches, reviewIsCurrent, async () => {
         setRecord(await updateCreation(pending, { state: "declined" }));
         onQuoteInvalid();
       }, "The wallet or deployment quote changed before signing. Refresh the review.");
-      setSigning({ quote: refreshed, phase: "awaiting-wallet" });
-      let hash: Hash;
-      try {
-        hash = await wallet.send({ to: pending.factory, data: encodeFunctionData(creationCall(pending)), value: pending.value, nonce });
-      } catch (error) {
-        if (!walletRequestDeclined(error)) throw error;
-        setRecord(await updateCreation(pending, { state: "declined" }));
-        onQuoteInvalid();
-        return;
-      }
-      setReturnedHash(hash);
-      setRecord(await updateCreation(pending, { state: "submitted", hash }));
+      const response = wallet.send({ to: pending.factory, data: encodeFunctionData(creationCall(pending)), value: pending.value, nonce });
+      walletRequest.send(pending.attemptId, response, async (result) => {
+        setRecord(await updateCreation(pending, result));
+        if (result.state === "declined") onQuoteInvalid();
+      });
     } finally {
       setSigning(undefined);
     }
@@ -141,13 +148,13 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
     const reader = createWorkflowPublicClient(lasnaChainId);
     const operation = await verifyCreation(reader, saved, hash);
     setRecord(await updateCreation(saved, operation));
-    setReturnedHash(undefined);
     if (operation.state === "reverted" || operation.state === "cancelled") onQuoteInvalid();
   }
 
   const operation = record?.operation;
   const canCreate = record !== undefined && (!operation || operation.state === "declined" || operation.state === "reverted" || operation.state === "cancelled");
-  const reviewQuote = signing?.quote ?? (canCreate && workflow ? quote : undefined);
+  const reviewQuote = signing ?? (canCreate && workflow ? quote : undefined);
+  const request = walletRequest.request?.key === record?.attemptId ? walletRequest.request : undefined;
   const verifiedCreation = operation?.state === "confirmed";
   const activeOperation = record?.activation?.operations.at(-1);
   const activated = verifiedCreation && activeOperation?.kind === "activate" && activeOperation.state === "confirmed";
@@ -217,12 +224,12 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
         )}
         {!signing && record && (operation?.state === "submitted" || operation?.state === "submitting") && (
           <ReceiptRecovery key={record.attemptId} operation="Create pending workflow" chainId={record.chainId}
-            savedHash={operation.state === "submitted" ? operation.hash : returnedHash} creation
+            savedHash={operation.state === "submitted" ? operation.hash : request?.unsavedHash} creation awaitingWallet={request?.waiting}
             onVerify={(hash) => reconcile(record, hash)} />
         )}
         {canCreate && !reviewQuote && readiness}
         {reviewQuote && (
-          <TransactionReview operation="Create pending workflow" phase={signing?.phase ?? "review"} facts={[
+          <TransactionReview operation="Create pending workflow" phase={signing ? "checking" : "review"} facts={[
             { label: "Network", value: testnets[lasnaChainId].name },
             { label: "Owner wallet", value: reviewQuote.owner, monospace: true },
             { label: "Transaction target", value: reviewQuote.factory, monospace: true },
@@ -233,9 +240,7 @@ export function PendingChild({ draftId, workflow, owner, chainId, quote, readine
           description={chainId === lasnaChainId
             ? "Review the factory call and reaction funding before confirming."
             : `Your wallet is on ${deploymentNetworkName(chainId)}. Creation requires Reactive Lasna, so your wallet may ask you to switch first.`}
-          hint={signing?.phase === "awaiting-wallet"
-            ? "Wait for your wallet to finish, then check the creation receipt."
-            : "The quote is valid for up to 60 seconds. Creation funds a pending workflow. Activation comes later."}
+          hint="The quote is valid for up to 60 seconds. Creation funds a pending workflow. Activation comes later."
           onConfirm={() => void run(create)} />
         )}
         {message && <p role={busy ? "status" : "alert"}>{message}</p>}

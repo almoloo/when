@@ -74,3 +74,5 @@ The supplied blank, populated, and picker images clarified the visual target. Th
 - **WN1 — Verify and switch wallet networks before transaction prompts** - Check the connected wallet network before reviewed creation, activation, and owner transactions, and resume the reviewed action after a verified switch (Completed).
 
 - **GDP1 — Guided draft preview deployment** - Responsive draft preview, keyboard focus, saved deployment inspection, and executor receipt recovery (Completed).
+
+- **FIX-06 — Recover deployment receipts while the wallet is pending** - Expose receipt recovery during a stalled deployment wallet request and protect the verified attempt from late responses (Completed).
