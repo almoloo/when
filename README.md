@@ -43,6 +43,7 @@ The [release manifest](contracts/deployments/workflow-v1-release.json) records t
 | --- | --- |
 | [Automatic Savings](docs/on-chain-tests/automatic-savings.md) | Passed. Verified a 0.001 test USDC vault deposit, workflow shutdown, and fee refunds. |
 | [Large Transaction Monitor](docs/on-chain-tests/large-transaction-monitor.md) | Passed. Verified threshold, alert, cooldown, and cleanup. |
+| [Cross-chain Payment](docs/on-chain-tests/cross-chain-payment.md) | Passed. A 0.001 test USDC receipt on Base Sepolia triggered a 0.002 test USDC payout on Unichain Sepolia. Verified cleanup and fee refunds. |
 
 ## Run locally
 
